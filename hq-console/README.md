@@ -600,3 +600,37 @@ hq-console/
 - `js/components/plan-list.js`（批次明细展示券详情图）、`js/pages/project-create.js`（零售商必填、商户号二次确认、导入模板）。
 - `js/pages/coupon-page.js`（可发券商户号）、`js/pages/vendor-portal.js`（商户号校验、券图 ZIP 下载）。
 - `js/core/workflow.js`（提交校验、推送确认）、`js/pages/project-manage.js`（推送确认抽屉）。
+
+---
+
+## 三十四、v3.0.1 改造与修复（2026-12-11）
+
+依据客户 2026-12-11 面聊《宣传展示UI改造方案》与《蒙牛券飞轮营销产品工具介绍》。
+**定位**：既要能录屏展示（17:07「大字大图，抢占视觉的注意力」），也要能真用 —— 17:33 客户补充「这些点并不是仅仅为了做宣传材料，也是我们未来全平台真正都要落地的东西」，因此功能、逻辑、模块、数据都要自洽。
+
+### 1. 六项改造
+
+| # | 改造 | 落点 |
+| --- | --- | --- |
+| 1 | 数据大屏（浅色白底 + 蒙牛绿，三视角、五级链路、6 区块） | `js/pages/screen.js`、`css/pages/screen.css` |
+| 2 | 数据看板：组织维度五级级联 + AI 问答 + AI 自定义报表（6 维 × 4 指标 × 3 图形） | `js/pages/dashboard.js`、`js/components/ai-ask.js` |
+| 3 | 目标管理：目标可后置、单活动多目标、达成率、多活动横向对比 | `js/pages/goal.js`、`js/data/goals.js` |
+| 4 | 触达：CDP / 企微 / CRM 三步跳转，仅执行中项目可用 | `js/pages/touch.js`、`js/pages/project-manage.js` |
+| 5 | 看板整体换绿（`#E8622C` → `#096C52` 体系，20% 递减） | `css/tokens.css`、`js/pages/dashboard.js` |
+| 6 | 券机制 4 类（含多次立减）+ 活动场景 5 类 + 发券任务场景/场景描述；项目「项目目标」改「项目目的」 | `js/core/mechanism.js`、`js/pages/coupon-page.js`、`js/pages/project-create.js` |
+
+### 2. 19:10 修复
+
+- **页面交叉**：`screen.css` 用 `#v-screen{display:flex}` 盖过了 `.view{display:none}`（ID 优先级），导致数据大屏在 14 个页面正文下方都渲染；改为 `#v-screen.on`。
+- **导航打标**：移除目标管理 / 数据大屏 / 服务商操作页的 `isNew` 标记。
+- **数据基调**：28 天趋势改为单调上行；看板 5 个 KPI 同比/环比全部转正；目标达成率 95–107%，进度条收敛为品牌绿 + 规范沙色 `#9F8E5D`。
+- **发券场景**：补齐演示任务的 `scene` / `sceneDesc`，任务表场景列不再为空。
+
+### 3. 已知待办
+
+- 大屏内容高约 1557px，1080 视口需滚动 477px（录屏一屏放不下）。
+- 「下载 Excel」当前导出 CSV，未含图表；图片走单独 PNG。
+
+### 4. 涉及文件
+
+`js/pages/{screen,goal,touch,dashboard,home,coupon-page,project-create,project-manage}.js`、`js/components/ai-ask.js`、`js/core/mechanism.js`、`js/data/{org,goals}.js`、`css/pages/{screen,goal,touch}.css`、`css/components/ai-ask.css`、`index.html`。

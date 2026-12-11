@@ -1,0 +1,185 @@
+/* =============================================================================
+ * pages/goal.css — 目标管理 + 多活动对比
+ * ========================================================================== */
+
+/* ---------- 目标卡片 ---------- */
+.gl-list{display:flex;flex-direction:column;gap:14px}
+.gl-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh);overflow:hidden;
+}
+.gl-card-h{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;padding:15px 20px;
+  border-bottom:1px solid var(--line2);
+}
+.gl-card-h .l{display:flex;align-items:center;gap:11px;min-width:0;flex-wrap:wrap}
+.gl-card-h h4{
+  font-size:15px;font-weight:700;color:var(--ink);margin:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.gl-card-h .meta{
+  font-size:11.8px;color:var(--ink-40);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+
+/* 整体达成徽标 */
+.gl-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:4px 12px;border-radius:100px;
+  font-size:12.8px;font-weight:700;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.gl-badge.ok  {background:var(--brand-l);color:var(--brand-d)}
+.gl-badge.mid {background:var(--amber-l);color:var(--amber)}
+.gl-badge.low {background:var(--blue-l);color:var(--blue)}
+.gl-badge.bad {background:var(--red-l);color:var(--red-ink)}
+.gl-badge i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+
+/* ---------- 目标项 ---------- */
+.gl-items{padding:6px 20px 18px}
+.gl-item{
+  display:grid;grid-template-columns:190px 1fr 150px;
+  gap:18px;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--line2);
+}
+.gl-item:last-child{border-bottom:0}
+@media(max-width:900px){.gl-item{grid-template-columns:1fr;gap:9px}}
+
+.gl-item .nm{
+  min-width:0;
+  font-size:13.4px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.gl-item .nm small{
+  display:block;font-weight:400;font-size:11.6px;
+  color:var(--ink-40);margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* 进度条 */
+.gl-prog{min-width:0}
+.gl-track{
+  height:10px;background:var(--bg-soft);border-radius:100px;
+  overflow:hidden;position:relative;
+}
+.gl-fill{
+  height:100%;border-radius:100px;
+  transition:width .55s cubic-bezier(.4,0,.2,1);
+  min-width:3px;
+}
+.gl-fill.ok  {background:linear-gradient(90deg,var(--brand-60),var(--brand))}   /* 已达成 */
+.gl-fill.mid {background:linear-gradient(90deg,var(--brand-40),var(--brand-60))}  /* 冲刺中，仍走品牌绿 */
+.gl-fill.low {background:var(--aux-sand)}                                          /* 落后：规范辅助沙色 */
+.gl-fill.bad {background:linear-gradient(90deg,var(--red-40),var(--red))}         /* 严重落后才用红 */
+.gl-prog .cap{
+  display:flex;justify-content:space-between;gap:12px;
+  margin-top:7px;font-size:11.8px;color:var(--ink-40);
+  font-variant-numeric:tabular-nums;
+}
+.gl-prog .cap b{color:var(--ink-60);font-weight:600}
+
+.gl-item .vv{
+  text-align:right;font-variant-numeric:tabular-nums;
+}
+.gl-item .vv .big{
+  font-size:19px;font-weight:800;color:var(--ink);
+  letter-spacing:-.5px;line-height:1.15;
+  white-space:nowrap;
+}
+.gl-item .vv .pct{
+  font-size:12.4px;font-weight:700;margin-top:5px;
+  white-space:nowrap;
+}
+.gl-item .vv .pct.ok {color:var(--brand)}
+.gl-item .vv .pct.mid{color:var(--amber)}
+.gl-item .vv .pct.low{color:var(--blue)}
+.gl-item .vv .pct.bad{color:var(--red)}
+
+/* ---------- 空态 ---------- */
+.gl-empty{
+  padding:48px 20px;text-align:center;color:var(--ink-40);font-size:13px;
+}
+.gl-empty .big{font-size:15px;color:var(--ink-60);margin-bottom:8px}
+
+/* ---------- 多活动对比 ---------- */
+.gl-cmp-pick{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:10px;
+}
+.gl-pick{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:13px 15px;border:1px solid var(--line);border-radius:var(--r);
+  cursor:pointer;transition:all .16s;background:#fff;
+}
+.gl-pick:hover{border-color:var(--brand-40);background:var(--brand-ll)}
+.gl-pick.on{border-color:var(--brand);background:var(--brand-l);box-shadow:0 0 0 1px var(--brand) inset}
+.gl-pick input{margin-top:2px;flex:0 0 auto;accent-color:var(--brand);width:15px;height:15px}
+.gl-pick .txt{min-width:0;flex:1}
+.gl-pick .txt b{
+  display:block;font-size:13.2px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.gl-pick .txt span{
+  display:block;font-size:11.6px;color:var(--ink-40);margin-top:4px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.gl-pick .txt em{
+  font-style:normal;font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+
+/* 对比表 */
+.gl-cmp-wrap{overflow-x:auto}
+.gl-cmp{
+  width:100%;border-collapse:collapse;min-width:620px;
+}
+.gl-cmp th,.gl-cmp td{
+  padding:13px 16px;border-bottom:1px solid var(--line2);
+  text-align:right;font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.gl-cmp th:first-child,.gl-cmp td:first-child{
+  text-align:left;position:sticky;left:0;background:#fff;z-index:1;
+  min-width:150px;
+}
+.gl-cmp thead th{
+  background:var(--bg-tint);font-size:12.2px;font-weight:600;
+  color:var(--ink-60);border-bottom:1px solid var(--line);
+}
+.gl-cmp thead th:first-child{background:var(--bg-tint)}
+.gl-cmp thead th .act{
+  display:block;color:var(--ink);font-size:13.4px;font-weight:700;
+  margin-bottom:4px;white-space:normal;
+}
+.gl-cmp thead th .sub{font-size:11.4px;color:var(--ink-40);font-weight:400}
+.gl-cmp tbody td{font-size:13.4px;color:var(--ink)}
+.gl-cmp tbody tr:hover td{background:var(--bg-tint)}
+.gl-cmp tbody tr:hover td:first-child{background:var(--bg-tint)}
+.gl-cmp .row-lb{
+  font-size:12.6px;color:var(--ink-60);font-weight:500;
+}
+.gl-cmp .row-lb small{display:block;font-size:11.2px;color:var(--ink-40);margin-top:2px;font-weight:400}
+.gl-cmp .best{color:var(--brand-d);font-weight:800}
+.gl-cmp .best::after{
+  content:"最 优";font-size:9.6px;font-weight:700;
+  background:var(--brand);color:#fff;
+  padding:1px 5px;border-radius:3px;margin-left:6px;
+  vertical-align:1px;letter-spacing:.5px;
+}
+.gl-cmp .unit{font-size:11.6px;color:var(--ink-40);font-weight:400;margin-left:3px}
+
+/* 对比页签 */
+.gl-tabs{
+  display:inline-flex;background:var(--bg-soft);
+  border:1px solid var(--line);border-radius:100px;padding:4px;
+  margin-bottom:16px;
+}
+.gl-tab{
+  border:0;background:transparent;cursor:pointer;font:inherit;
+  font-size:13px;font-weight:600;color:var(--ink-60);
+  padding:7px 20px;border-radius:100px;line-height:1;
+  transition:all .18s;white-space:nowrap;
+}
+.gl-tab:hover{color:var(--brand-d)}
+.gl-tab.on{background:var(--brand);color:#fff;box-shadow:0 2px 7px rgba(9,108,82,.24)}

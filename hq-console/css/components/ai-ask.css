@@ -1,0 +1,163 @@
+/* =============================================================================
+ * css/components/ai-ask.css — AI 问答（工作台 + 数据看板共用）
+ *
+ * 视觉：白底 + 品牌绿描边，输入框是视觉焦点（大、圆润、有存在感）；
+ *   回答区用左侧主色条标记「这是 AI 给的结论」。
+ * ========================================================================== */
+
+.aia{
+  background:linear-gradient(160deg,var(--brand-ll) 0%,#fff 48%);
+  border:1px solid var(--brand-12);
+  border-radius:var(--r-lg);
+  padding:22px 24px 20px;
+}
+
+/* 标题 */
+.aia-hd{
+  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.aia-t{
+  font-size:16.5px; font-weight:700; color:var(--brand-d);
+  display:flex; align-items:center; gap:9px;
+  letter-spacing:-.2px;
+}
+.aia-badge{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; border-radius:9px;
+  background:var(--brand); color:#fff;
+  font-size:11.5px; font-weight:800; letter-spacing:.3px;
+  flex:0 0 auto;
+  box-shadow:0 2px 8px rgba(9,108,82,.26);
+}
+.aia-q{ font-size:12.8px; color:var(--ink-60); }
+
+/* 输入行：输入框是视觉主角 */
+.aia-inp{ display:flex; gap:10px; align-items:stretch; }
+.aia-inp .inp{
+  flex:1; min-width:0;
+  height:46px; font-size:13.6px;
+  border:1px solid var(--brand-20);
+  background:#fff;
+  border-radius:9px;
+  padding:0 15px;
+}
+.aia-inp .inp::placeholder{ color:var(--ink-40); }
+.aia-inp .inp:focus{
+  border-color:var(--brand);
+  box-shadow:0 0 0 3px rgba(9,108,82,.10);
+  outline:none;
+}
+.aia-inp .btn{
+  height:46px; padding:0 28px;
+  font-size:14px; font-weight:600;
+  border-radius:9px; flex:0 0 auto;
+}
+
+/* 示例问题 */
+.aia-chips{
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  margin-top:13px;
+}
+.aia-lb{ font-size:12px; color:var(--ink-40); flex:0 0 auto; }
+.aia-chip{
+  border:1px solid var(--line); background:#fff;
+  color:var(--ink-60); font:inherit; font-size:12.2px;
+  padding:5px 13px; border-radius:100px; cursor:pointer;
+  transition:all .15s; white-space:nowrap;
+}
+.aia-chip:hover{
+  background:var(--brand); color:#fff; border-color:var(--brand);
+}
+
+/* =============================================================================
+ * 回答区
+ * ========================================================================== */
+.aia-ans{
+  margin-top:18px; padding:17px 19px;
+  background:#fff; border:1px solid var(--line);
+  border-radius:var(--r);
+  border-left:3px solid var(--brand);
+}
+
+.aia-ans .aia-t{
+  font-size:13.6px; font-weight:600; color:var(--ink);
+  margin-bottom:15px; display:block;
+}
+
+/* 指标组：每项一列，主数值大、注解小 */
+.aia-kv{
+  display:flex; gap:30px; flex-wrap:wrap;
+}
+.aia-kv-i{
+  display:flex; flex-direction:column; gap:5px;
+  min-width:0;
+}
+.aia-kv-i .k{
+  font-size:11.8px; color:var(--ink-40);
+  white-space:nowrap;
+}
+.aia-kv-i .v{
+  display:flex; align-items:baseline; gap:2px;
+  font-size:21px; font-weight:800; color:var(--brand-d);
+  letter-spacing:-.7px; line-height:1;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.aia-kv-i .sb{
+  font-size:11.5px; color:var(--ink-40); white-space:nowrap;
+}
+.aia-kv-i .sb b{ color:var(--brand); font-weight:700; }
+
+/* 排名 */
+.aia-rank{ display:flex; flex-direction:column; }
+.aia-rank-i{
+  display:grid; grid-template-columns:22px 1fr auto;
+  gap:11px; align-items:center;
+  padding:9px 0; border-bottom:1px solid var(--line2);
+  font-size:13px;
+}
+.aia-rank-i:last-child{ border-bottom:0; padding-bottom:0; }
+.aia-rank-i .no{
+  width:22px; height:22px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11.5px; font-weight:800;
+  background:var(--bg-soft); color:var(--ink-40);
+  flex:0 0 auto;
+}
+.aia-rank-i:nth-child(1) .no{ background:var(--brand); color:#fff; }
+.aia-rank-i:nth-child(2) .no{ background:var(--brand-60); color:#fff; }
+.aia-rank-i:nth-child(3) .no{ background:var(--brand-20); color:var(--brand-d); }
+.aia-rank-i .nm{
+  min-width:0; color:var(--ink);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.aia-rank-i .vv{
+  font-weight:800; color:var(--brand-d);
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+
+/* 底部注释 */
+.aia-note{
+  margin-top:13px; padding-top:12px;
+  border-top:1px dashed var(--line);
+  font-size:11.6px; color:var(--ink-40);
+  line-height:1.7;
+}
+.aia-note b{ color:var(--ink-60); }
+
+.aia-acts{ margin-top:13px; display:flex; gap:8px; flex-wrap:wrap; }
+
+/* 思考中 */
+.aia-thinking{
+  display:flex; align-items:center; gap:10px;
+  font-size:12.8px; color:var(--ink-60);
+}
+.aia-thinking i{
+  width:14px; height:14px; border-radius:50%;
+  border:2px solid var(--brand-20);
+  border-top-color:var(--brand);
+  animation:aiaSpin .7s linear infinite;
+  flex:0 0 auto;
+}
+@keyframes aiaSpin{ to{ transform:rotate(360deg); } }

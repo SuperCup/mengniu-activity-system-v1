@@ -117,6 +117,8 @@ function go(id, el, keepEdit){
 
   /* 数据看板每次进入重算指标，保证与计划/批次数据同源 */
   if(id === 'v-board' && typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
+  if(id === 'v-screen' && typeof renderScrAll === 'function'){ try{ renderScrAll(); }catch(e){} }
+  if(id === 'v-goal' && typeof renderGoalPage === 'function'){ try{ renderGoalPage(); }catch(e){} }
 
   /* 系统日志每次进入按当前筛选重绘 */
   if(id === 'v-log' && typeof renderLogs === 'function'){ renderLogs(); }
@@ -210,5 +212,8 @@ MT.ICONS = {
   'v-log': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="2" width="10.8" height="12" rx="1.4"/><path d="M5.2 5.6h5.6M5.2 8h5.6M5.2 10.4h3.4"/></svg>',
   'v-store': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.2 3.4 2.8h9.2l1.2 3.4"/><path d="M2.2 6.2h11.6v1.2a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-3.6-1.2z"/><path d="M3.4 9v4.2h9.2V9"/></svg>',
   'v-sku': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 1.9 5.4 2.6L8 7.1 2.6 4.5z"/><path d="m2.6 8 5.4 2.6L13.4 8"/><path d="m2.6 11.4 5.4 2.6 5.4-2.6"/></svg>',
-  'v-vendor': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="8.2" rx="1.2"/><path d="M5.6 13.6h4.8"/><path d="M8 11.2v2.4"/></svg>'
+  'v-vendor': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="8.2" rx="1.2"/><path d="M5.6 13.6h4.8"/><path d="M8 11.2v2.4"/></svg>',
+  'v-screen': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.6" width="12.4" height="8" rx="1.2"/><path d="M5.4 13.4h5.2"/><path d="M8 10.6v2.8"/><path d="M4.4 7.8l2.2-2.2 1.8 1.6 2.4-2.8"/></svg>',
+  'v-goal': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r="0.9" fill="currentColor" stroke="none"/></svg>',
+  'v-vendor-mail': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.2"/><path d="m2.4 4.2 5.6 4.5 5.6-4.5"/></svg>'
 };

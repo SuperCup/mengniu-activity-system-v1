@@ -22,9 +22,12 @@ var MINI_APPS = [
 ];
 
 var MINI_PUSH = [
-  { bat:'23020101', appId:'MP-01', task:'MT-20261021-01', proj:'2026101810000005', projName:'双节常温奶满减', plan:'计划1', mch:'1236057802', at:'2026-10-21 15:32' },
-  { bat:'23020102', appId:'MP-01', task:'MT-20261021-01', proj:'2026101810000005', projName:'双节常温奶满减', plan:'计划2', mch:'1603482917', at:'2026-10-21 15:32' },
-  { bat:'23020101', appId:'MP-01', task:'MT-20261022-01', proj:'2026101810000005', projName:'双节常温奶满减', plan:'计划1', mch:'1236057802', at:'2026-10-22 14:02' }
+  { bat:'23020101', appId:'MP-01', task:'MT-20261021-01', proj:'2026101810000005', projName:'双节常温奶满减', plan:'计划1', mch:'1236057802', at:'2026-10-21 15:32',
+    scene:'促复购', sceneDesc:'第二单立减 5 元，把买过的人再叫回来' },
+  { bat:'23020102', appId:'MP-01', task:'MT-20261021-01', proj:'2026101810000005', projName:'双节常温奶满减', plan:'计划2', mch:'1603482917', at:'2026-10-21 15:32',
+    scene:'促复购', sceneDesc:'第二单立减 5 元，把买过的人再叫回来' },
+  { bat:'23020101', appId:'MP-01', task:'MT-20261022-01', proj:'2026101810000005', projName:'双节常温奶满减', plan:'计划1', mch:'1236057802', at:'2026-10-22 14:02',
+    scene:'提客单', sceneDesc:'满 99 减 15，提升单笔金额' }
 ];
 
 var MINI_CUR = '';
@@ -95,6 +98,7 @@ function renderMini(){
   } else {
     det.style.display = 'none'; list.style.display = '';
     miniRenderList();
+    if(typeof miniRenderTouchSys === 'function') miniRenderTouchSys();
   }
 }
 
@@ -114,7 +118,7 @@ function miniRenderList(){
     var n = miniPushes(a.id).length;
     var idq = JSON.stringify(a.id).replace(/"/g, '&quot;');
     h += '<tr style="cursor:pointer" onclick="miniEnter(' + idq + ')">'
-      + '<td><b>' + pnEsc(a.name) + '</b><div class="muted" style="font-size:11px">' + pnEsc(a.desc) + '</div></td>'
+      + '<td><b>' + pnEsc(a.name) + '</b><div class="muted" style="font-size:11px;white-space:normal;word-break:break-all;line-height:1.6">' + pnEsc(a.desc) + '</div></td>'
       + '<td class="sx-mono" style="font-size:11.4px">' + pnEsc(a.appid) + '</td>'
       + '<td class="num">' + n + '</td>'
       + '<td class="sx-mono" style="font-size:11.4px;white-space:nowrap">' + pnEsc(miniLastAt(a.id)) + '</td>'
@@ -124,7 +128,8 @@ function miniRenderList(){
       + '</tr>';
   });
 
-  box.innerHTML = '<div class="panel"><div class="panel-h"><h3>挂券与配置</h3></div>'
+  box.innerHTML = '<div id="miniTouchSys"></div>'
+    + '<div class="panel"><div class="panel-h"><h3>挂券与配置</h3></div>'
     + '<div class="panel-b" style="border-top:1px solid var(--line2)"><div class="flex" style="gap:8px;flex-wrap:wrap">'
     + '<input class="inp" id="miniKw" placeholder="小程序名称 / AppID" style="max-width:240px" oninput="miniRenderList()">'
     + '<select class="inp" id="miniStat" style="max-width:130px" onchange="miniRenderList()"><option value="">全部状态</option><option>启用</option><option>停用</option></select>'
@@ -181,16 +186,20 @@ function miniRenderDetail(){
   h += '<div class="panel" style="margin-bottom:12px"><div class="panel-h"><h3>发券任务 <span class="tg tg-n">' + tasks.length + ' 个</span></h3>'
      + '<div class="flex"><button class="btn btn-p btn-xs" onclick="openMiniNew()">＋ 创建发券任务</button></div></div>'
      + '<div class="panel-b" style="padding:0"><table class="bt mini" style="table-layout:fixed"><thead><tr>'
-     + '<th style="width:170px">任务号</th><th style="width:230px">项目</th><th>批次</th>'
-     + '<th style="width:150px">推送时间</th><th style="width:96px">状态</th>'
+     + '<th style="width:160px">任务号</th><th style="width:210px">项目</th><th style="width:110px">发券场景</th><th>批次</th>'
+     + '<th style="width:140px">推送时间</th><th style="width:90px">状态</th>'
      + '</tr></thead><tbody>';
   if(!tasks.length){
-    h += '<tr><td colspan="5" class="empty-row">还没有发券任务，点右上「创建发券任务」按项目圈选批次</td></tr>';
+    h += '<tr><td colspan="6" class="empty-row">还没有发券任务，点右上「创建发券任务」按项目圈选批次</td></tr>';
   } else {
     tasks.forEach(function(t){
       var bats = t.rows.map(function(r){ return r.bat; }).join('、');
+      var sc = t.rows[0] ? (t.rows[0].scene || '') : '';
+      var sd = t.rows[0] ? (t.rows[0].sceneDesc || '') : '';
       h += '<tr><td class="sx-mono" style="font-size:11.6px">' + pnEsc(t.task) + '</td>'
         + '<td>' + pnEsc(t.projName) + '<div class="muted sx-mono" style="font-size:11px">项目编号 ' + pnEsc(projCodeText(t.proj)) + '</div></td>'
+        + '<td>' + (sc ? '<span class="tg tg-g">' + pnEsc(sc) + '</span>' : '<span class="mut">—</span>')
+        +   (sd ? '<div class="muted" style="font-size:10.8px;margin-top:2px">' + pnEsc(sd) + '</div>' : '') + '</td>'
         + '<td class="sx-mono" style="font-size:11.6px">' + pnEsc(bats) + '<div class="muted" style="font-size:11px">共 ' + t.rows.length + ' 个批次</div></td>'
         + '<td class="sx-mono" style="font-size:11.4px;white-space:nowrap">' + pnEsc(t.at) + '</td>'
         + '<td><span class="tg tg-g">已推送</span></td></tr>';
@@ -222,7 +231,7 @@ function miniRenderDetail(){
 }
 
 /* ---------- 创建发券任务：按进行中项目圈选「已有批次号」的批次 ---------- */
-var MINI_TASK = { proj:'', sel:{} };
+var MINI_TASK = { proj:'', sel:{}, scene:'', sceneDesc:'' };
 
 function miniRunningProjects(){
   return (window.PROJECTS || []).filter(function(p){ return p.state === 'running'; });
@@ -239,7 +248,10 @@ function miniProjBatches(projId, appId){
 function openMiniNew(){
   var a = miniApp(MINI_CUR); if(!a) return;
   var ps = miniRunningProjects();
-  MINI_TASK = { proj: ps.length ? ps[0].id : '', sel:{} };
+  MINI_TASK = { proj: ps.length ? ps[0].id : '', sel:{}, scene:'', sceneDesc:'' };
+  var sc = document.getElementById('mtScene'); if(sc) sc.value = '';
+  var sd = document.getElementById('mtSceneDesc'); if(sd) sd.value = '';
+  miniTaskScene('');
   var sel = document.getElementById('mtProj');
   sel.innerHTML = ps.map(function(p){ return '<option value="' + p.id + '">' + pnEsc(p.name) + ' · ' + pnEsc(p.code || p.id) + '</option>'; }).join('') || '<option value="">没有进行中的项目</option>';
   if(ps.length) sel.value = ps[0].id;
@@ -249,6 +261,16 @@ function openMiniNew(){
 }
 
 function miniTaskProj(v){ MINI_TASK.proj = v; MINI_TASK.sel = {}; miniTaskBatches(); }
+
+/** 选场景时给出人群口径提示，并自动带上场景默认描述 */
+function miniTaskScene(v){
+  MINI_TASK.scene = v;
+  var tip = document.getElementById('mtSceneTip');
+  var desc = document.getElementById('mtSceneDesc');
+  var m = (typeof sceneMeta === 'function') ? sceneMeta(v) : null;
+  if(tip) tip.innerHTML = m ? pnEsc(m.desc + '　' + m.hint) : '选好场景后可补充人群口径，做视频讲解时会用到';
+  if(desc && m && !String(desc.value || '').trim()) desc.value = m.desc;
+}
 
 function miniTaskBatches(){
   var a = miniApp(MINI_CUR); if(!a) return;
@@ -282,6 +304,9 @@ function miniTaskOk(){
   var a = miniApp(MINI_CUR); if(!a) return;
   var keys = Object.keys(MINI_TASK.sel);
   if(!keys.length){ MT.toast('请先勾选要推送的批次', 'err'); return; }
+  var scene = (document.getElementById('mtScene') || {}).value || '';
+  if(!scene){ MT.toast('请选择发券场景', 'err'); return; }
+  var sceneDesc = String((document.getElementById('mtSceneDesc') || {}).value || '').trim();
   var proj = (window.PROJECTS || []).filter(function(p){ return p.id === MINI_TASK.proj; })[0] || {};
   var now = (typeof wfNow === 'function') ? wfNow() : '';
   var no = 'MT-' + now.replace(/[^0-9]/g, '').slice(0, 8) + '-' + String(MINI_PUSH.length + 1).padStart(2, '0');
@@ -292,12 +317,14 @@ function miniTaskOk(){
       proj: MINI_TASK.proj, projName: proj.name || MINI_TASK.proj,
       plan: p.name || '',
       mch: (p.exec && p.exec.mch) ? p.exec.mch : '—',
+      scene: scene, sceneDesc: sceneDesc,
       at: now
     });
   });
   mnPersist(); closeDrawer(); miniRenderDetail();
-  sysLog('挂券与配置', '推送批次', no, MINI_TASK.proj, '渠道 ' + a.name + '；批次 ' + keys.join('、'));
-  MT.toast('已推送 ' + keys.length + ' 个批次给「' + a.name + '」，由小程序方配券');
+  sysLog('挂券与配置', '推送批次', no, MINI_TASK.proj,
+    '渠道 ' + a.name + '；场景 ' + scene + (sceneDesc ? '（' + sceneDesc + '）' : '') + '；批次 ' + keys.join('、'));
+  MT.toast('已推送 ' + keys.length + ' 个批次给「' + a.name + '」，场景：' + scene);
 }
 
 function tplDrawerminitask(){
@@ -309,6 +336,23 @@ function tplDrawerminitask(){
     <div class="fr"><label>选择项目（仅进行中）<em>*</em></label>
       <select class="inp" id="mtProj" onchange="miniTaskProj(this.value)"></select>
       <div class="fld-hint">项目必须是执行中状态；批次号由服务商在微信支付后台生成后回传</div>
+    </div>
+    <div class="fg c2">
+      <div class="fr"><label>发券场景<em>*</em></label>
+        <select class="inp" id="mtScene" onchange="miniTaskScene(this.value)">
+          <option value="">请选择场景</option>
+          <option value="拉新">拉新</option>
+          <option value="新品推广">新品推广</option>
+          <option value="提客单">提客单</option>
+          <option value="促复购">促复购</option>
+          <option value="唤醒">唤醒</option>
+        </select>
+        <div class="fld-hint">这批券是拿来做什么的，决定它绑什么人群</div>
+      </div>
+      <div class="fr"><label>场景描述</label>
+        <input class="inp" id="mtSceneDesc" placeholder="如：仅限首次入会会员领取">
+        <div class="fld-hint" id="mtSceneTip">选好场景后可补充人群口径，做视频讲解时会用到</div>
+      </div>
     </div>
     <div class="fr"><label>核对可推送批次</label>
       <div class="tw scroll" style="border:1px solid var(--line2);border-radius:7px;max-height:300px" id="mtList"></div>

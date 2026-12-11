@@ -6,6 +6,17 @@
  * 另含标黄项 12：服务商选定后自动带出唯一对接联系人 / 邮箱，不再让人挑。
  * ========================================================================== */
 
+/** 项目目的 → 推荐机制（只提示，不强制，客户要求「按目的去做工具」） */
+function projGoalHint(v){
+  var box = document.getElementById('projGoalHint');
+  if(!box) return;
+  var hint = (typeof SCENE_MECH_HINT !== 'undefined') ? SCENE_MECH_HINT[v] : '';
+  var m = (typeof sceneMeta === 'function') ? sceneMeta(v) : null;
+  box.innerHTML = m
+    ? (pnEsc(v) + ' → 建议用 ' + pnEsc(hint) + '；' + pnEsc(m.hint))
+    : '';
+}
+
 /* ---------- 活动负责人：通讯录搜索选中，联系方式自动带出 ---------- */
 /** 默认填充创建人（当前登录人） */
 function initProjOwner(){
@@ -284,7 +295,14 @@ function openProjEdit(id){
   function set(id, v){ var el = document.getElementById(id); if(el) el.value = (v == null ? '' : v); }
 
   set('projName', p.name);
-  set('projGoal', p.goal || '');
+  /* 老数据 goal 可能是「拉新 + 复购」这类自由文本，能对上场景就选，对不上放下拉默认 */
+  (function(){
+    var el = document.getElementById('projGoal');
+    if(!el) return;
+    var hit = SCENE_TYPES.filter(function(x){ return String(p.goal || '').indexOf(x) >= 0; })[0];
+    if(hit) el.value = hit;
+    if(typeof projGoalHint === 'function') projGoalHint(el.value);
+  })();
   var per = String(p.period || '').split('~');
   set('creStart', (per[0] || '').trim());
   set('creEnd', (per[1] || '').trim());
@@ -367,7 +385,16 @@ function tplPagecreate(){
       <div class="st">一、基本信息</div>
       <div class="fg c2">
         <div class="fr"><label>项目名称<em>*</em></label><input class="inp" id="projName" value="双节常温奶满减"></div>
-        <div class="fr"><label>项目目标<em>*</em></label><input class="inp" id="projGoal" value="拉新 + 复购"></div>
+        <div class="fr"><label>项目目的<em>*</em></label>
+          <select class="inp" id="projGoal" onchange="projGoalHint(this.value)">
+            <option value="拉新">拉新 · 首次入会 / 从未购买过该品牌</option>
+            <option value="新品推广">新品推广 · 让目标用户第一次尝到新品</option>
+            <option value="提客单" selected>提客单 · 让一次购买买得更多</option>
+            <option value="促复购">促复购 · 让买过的人再买一次</option>
+            <option value="唤醒">唤醒 · 把沉默用户叫回来</option>
+          </select>
+          <div class="fld-hint" id="projGoalHint">提客单 → 建议用满额券（满 X 减 Y）</div>
+        </div>
       </div>
       <div class="fr">
         <label>投放平台<em>*</em></label>

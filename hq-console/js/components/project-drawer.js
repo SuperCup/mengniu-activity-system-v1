@@ -135,7 +135,13 @@ function openProjDetail(id){
   }
   var st = (typeof projDisplay === 'function') ? projDisplay(p) : PROJ_STATES[p.state];
 
-  var h = '<div style="margin-bottom:10px"><a class="btn btn-g btn-xs" onclick="closeDrawer();go(\'v-manage\')">← 返回项目列表</a></div>'
+  /* 执行中的项目，在详情顶部直接给触达入口 */
+  var touchBtn = (p.state === 'running')
+    ? '<a class="btn btn-touch btn-xs" style="margin-left:8px" onclick="openTouch(\'' + p.id + '\')">触达</a>'
+    : '';
+
+  var h = '<div style="margin-bottom:10px"><a class="btn btn-g btn-xs" onclick="closeDrawer();go(\'v-manage\')">← 返回项目列表</a>'
+    + touchBtn + '</div>'
     + '<div class="pcard-h" style="padding:0 0 14px;border-bottom:1px solid var(--line2);margin-bottom:14px">'
     + '<div><h4 style="font-size:var(--fs-lg)">' + pnEsc(p.name)
     + ' <span class="tg ' + st.cls + ' nmst">' + st.label + '</span></h4></div>'

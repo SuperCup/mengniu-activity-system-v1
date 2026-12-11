@@ -106,9 +106,11 @@ function projButtons(p){
            + '<button class="btn btn-o btn-xs" onclick="openProjPlans(' + q + ')">计划与批次</button>'
            + stop;
     case 'running':
+      /* 触达：只有执行中的项目才能推人群（客户要求：计划阶段不能设渠道） */
       return detail
            + '<button class="btn btn-o btn-xs" onclick="openProjPlans(' + q + ')">计划与批次</button>'
            + '<button class="btn btn-o btn-xs" onclick="go(\'v-h5\')">挂券与配置</button>'
+           + '<button class="btn btn-touch btn-xs" onclick="openTouch(' + q + ')">触达</button>'
            + '<button class="btn btn-p btn-xs" onclick="go(\'v-board\')">数据看板</button>'
            + stop;
     case 'finished':

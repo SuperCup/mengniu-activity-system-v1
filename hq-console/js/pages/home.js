@@ -21,6 +21,12 @@ function todoDefs(){
   ];
 }
 
+/** 首页 AI 问答：老板一进来就能直接问，不用先找报表 */
+function renderHomeAi(){
+  if(typeof aiAskRender !== 'function') return;
+  aiAskRender('homeAi', { stateKey:'home', chips:'home' });
+}
+
 function renderTodos(){
   var box = document.getElementById('homeTodos'); if(!box) return;
   box.innerHTML = todoDefs().map(function(t){
@@ -32,8 +38,35 @@ function renderTodos(){
 /* ---------- 模板：v-home ---------- */
 function tplPagehome(){
   return `<div class="view" id="v-home">
-  <div class="st">我的待办</div>
+  <div id="homeAi"></div>
+
+  <div class="st" style="margin-top:26px">我的待办</div>
   <div class="todos" id="homeTodos"></div>
+
+  <div class="st" style="margin-top:26px">数据与触达</div>
+  <div class="home-entries">
+    <a class="he" onclick="go('v-screen')">
+      <span class="ic" style="background:var(--brand)">▤</span>
+      <b>数据大屏</b>
+      <span class="ds">全局统揽，适合对外展示与汇报</span>
+    </a>
+    <a class="he" onclick="go('v-board')">
+      <span class="ic" style="background:var(--brand-80)">▦</span>
+      <b>数据看板</b>
+      <span class="ds">AI 问答、自定义报表、组织维度下钻</span>
+    </a>
+    <a class="he" onclick="go('v-goal')">
+      <span class="ic" style="background:var(--brand-60)">◎</span>
+      <b>目标管理</b>
+      <span class="ds">后置设多个目标，看达成与横向对比</span>
+    </a>
+    <a class="he" onclick="go('v-h5')">
+      <span class="ic" style="background:var(--olive, #609C0C)">⇢</span>
+      <b>触达</b>
+      <span class="ds">跳转 CDP / 企微 / CRM 做人群触达</span>
+    </a>
+  </div>
+
   <div class="st" style="margin-top:26px">消息与提醒</div>
   <div class="panel"><div class="panel-b" style="padding:6px 20px">
     <div class="msg"><span class="dot b"></span><span class="t"><b>【审批中】</b>BU01 提交「年货节乳品礼盒」，核销预算 ¥125,000.00，已在 BPM 发起审批，待审批人处理</span><span class="tm">12 分钟前</span></div>

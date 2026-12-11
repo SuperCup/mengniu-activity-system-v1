@@ -36,6 +36,7 @@
     MT.renderSider();    // 左侧导航（依据 MT.definePage 注册信息生成）
 
     /* 各模块的数据渲染：与源型一致，启动时一次性灌入，切换视图不再重复计算 */
+    safe(window.renderHomeAi,       'renderHomeAi');
     safe(window.renderTodos,        'renderTodos');
     safe(window.renderVendors,      'renderVendors');
     safe(window.initProjVendor,     'initProjVendor');
@@ -47,6 +48,9 @@
     safe(window.renderRoles,        'renderRoles');
     safe(window.renderOrgs,         'renderOrgs');
     safe(window.renderDbAll,        'renderDbAll');
+    safe(window.goalLoad,           'goalLoad');
+    safe(window.renderScrAll,       'renderScrAll');
+    safe(window.renderGoalPage,     'renderGoalPage');
 
     /* 默认进入「工作台」；带 #v-xxx 时直达对应模块 */
     go(MT.fromHash('v-home'));

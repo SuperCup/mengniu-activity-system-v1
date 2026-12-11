@@ -42,6 +42,7 @@ function batchStash(){
     desc: document.getElementById('bfDesc').value,
     batNo: document.getElementById('bfBatNo').value,
     mechType: document.getElementById('bfMechType').value,
+    times: (document.getElementById('bfTimes') || {}).value || '',
     validMode: batchRadio('bfValidMode', 'any'),
     validDays: (document.getElementById('bfValidDays') || {}).value || '',
     thrMode: batchRadio('bfThrMode', 'none'),
@@ -112,6 +113,7 @@ function batchShow(idx){
     document.getElementById('bfDesc').value = d.desc || '';
     document.getElementById('bfBatNo').value = d.batNo || '';
     document.getElementById('bfMechType').value = d.mechType || '满减';
+    if(document.getElementById('bfTimes')) document.getElementById('bfTimes').value = d.times || '';
     batchSetRadio('bfValidMode', d.validMode || 'any');
     document.getElementById('bfValidDays').value = d.validDays || '';
     batchSetRadio('bfThrMode', d.thrMode || 'none');
@@ -131,6 +133,7 @@ function batchShow(idx){
     document.getElementById('bfDesc').value  = b.desc || '限指定商品使用，不可兑换现金，可在微信支付卡包查看。';
     document.getElementById('bfBatNo').value = b.batNo || (p.bat || '');
     document.getElementById('bfMechType').value = b.mechType || p.mechType || '满减';
+    if(document.getElementById('bfTimes')) document.getElementById('bfTimes').value = b.times || p.times || '';
     batchSetRadio('bfValidMode', b.validMode || 'any');
     document.getElementById('bfValidDays').value = b.validDays || '';
     batchSetRadio('bfThrMode', b.thrMode || 'none');
@@ -167,6 +170,7 @@ function batchReadNow(){
     desc: document.getElementById('bfDesc').value,
     batNo: document.getElementById('bfBatNo').value,
     mechType: document.getElementById('bfMechType').value,
+    times: (document.getElementById('bfTimes') || {}).value || '',
     validMode: batchRadio('bfValidMode', 'any'),
     validDays: (document.getElementById('bfValidDays') || {}).value || '',
     thrMode: batchRadio('bfThrMode', 'none'),
@@ -485,7 +489,8 @@ function batchMechFields(){
   return {
     mechType: t,
     thr: (document.getElementById('bfThr') || {}).value || '',
-    face: (document.getElementById('bfFace') || {}).value || ''
+    face: (document.getElementById('bfFace') || {}).value || '',
+    times: (document.getElementById('bfTimes') || {}).value || ''
   };
 }
 
@@ -521,15 +526,35 @@ function batchHgThr(){
   if(!amt) inp.value = '';
 }
 
+/** 机制类型联动：四种类型各自显示需要的字段
+ *  满减      → 面额 + 门槛
+ *  减至      → 换购价 + 优惠门槛 + 最高单价
+ *  多次立减  → 每次立减金额 + 可享次数（无门槛）
+ *  立减      → 仅立减金额（无门槛、无次数限制）
+ */
 function batchMechToggle(){
   var t = (document.getElementById('bfMechType') || {}).value || '满减';
-  var exch = t === '减至';
+  var meta = (typeof mechMeta === 'function') ? mechMeta(t) : { needThr: t !== '减至' };
+  var exch  = t === '减至';
+  var multi = t === '多次立减';
+  var plain = t === '立减';
+
   var mj = document.getElementById('bfMjWrap');
   var hg = document.getElementById('bfHgWrap');
+  var thrWrap = document.getElementById('bfThrWrap');
+  var timesWrap = document.getElementById('bfTimesWrap');
+
   if(mj) mj.style.display = exch ? 'none' : '';
   if(hg) hg.style.display = exch ? '' : 'none';
-  var thrWrap = document.getElementById('bfThrWrap');
-  if(thrWrap) thrWrap.style.display = exch ? 'none' : '';
+  /* 多次立减与无门槛立减都不需要门槛 */
+  if(thrWrap) thrWrap.style.display = (exch || multi || plain) ? 'none' : '';
+  if(timesWrap) timesWrap.style.display = multi ? '' : 'none';
+
+  /* 门槛隐藏时清空，避免把上一次的值带进文案 */
+  if((multi || plain) && document.getElementById('bfThr')){
+    document.getElementById('bfThr').value = '';
+  }
+
   var face = document.getElementById('bfFace');
   var thr = document.getElementById('bfThr');
   var faceSlot = document.getElementById(exch ? 'bfHgFaceSlot' : 'bfMjFaceSlot');
@@ -537,6 +562,15 @@ function batchMechToggle(){
   if(face && faceSlot) faceSlot.appendChild(face);
   if(thr && thrSlot) thrSlot.appendChild(thr);
   if(face) face.placeholder = exch ? '10' : '15';
+
+  /* 面额标签随类型变化 */
+  var faceLb = document.getElementById('bfFaceLb');
+  if(faceLb){
+    faceLb.textContent = exch ? '换购价（元）' : (multi ? '每次立减金额（元）' : (plain ? '立减金额（元）' : '券面额（元）'));
+  }
+  var wxTip = document.getElementById('bfMechWx');
+  if(wxTip) wxTip.textContent = (typeof mechMeta === 'function') ? (meta.wx + ' · ' + meta.desc) : '';
+
   batchHgThr();
   batchValidToggle();
   batchMechText();
@@ -547,7 +581,8 @@ function batchMechText(){
   var f = batchMechFields();
   var box = document.getElementById('bfMechTxt');
   if(box){
-    var blank = (f.mechType === '减至') ? !String(f.face) : (!String(f.thr) || !String(f.face));
+    var needThr = (f.mechType === '满减');
+    var blank = needThr ? (!String(f.thr) || !String(f.face)) : !String(f.face);
     box.innerHTML = blank
       ? '机制：<b>待填写</b>'
       : ('机制：<b>' + pnEsc(mechText(f)) + '</b>' + (mechCheck(f) ? '　<span class="err">' + pnEsc(mechCheck(f)) + '</span>' : ''));
@@ -729,14 +764,27 @@ function batchSave(goNext){
   var maxPrice = Number(document.getElementById('bfMaxPrice').value);
   var thrMode = batchRadio('bfThrMode', 'none');
   var overBudget = batchRadio('bfOver', 'stop');
+  var times = Number((document.getElementById('bfTimes') || {}).value) || 0;
+
   if(mechType === '减至'){
     if(!isFinite(face) || face <= 0){ MT.toast('换购价必须大于 0', 'err'); return false; }
     if(!(maxPrice > 0)){ MT.toast('请填写商品单价最高', 'err'); return false; }
     if(thrMode === 'amt'){
       if(!isFinite(thr) || thr <= 0){ MT.toast('请填写订单优惠门槛', 'err'); return false; }
     } else thr = 0;
-  } else if(!isFinite(face) || face <= 0){ MT.toast('券面额必须大于 0', 'err'); return false; }
-  if(mechType !== '减至' && (!isFinite(thr) || thr < 0)){ MT.toast('使用门槛必须是不小于 0 的数字', 'err'); return false; }
+  } else if(mechType === '多次立减'){
+    if(!isFinite(face) || face <= 0){ MT.toast('每次立减金额必须大于 0', 'err'); return false; }
+    if(!isFinite(times) || times < 2 || Math.abs(times - Math.round(times)) > 1e-9){
+      MT.toast('单个用户可享次数必须是 2 及以上的整数', 'err'); return false;
+    }
+    thr = 0;   /* 多次立减不设门槛 */
+  } else if(mechType === '立减'){
+    if(!isFinite(face) || face <= 0){ MT.toast('立减金额必须大于 0', 'err'); return false; }
+    thr = 0;   /* 无门槛 */
+  } else {
+    if(!isFinite(face) || face <= 0){ MT.toast('券面额必须大于 0', 'err'); return false; }
+    if(!isFinite(thr) || thr <= 0){ MT.toast('满减门槛必须大于 0', 'err'); return false; }
+  }
   if(!start || !end || start > end){ MT.toast('可用时间开始日不能晚于结束日', 'err'); return false; }
   if(validMode === 'after' && (!isFinite(validDays) || validDays <= 0 || Math.abs(validDays - Math.round(validDays)) > 1e-9)){
     MT.toast('请填写领券后可用天数', 'err'); return false;
@@ -839,8 +887,9 @@ function batchSave(goNext){
   p.bs = start; p.be = end; p.bqty = cap;
   p.btitle = name;
   p.mechType = mechType;
+  p.times = (mechType === '多次立减') ? times : '';
   p.rate = 0;
-  p.mech = mechText({ mechType:mechType, thr:thr, face:face });
+  p.mech = mechText({ mechType:mechType, thr:thr, face:face, times:times });
   p.bmech = p.mech;
 
   /* 计划方案与批次分层保存：已产生核销的计划不再被批次表单改掉面额与数量 */
@@ -923,13 +972,15 @@ function tplDrawerBatch(){
           <div class="fr">
             <label>机制类型<em>*</em></label>
             <select class="inp" id="bfMechType" onchange="batchMechToggle()">
-              <option value="满减">满减</option>
+              <option value="满减">满减（满额券）</option>
               <option value="减至">减至（换购券）</option>
+              <option value="多次立减">多次立减（可享多次）</option>
+              <option value="立减">立减（无门槛）</option>
             </select>
-            <div class="fld-hint">减至对应微信支付换购券</div>
+            <div class="fld-hint" id="bfMechWx">满减对应微信支付满减券</div>
           </div>
           <div class="fr" id="bfMjWrap">
-            <label>券面额（元）<em>*</em></label>
+            <label id="bfFaceLb">券面额（元）<em>*</em></label>
             <span id="bfMjFaceSlot"><input class="inp" id="bfFace" type="number" min="0.01" step="0.01" oninput="batchPreview()" placeholder="15"></span>
             <div class="fld-hint">例：15　即为消费者实际抵扣金额</div>
           </div>
@@ -939,6 +990,12 @@ function tplDrawerBatch(){
           <label>使用门槛（元）</label>
           <span id="bfMjThrSlot"><input class="inp" id="bfThr" type="number" min="0" oninput="batchPreview()" placeholder="99"></span>
           <div class="fld-hint">满减需填</div>
+        </div>
+
+        <div class="fr" id="bfTimesWrap" style="display:none">
+          <label>单个用户可享次数<em>*</em></label>
+          <input class="inp" id="bfTimes" type="number" min="2" step="1" placeholder="3" oninput="batchPreview()" style="max-width:160px">
+          <div class="fld-hint">同一用户在本券有效期内可享的立减次数，不少于 2 次</div>
         </div>
 
         <div id="bfHgWrap" style="display:none">

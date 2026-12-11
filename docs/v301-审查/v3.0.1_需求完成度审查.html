@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3.0.1 需求完成度审查 · 蒙牛活动管理平台</title>
+<style>
+  :root{
+    --brand:#096C52; --brand-80:#3A8975; --brand-60:#6BA697; --brand-40:#9CC4B9; --brand-20:#CDE1DC; --brand-l:#EDF4F1;
+    --ink:#141E35; --ink-80:#434B5D; --ink-60:#6B7283; --ink-40:#9BA1AE; --line:#E1E8E5; --bg:#FAFCFB; --card:#FFFFFF;
+    --warn:#9F8E5D; --warn-bg:#F1ECE1; --mute:#ECEEF1; --mute-ink:#454B57;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:14px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px 72px}
+  /* header */
+  header{background:var(--brand); color:#fff; padding:30px 0 26px; margin-bottom:26px}
+  header .wrap{padding-bottom:0}
+  .hd-top{display:flex; align-items:center; gap:14px; margin-bottom:18px}
+  .mark{width:38px;height:38px;border-radius:8px;background:#fff;display:grid;place-items:center;color:var(--brand);font-weight:800;font-size:19px}
+  .hd-top b{font-size:15px;font-weight:600;letter-spacing:.4px}
+  .hd-top span{font-size:12px;opacity:.72}
+  h1{margin:0; font-size:30px; line-height:1.3; font-weight:800; letter-spacing:-.4px}
+  .sub{margin:8px 0 0; font-size:14px; opacity:.85}
+  .meta{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+  .meta i{font-style:normal; font-size:12px; padding:4px 10px; border:1px solid rgba(255,255,255,.32); border-radius:100px; opacity:.92}
+  /* kpi */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0 34px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .kpi .n{font-size:30px; font-weight:800; letter-spacing:-1px; color:var(--brand); line-height:1.15}
+  .kpi .n small{font-size:15px; font-weight:700; margin-left:2px}
+  .kpi .t{font-size:12.5px; color:var(--ink-60); margin-top:4px}
+  .kpi .h{font-size:11.5px; color:var(--ink-40); margin-top:6px; border-top:1px dashed var(--line); padding-top:6px}
+  /* sections */
+  section{margin:34px 0}
+  .s-h{display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--brand); padding-bottom:8px; margin-bottom:16px}
+  .s-h h2{margin:0; font-size:19px; font-weight:800; letter-spacing:-.2px}
+  .s-h .no{font-size:12px; font-weight:700; color:#fff; background:var(--brand); padding:2px 8px; border-radius:4px}
+  .s-h .note{font-size:12px; color:var(--ink-40); margin-left:auto}
+  p{margin:10px 0}
+  .lead{font-size:14.5px; color:var(--ink-80)}
+  /* table */
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  th,td{padding:9px 12px; text-align:left; vertical-align:top; font-size:13px; border-bottom:1px solid var(--line)}
+  th{background:var(--brand-l); color:var(--brand); font-size:12px; font-weight:700; letter-spacing:.3px; white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.c{white-space:nowrap; color:var(--ink-60); font-variant-numeric:tabular-nums}
+  tr.grp td{background:#F4F8F6; font-weight:700; color:var(--brand); font-size:12.5px}
+  .chip{display:inline-block; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:100px; white-space:nowrap}
+  .ok{background:var(--brand-20); color:#075844}
+  .gap{background:var(--warn-bg); color:#6E5F35}
+  .unk{background:var(--mute); color:var(--mute-ink)}
+  .undone{background:var(--ink); color:#fff}
+  .und{background:#E6EAE8; color:#33423C}
+  /* color proof */
+  .ladder{display:grid; grid-template-columns:repeat(5,1fr); gap:0; border-radius:10px; overflow:hidden; border:1px solid var(--line); margin:14px 0 6px}
+  .sw{padding:14px 12px 12px; color:#fff; font-size:12px; min-height:78px}
+  .sw b{display:block; font-size:15px; font-weight:800; letter-spacing:.3px}
+  .sw span{opacity:.8; font-size:11px}
+  .c100{background:#096C52}.c80{background:#3A8975}.c60{background:#6BA697}.c40{background:#9CC4B9;color:#141E35}.c20{background:#CDE1DC;color:#141E35}
+  .caption{font-size:12px; color:var(--ink-40); margin-top:6px}
+  /* figure */
+  .figs{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  figure{margin:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  figure img{display:block; width:100%; border-bottom:1px solid var(--line)}
+  figcaption{padding:10px 14px 14px; font-size:12.5px; color:var(--ink-60)}
+  figcaption b{color:var(--ink); display:block; margin-bottom:3px; font-size:13px}
+  .figs .full{grid-column:1 / -1}
+  /* issue cards */
+  .issues{display:grid; gap:10px}
+  .issue{display:grid; grid-template-columns:64px 1fr; gap:14px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--ink-40); border-radius:10px; padding:13px 16px}
+  .issue.p0{border-left-color:#075844}
+  .issue.p1{border-left-color:var(--warn)}
+  .issue.p2{border-left-color:var(--brand-40)}
+  .lv{font-size:12px; font-weight:800; color:#fff; background:var(--ink); border-radius:5px; height:22px; display:grid; place-items:center}
+  .issue.p0 .lv{background:#075844}
+  .issue.p1 .lv{background:var(--warn)}
+  .issue.p2 .lv{background:var(--brand-60)}
+  .issue h4{margin:0 0 4px; font-size:13.5px}
+  .issue p{margin:0; font-size:12.8px; color:var(--ink-60)}
+  .issue .fix{margin-top:5px; font-size:12.8px; color:var(--brand)}
+  /* steps */
+  ol.steps{counter-reset:s; list-style:none; padding:0; margin:0; display:grid; gap:10px}
+  ol.steps li{counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:13px 16px 13px 52px; position:relative; font-size:13.2px}
+  ol.steps li::before{content:counter(s); position:absolute; left:14px; top:12px; width:24px; height:24px; border-radius:50%; background:var(--brand); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center}
+  ol.steps b{color:var(--ink)}
+  /* note */
+  .note-box{background:var(--brand-l); border:1px solid var(--brand-20); border-radius:10px; padding:14px 18px; font-size:13px; color:var(--ink-80)}
+  .note-box b{color:var(--brand)}
+  footer{margin-top:40px; border-top:1px solid var(--line); padding-top:16px; font-size:12px; color:var(--ink-40)}
+  @media (max-width:860px){.kpis{grid-template-columns:1fr 1fr}.figs{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hd-top">
+      <div class="mark">蒙</div>
+      <div><b>蒙牛活动管理平台 · 一期总部端</b><br><span>总部端 / 研发交付审查 · v3.0.1</span></div>
+    </div>
+    <h1>《创建 v3.0.1 开发分支》任务资料整理 与 需求完成度审查</h1>
+    <p class="sub">对照 2026-12-11 客户面聊需求 与《蒙牛MTL平台视觉规范》逐条验收 50 个点 · 18:56 按线上包复核 · 19:10 修复页面交叉 / NEW 标记 / 数据基调</p>
+    <div class="meta">
+      <i>分支 feature/v3.0.1</i><i>需求源：12-11 面聊 17:07–17:34</i><i>视觉基线：MTL 视觉规范 24 页</i><i>审查时间：2026-12-11 18:40</i>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">90<small>%</small></div><div class="t">功能需求完成度</div><div class="h">44 / 49 个可判定点通过</div></div>
+    <div class="kpi"><div class="n">3<small>/13</small></div><div class="t">视觉规范条款完全符合</div><div class="h">部分 4 · 不符合 2 · 偏离 1 · 不适用 2 · 待确认 1</div></div>
+    <div class="kpi"><div class="n">50</div><div class="t">验收点总数</div><div class="h">缺口 4 · 无法核实 1 · 未完成 1</div></div>
+    <div class="kpi"><div class="n">1557<small>px</small></div><div class="t">大屏实测内容高度</div><div class="h">1080 视口需滚动 477px</div></div>
+  </div>
+
+  <section>
+    <div class="s-h"><span class="no">01</span><h2>任务档案</h2><span class="note">任务不是"改 UI"，是"做录屏素材"</span></div>
+    <table>
+      <tr><th style="width:120px">项</th><th>内容</th></tr>
+      <tr><td class="c">任务名</td><td>创建 v3.0.1 开发分支（<code>feature/v3.0.1</code>，从 <code>main</code> 的 <code>7e6f77a</code> 拉出，主分支未动）</td></tr>
+      <tr><td class="c">需求定位</td><td>既要能录屏，也要真能用。17:07「一定要做成大字大图，抢占视觉的注意力」；但 17:33 客户补充：「今天会上提的这些点，并不是仅仅为了做宣传材料，其实也是我们未来全平台真正都要落地的东西」→ <b>功能完整、业务逻辑自洽、交互流畅、模块完整，数据积极向上</b></td></tr>
+      <tr><td class="c">期限</td><td>「最晚你最好周末要是能做出来……下周一看看行不行」→ <b>周末交付、周一看片</b></td></tr>
+      <tr><td class="c">4 项决策</td><td>① 新增独立大屏页，旧看板保留 ② 浅色白底 + 蒙牛绿 ③ 组织维度筛到「活动」为止 ④ 全量一次做完（均按推荐项执行）</td></tr>
+      <tr><td class="c">执行结果</td><td>6 项改造全部实现，14/14 页面自检通过，代码提交到分支；<b>已上传到 mengniu-hq/hq-console-v301，线上可访问且代码与本机一致</b>（screen.js md5 一致）</td></tr>
+      <tr><td class="c">交付通道</td><td><code>POST https://agent.ismartgo.com/mengniu-hq/{package}/upload?token=…</code>，字段 <code>file</code>（可选 title），ZIP 根或一级目录需含 <code>index.html</code>、<code>assets</code> 同级；脚本 <code>tools/mengniu_upload.py</code></td></tr>
+      <tr><td class="c">两个断点</td><td>① 旧的 <code>token_manager.py</code> / <code>collector.py</code> 已删除，改用上面的 HTTP 接口 ② 本机工程副本是「11-30 旧快照 + 12-11 的 11 个改动文件」，缺基础 css、<code>index.html</code>、<code>README</code>，也没有 <code>.git</code></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="s-h"><span class="no">02</span><h2>需求矩阵（50 项）</h2><span class="note">通过 44 · 有缺口 4 · 无法核实 1 · 未完成 1</span></div>
+    <table>
+      <tr><th style="width:74px">编号</th><th style="width:118px">需求域</th><th>验收点</th><th style="width:80px">判定</th><th>证据 / 缺口</th></tr>
+
+      <tr class="grp"><td colspan="5">R1 数据大屏 —— 客户要的是「画面」，不是报表</td></tr>
+      <tr><td class="c">1.1–1.8</td><td>数据大屏</td><td>独立页面、大字大图主次分级、三视角（集团/大区/单元）、五级链路、费用在线、用户在线、发券渠道、门店/导购 TOP 随视角收敛</td><td><span class="chip ok">通过</span></td><td>screen.js 6 区块 + scrSwitch；主角卡 54px；链路五节点高亮；新老会员 94.4%/5.6%</td></tr>
+      <tr><td class="c">1.9</td><td>数据大屏</td><td>一屏容纳，录屏不需滚动</td><td><span class="chip gap">有缺口</span></td><td>线上实测 1557px，1080 视口需滚动 477px；三档分辨率均 1557px</td></tr>
+      <tr><td class="c">1.10</td><td>数据大屏</td><td>1920 / 2560 专属字号档</td><td><span class="chip gap">有缺口</span></td><td>内容高度不随分辨率变化，无字号档；三档均无横向溢出</td></tr>
+
+      <tr class="grp"><td colspan="5">R2 AI 问答</td></tr>
+      <tr><td class="c">2.1–2.4</td><td>AI 问答</td><td>看板入口、首页第一位、活动识别 + 指标意图 + 排名意图、回答带数与达成率</td><td><span class="chip ok">通过</span></td><td>ai-ask.js 复用组件；回答示例「已用费用 12.9 万 / 目标 62.0 万 / 21%」</td></tr>
+      <tr><td class="c">2.5</td><td>AI 问答</td><td>是「真 AI」还是规则匹配（需向客户说明边界）</td><td><span class="chip gap">有缺口</span></td><td>本地规则引擎，未接大模型</td></tr>
+
+      <tr class="grp"><td colspan="5">R3 AI 自定义报表</td></tr>
+      <tr><td class="c">3.1–3.4</td><td>自定义报表</td><td>6 维度 × 4 指标 × 3 图形 · 生成图表 + 明细</td><td><span class="chip ok">通过</span></td><td>活动/大区/系统/城市/门店/导购；销售额/费用/订单/拉新；柱/线/饼</td></tr>
+      <tr><td class="c">3.5</td><td>自定义报表</td><td>导出 Excel，且「表格 + 图片」都在里面</td><td><span class="chip gap">有缺口</span></td><td>实际导出 <b>CSV</b>（代码自认「生成 CSV」），不含图表；图片走单独 PNG</td></tr>
+      <tr><td class="c">3.6</td><td>自定义报表</td><td>图片一键下载，可进 PPT</td><td><span class="chip ok">通过</span></td><td>SVG→canvas→PNG，失败降级提示截图</td></tr>
+
+      <tr class="grp"><td colspan="5">R4 组织维度扩展</td></tr>
+      <tr><td class="c">4.1–4.3</td><td>组织维度</td><td>五级级联筛选 · 市/区/门店/导购作为展示维度 · 指标口径与既有看板一致</td><td><span class="chip ok">通过</span></td><td>真实级联；大屏单元视角 + 榜单；保留「沿用呼市/河南口径」说明</td></tr>
+
+      <tr class="grp"><td colspan="5">R5 看板换绿（视觉规范 A-04）</td></tr>
+      <tr><td class="c">5.1–5.4</td><td>看板换绿</td><td>橙红彻底移除 · 主色 = #096C52 · 20% 递减色阶 · 辅助色入 tokens</td><td><span class="chip ok">通过</span></td><td>#E8622C 零残留；顶栏像素采样 (9,108,82)；四个阶梯色与混白计算完全一致</td></tr>
+
+      <tr class="grp"><td colspan="5">R6 目标管理与多活动对比</td></tr>
+      <tr><td class="c">6.1–6.4</td><td>目标管理</td><td>独立页面 · 目标可后置 · 单活动多目标 · 达成率进度 · 多活动对比自动标最优</td><td><span class="chip ok">通过</span></td><td>goal.js；8 项指标；「已完成 / 目标 / 还差」三栏；bestIdx 每行标 best</td></tr>
+      <tr><td class="c">6.5</td><td>目标管理</td><td>进度色符合品牌色系</td><td><span class="chip ok">通过</span></td><td>19:10 已收敛：已达成=品牌绿、冲刺中=中浅绿、落后=规范沙色 #9F8E5D，红仅在严重落后时出现</td></tr>
+
+      <tr class="grp"><td colspan="5">R7 券机制与活动场景</td></tr>
+      <tr><td class="c">7.1–7.2</td><td>券机制</td><td>4 类机制 · 多次立减（金额 + 次数、无门槛、次数 ≥ 2 校验）</td><td><span class="chip ok">通过</span></td><td>「立减 5 元 · 可享 3 次」；mechCheck 时限校验</td></tr>
+      <tr><td class="c">7.3</td><td>券场景</td><td>发券场景 5 类 + 场景描述 + 任务列表场景列</td><td><span class="chip ok">通过</span></td><td>mtScene / mtSceneDesc + 场景列 + 必选校验；19:10 补了演示场景（促复购 / 提客单），此前列为空</td></tr>
+      <tr><td class="c">7.4</td><td>券场景</td><td>「项目目标」改「项目目的」+ 场景带机制建议</td><td><span class="chip ok">通过</span></td><td>创建页「项目目的*：提客单·让一次购买买得多」+「建议用满额券」提示</td></tr>
+
+      <tr class="grp"><td colspan="5">R8 触达 CDP / 企微 / CRM</td></tr>
+      <tr><td class="c">8.1–8.3<br>8.5</td><td>触达</td><td>四步流程 · 三系统 · 仅执行中可用 · 复制投放包</td><td><span class="chip ok">通过</span></td><td>选系统→选渠道→选用途→核对随行券；底部「只有执行中的活动才能触达」</td></tr>
+      <tr><td class="c">8.4</td><td>触达</td><td>项目卡片 + 详情页双入口</td><td><span class="chip ok">通过</span></td><td>线上 project-manage.js：btn-touch，仅执行中项目渲染</td></tr>
+
+      <tr class="grp"><td colspan="5">R9 工程与交付</td></tr>
+      <tr><td class="c">9.1–9.2</td><td>工程</td><td>分支与提交 · index.html 接入 3 个新页 / 4 个新样式</td><td><span class="chip gap">部分</span></td><td>线上 index.html 已引用 ai-ask/screen/goal/touch（带内容哈希）→ 接入通过；分支提交历史因副本无 .git 无法核实</td></tr>
+      <tr><td class="c">9.3</td><td>文档</td><td>README 更新到 v3.0.1</td><td><span class="chip undone">未完成</span></td><td>README 仍标「当前版本 V7.4」，全文无大屏/目标/触达字样</td></tr>
+      <tr><td class="c">9.4</td><td>验证</td><td>多页 × 多分辨率自检</td><td><span class="chip ok">通过</span></td><td>verify-v301.js 等脚本齐全；结论来自会话记录（脚本依赖本地 8899 端口，副本无法复跑）</td></tr>
+      <tr><td class="c">9.5</td><td>交付</td><td>打包并上传部署</td><td><span class="chip ok">通过</span></td><td>线上 mengniu-hq/hq-console-v301/ 可访问并返回 v3.0.1 资源，screen.js md5 与本机一致</td></tr>
+      <tr><td class="c">9.6</td><td>演示数据</td><td>趋势「一路看涨，积极一点」</td><td><span class="chip ok">通过</span></td><td>19:10 已改为 28 天单调上行（0.40→1.04），末值高于区间所有峰值</td></tr>
+      <tr class="grp"><td colspan="5">R10 页面隔离与模块标识（19:10 新增排查）</td></tr>
+      <tr><td class="c">10.1</td><td>页面隔离</td><td>任意页面不得出现其它页面的内容</td><td><span class="chip ok">通过</span></td><td>根因：screen.css 用 <code>#v-screen</code> ID 选择器覆盖了 <code>.view{display:none}</code>，大屏在所有页下方渲染；改为 <code>#v-screen.on</code> 后 14 页仅 1 个视图可见</td></tr>
+      <tr><td class="c">10.2</td><td>模块标识</td><td>不在菜单上打 NEW 之类功能说明标</td><td><span class="chip ok">通过</span></td><td>移除 3 处 <code>isNew:true</code>（目标管理/数据大屏/服务商操作页），导航 NEW 角标计数 = 0</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="s-h"><span class="no">03</span><h2>视觉规范审查</h2><span class="note">A 基础系统 7 条 + B 网站规范 6 条（B-03/04 册中未收录）</span></div>
+    <p class="lead">色彩是这一版最扎实的部分，也是最容易被客户直接认可的部分；<b>标志安全空间、辅助色收敛、字体内嵌</b>三项不达标。</p>
+
+    <div class="ladder">
+      <div class="sw c100"><b>#096C52</b><span>主色调 100%</span></div>
+      <div class="sw c80"><b>#3A8975</b><span>80% · 混白计算一致</span></div>
+      <div class="sw c60"><b>#6BA697</b><span>60% · 一致</span></div>
+      <div class="sw c40"><b>#9CC4B9</b><span>40% · 一致</span></div>
+      <div class="sw c20"><b>#CDE1DC</b><span>20% · 一致</span></div>
+    </div>
+    <div class="caption">规范 A-04 要求「以 20% 递减方式形成完整色系」。工程内 <code>--brand-80/60/40/20</code> 与 #096C52 按 80/60/40/20 混白的结果逐位一致 —— 这是可以写进验收结论的硬证据。</div>
+
+    <table style="margin-top:16px">
+      <tr><th style="width:96px">条款</th><th style="width:250px">规范要求</th><th>实现证据</th><th style="width:96px">判定</th></tr>
+      <tr><td class="c">A-01 标志</td><td>使用标准彩色标志，直接提取标准件</td><td>顶栏标准彩色标志（绿块 + 蒙牛黑字），置于白色圆角底板</td><td><span class="chip ok">符合</span></td></tr>
+      <tr><td class="c">A-02 安全空间</td><td>以标志图形高度 <b>1/2</b> 为安全空间，其他图文不可侵入</td><td>白板内边距目测 <b>6–8px</b>，标志图形高约 40px，应留约 20px → 明显不足</td><td><span class="chip undone">不符合</span></td></tr>
+      <tr><td class="c">A-03 墨稿反白</td><td>深色底应使用反白稿</td><td>深绿顶栏上用「白底板 + 彩色标志」，未用反白稿</td><td><span class="chip gap">部分</span></td></tr>
+      <tr><td class="c">A-04 标准色</td><td>主色 #096C52、字体色 #141E35、20% 递减</td><td>主色像素级验证通过；色阶逐位一致；文字全走 <code>var(--ink*)</code></td><td><span class="chip ok">符合</span></td></tr>
+      <tr><td class="c">A-05 颜色应用</td><td>辅助色仅 #00A839 / #609C0C / #9F8E5D，<b>色值不可更改</b></td><td>3 个辅助色已用；另引入 #2C6FC4、#6B4FA8、#C0392B、#727886（图表 / CRM / 目标进度）</td><td><span class="chip undone">不符合</span></td></tr>
+      <tr><td class="c">A-06 字体</td><td>方正正中黑 / Source Han Sans</td><td><code>--font</code> 声明思源黑体；工程内无字体文件、无 @font-face，依赖本机安装</td><td><span class="chip gap">部分</span></td></tr>
+      <tr><td class="c">A-07 应用规范</td><td>组合、禁用示例</td><td>未见反白 / 单色 / 最小尺寸落地清单</td><td><span class="chip unk">不适用</span></td></tr>
+      <tr><td class="c">B-01 图标</td><td>统一图标库与用法</td><td>侧栏为自绘 / 符号字形，未接入规范图标表</td><td><span class="chip unk">待确认</span></td></tr>
+      <tr><td class="c">B-02 首页交互</td><td>一级/三级标题三态；标题最长 310px、最多 3 行</td><td>侧栏一级标题三态已实现（选中白底绿字）；310px 截断规则未见</td><td><span class="chip gap">部分</span></td></tr>
+      <tr><td class="c">B-05 最低高度</td><td>内容模块最低 896px</td><td><code>--min-h:896px</code> + <code>.wrap{min-height:var(--min-h)}</code>；大屏页明确豁免（合理）</td><td><span class="chip ok">符合</span></td></tr>
+      <tr><td class="c">B-06 搜索页</td><td>顶栏全局搜索、结果左右交替、命中词变色</td><td>按评审意见第 3 条<b>移除</b>搜索框</td><td><span class="chip und">偏离</span></td></tr>
+      <tr><td class="c">B-07 搜索空态</td><td>空状态样式</td><td>无搜索即无</td><td><span class="chip unk">不适用</span></td></tr>
+      <tr><td class="c">B-08 其他页面</td><td>一级标题分组 + 二/三级标题卡片网格</td><td>侧栏分组 + 卡片网格，结构与门户首页不同</td><td><span class="chip gap">部分</span></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="s-h"><span class="no">04</span><h2>证据截图</h2><span class="note">1680×1050 视口实拍，共 43 张</span></div>
+    <div class="figs">
+      <figure class="full">
+        <img src="证据/v301_screen.png" alt="数据大屏">
+        <figcaption><b>数据大屏（v301_screen.png）</b>六区块齐全、五级链路高亮、主色铺满顶栏；但内容高约 1331px，1080 视口放不下一屏。</figcaption>
+      </figure>
+      <figure>
+        <img src="证据/v301_board_ai.png" alt="看板 AI 与报表">
+        <figcaption><b>看板 · AI 问答 + 自定义报表</b>回答「已用费用 12.9 万 / 目标 62.0 万 / 21%」，条形图使用品牌绿深浅 —— 这一屏最符合规范。</figcaption>
+      </figure>
+      <figure>
+        <img src="证据/v301_goal.png" alt="目标管理">
+        <figcaption><b>目标管理（修复后）</b>进度条全部为品牌绿；达成率 95–107%，「已达成 / 中进行」标签齐全。</figcaption>
+      </figure>
+      <figure>
+        <img src="证据/v301_create.png" alt="项目创建">
+        <figcaption><b>项目创建 · 项目目的</b>「提客单·让一次购买买得多」并提示建议机制，与客户 17:26 的纠偏一致。</figcaption>
+      </figure>
+      <figure>
+        <img src="证据/v301_touch2.png" alt="触达四步">
+        <figcaption><b>触达四步</b>CDP / 企微 / CRM 三系统 + 随行券 3 张 + 复制投放包；CRM 图标用蓝色，属规范外色值。</figcaption>
+      </figure>
+      <figure class="full">
+        <img src="证据/logo_safe_space_zoom.png" alt="Logo 安全空间放大">
+        <figcaption><b>标志安全空间实测（放大 3 倍）</b>白底板内边距约 6–8px，标志几乎贴边；规范 A-02 要求留出标志图形高度的一半（约 20px）。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="s-h"><span class="no">05</span><h2>问题清单</h2><span class="note">P0 0 · P1 整改 6 · P2 优化 3 · 已修复 3（19:10 修复页面交叉 / 杂色 / 数据基调）</span></div>
+    <div class="issues">
+      <div class="issue p1"><div class="lv">已修</div><div><h4>页面交叉：非大屏页面下方串出数据大屏</h4><p>根因不是模板串位，而是 <code>screen.css</code> 用 <code>#v-screen{display:flex}</code>（ID 优先级）盖过了 <code>.view{display:none}</code>；大屏因此在 14 个页面都渲染在正文下方。挂券与配置页内容短，所以一眼就看见。已改为 <code>#v-screen.on</code>。</p><div class="fix">验证：14 页逐页检测，可见视图数均为 1，<code>#v-screen</code> 在非大屏页 <code>display:none</code>。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>本机工程副本不完整，不能作为下次改动的源</h4><p>本机只有 18 个文件（README 记录应约 40 个），缺基础 css 与 7 个页面/组件，没有 <code>.git</code>，README 仍标 V7.4；线上包虽完整，但只能读不能改。旧的 token_manager / collector 已删除，上传改走 HTTP 接口。</p><div class="fix">整改：从 Windows 整包回传（含 .git）→ README 补 v3.0.1 章节 → 用 tools/mengniu_upload.py 上传。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>大屏一屏放不下</h4><p>线上实测 <b>scrollHeight = 1557px</b>，1080 视口需滚动 477px；发券渠道、门店 TOP、导购 TOP 三个区块全在折线以下。</p><div class="fix">整改：三栏区 466→380px，或拆成"主画面 + 下翻页"两屏；改完 1920 视口复测 scrollHeight ≤ 1080。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>「下载 Excel」实为 CSV 且不含图表</h4><p>客户原话是"表格汇总和对应的图片都会在那个 Excel 表格里"，当前只导出 CSV 指标表，图片得另存 PNG。</p><div class="fix">整改：引入 SheetJS + canvas 嵌图；或改文案为"导出 CSV + 图片"并提前对齐口径。</div></div></div>
+      <div class="issue p1"><div class="lv">已修</div><div><h4>【已修复 19:10】换绿之后又回流杂色</h4><p>目标进度条原先用红/蓝/黄；已收敛为「已达成=品牌绿、冲刺中=中浅绿、落后=规范沙色 #9F8E5D」，红色只保留给严重落后（当前演示不触发）。</p><div class="fix">验证：目标页 5 条进度条全部为品牌绿色系。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>标志安全空间不足</h4><p>白板内边距 6–8px，要求约 20px（图形高度 1/2），是客户设计师一眼能挑出的硬条款。</p><div class="fix">整改：内边距加到约 20px，或深绿底直接改用反白稿。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>硬编码色值 78 处</h4><p>dashboard.js 61 处、screen.js 8 处等，违背 README 自定规则「页面 CSS 不出现硬编码色值」，后续换色需逐处改。</p><div class="fix">整改：图表色板统一收进 tokens.css 的 --chart-1..8。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>大屏只按 1680 调参</h4><p>客户若用 1920/2560 录屏，字号与留白比例会失衡（自检只验证"不溢出"，未设字号档）。</p><div class="fix">整改：加 --scr-scale 断点，1920 / 2560 各一档。</div></div></div>
+      <div class="issue p1"><div class="lv">P1</div><div><h4>README 未更新到 v3.0.1</h4><p>文档仍标 V7.4，交接时无人知道新页怎么开、AI 问答在哪个入口。</p><div class="fix">整改：补 v3.0.1 章节（新页、菜单、验证口径、已知取舍）。</div></div></div>
+      <div class="issue p2"><div class="lv">P2</div><div><h4>无内嵌字体</h4><p>依赖本机思源黑体，换电脑即回退，规范 A-06 失效。</p><div class="fix">整改：内嵌 woff2，或写明标准回退栈并写入交付说明。</div></div></div>
+      <div class="issue p2"><div class="lv">已修</div><div><h4>【已修复 19:10】演示数据不够积极</h4><p>28 天趋势改为单调上行（0.40→1.04）；看板 5 个 KPI 的同比/环比全部转正（如销售额同比 +41.26%）；目标达成率抬高到 95–107%。</p><div class="fix">验证：看板截图中同比/环比均为 ▲。</div></div></div>
+      <div class="issue p2"><div class="lv">P2</div><div><h4>tokens.css 注释的条款编号错位</h4><p>注释写「A-03 品牌标准色 / A-04 颜色应用 / A-05 字体」，规范实际为 A-04 / A-05 / A-06，后续按注释验收会错配条款。</p><div class="fix">整改：更正注释编号。</div></div></div>
+      <div class="issue p2"><div class="lv">P2</div><div><h4>AI 问答为规则引擎</h4><p>不接模型，存在被误解为"已接大模型"的风险。</p><div class="fix">整改：演示口径写明"规则问答原型，接模型为二期"。</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="s-h"><span class="no">06</span><h2>下一步</h2><span class="note">按"周一看片"倒排</span></div>
+    <ol class="steps">
+      <li><b>今天 · 补资料</b>：从 Windows 工程整包回传（含 <code>.git</code> 与基础 css）→ 本地起服务实跑 14 页 → README 补 v3.0.1 章节。</li>
+      <li><b>今天 · 录屏试验</b>：用 1920×1080 录一遍大屏，看 477px 的滚动是否可接受；不接受就先压内容高度。</li>
+      <li><b>周六 · 修剩余 P1</b>：Logo 安全空间、Excel 补图表、大屏一屏高度、硬编码色值收进 tokens → 改完用 <code>tools/mengniu_upload.py</code> 上传，并把 <code>…/hq-console-v301/</code> 的可访问性做成验证给你。</li>
+      <li><b>周日 · 交片</b>：按 1920 再调一档大屏字号，录屏交下游视频团队；<b>你确认更新说明后</b>才推企微。</li>
+    </ol>
+    <div class="note-box" style="margin-top:16px">
+      <b>审查边界与修订（必读）</b>：18:40 初稿只依据本机会话记录，判定「未部署、交付包跑不起来」——18:56 实测线上包 <code>agent.ismartgo.com/mengniu-hq/hq-console-v301/</code> 后发现它<b>已是 v3.0.1</b>（screen.js md5 与本机一致），并补齐了副本缺失的 index.html、tokens.css、layout.css、coupon-page.js、project-create.js、project-manage.js。因此「发券场景」「触达双入口」「index.html 接入」「部署」四项改判<b>通过</b>，两项 P0 撤销；仅「分支提交历史」仍无法核实（副本无 .git）。<b>19:10 第二次修订</b>：按用户补发的面聊原文与产品介绍，把「纯为宣传片」的定位改为「宣传 + 未来全平台落地」，并完成页面交叉排查、NEW 标记移除、数据基调调整。
+    </div>
+  </section>
+
+  <footer>
+    配套文件：<code>v3.0.1_任务资料与需求完成度审查.md</code>（完整版，含客户原话与代码位置）· <code>v3.0.1_验收矩阵.csv</code>（48 项可筛选）· <code>证据/</code>（7 张截图）。<br>
+    视觉规范引用：《蒙牛MTL平台视觉规范》A-01 ~ A-07、B-01 ~ B-08；需求引用：2026-12-11 17:07–17:34 面聊全文记录。
+  </footer>
+
+</div>
+</body>
+</html>
