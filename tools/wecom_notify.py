@@ -72,7 +72,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--text", required=True)
     ap.add_argument("--image", action="append", default=[])
+    ap.add_argument("--confirm", action="store_true",
+                    help="必须显式传入才会真发；不带此参数只打印待发内容")
     a = ap.parse_args()
+
+    if not a.confirm:
+        print("[待发，未发送] 需要用户明确口令（如「确认发送」）后加 --confirm 再执行")
+        print("文本：%s" % a.text)
+        print("图片：%s" % ", ".join(a.image) if a.image else "图片：无")
+        return
 
     if send_text(a.text) != 0:
         sys.exit("文本发送失败，终止（不继续发图）")
