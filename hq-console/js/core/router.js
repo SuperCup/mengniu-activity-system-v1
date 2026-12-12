@@ -51,7 +51,7 @@ MT.renderSider = function(){
     byGroup[g].forEach(function(p){
       h += '<a class="item" data-view="' + p.id + '" data-crumb="' + (p.crumb || p.title) + '" onclick="go(\'' + p.id + '\',this)">'
         + '<span class="ic">' + (MT.ICONS[p.id] || '') + '</span>' + p.title
-        + (p.badge ? '<span class="badge">' + p.badge + '</span>' : '')
+
         + (p.isNew ? '<span class="new">NEW</span>' : '')
         + '</a>';
     });
@@ -83,7 +83,8 @@ function setCrumb(crumb){
 function go(id, el, keepEdit){
   var target = document.getElementById(id);
   if(!target) return;
-  if(id !== 'v-screen-detail' && typeof scrRecExit === 'function') scrRecExit();
+  /* 离开大屏就退出录屏态，避免 fixed 定位的录屏层残留挡住其它页面 */
+  if(id !== 'v-screen' && typeof scrRecExit === 'function') scrRecExit();
   var vs = document.querySelectorAll('.view');
   for(var i=0;i<vs.length;i++) vs[i].classList.remove('on');
   target.classList.add('on');
@@ -124,11 +125,14 @@ function go(id, el, keepEdit){
   }
 
   /* 工作台 / 看板每次进入重算，保证与计划/批次数据同源 */
+  if(id === 'v-manage'){target.classList.remove('comparing');renderProjCards();}
   if(id === 'v-home' && typeof renderTodos === 'function'){ try{ renderTodos(); }catch(e){} }
   if(id === 'v-board' && typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
   if(id === 'v-screen' && typeof renderScrAll === 'function'){ try{ renderScrAll(); }catch(e){} }
-  if(id === 'v-goal' && typeof renderGoalPage === 'function'){ try{ renderGoalPage(); }catch(e){} }
-  if(id === 'v-cdp' && typeof cdpInit === 'function'){ try{ cdpInit(); }catch(e){} }
+  if(id === 'v-goal')renderGoalPage();
+  if(id==='v-cdp'){
+    cdpInit(!!el);
+  }
 
   /* 系统日志每次进入按当前筛选重绘 */
   if(id === 'v-log' && typeof renderLogs === 'function'){ renderLogs(); }
@@ -163,7 +167,7 @@ function mnHelp(){
 }
 
 function logoutToDing(){
-  sessionStorage.removeItem('mn_ding_login');
+  try{sessionStorage.removeItem('mn_ding_login')}catch(e){}
   location.href = 'login.html';
 }
 
@@ -199,13 +203,20 @@ MT.setHash = function(page, q){
     kv.push(encodeURIComponent(k) + '=' + encodeURIComponent(q[k]));
   });
   if(kv.length) s += '?' + kv.join('&');
-  if(location.hash.slice(1) !== s) history.replaceState(null, '', '#' + s);
+  if(location.hash.slice(1)===s)return;
+  try{history.replaceState(null,'','#'+s)}
+  catch(e){
+    if(location.protocol!=='file:'||e.name!=='SecurityError')throw e;
+    location.hash=s;
+  }
 };
 
 window.addEventListener('hashchange', function(){
   var h = MT.parseHash();
   if(MT.pages[h.page] && h.page !== MT.currentView) go(h.page);
-  if(h.q && (h.q.planId || h.q.projectId) && typeof wfOpenFromRoute === 'function'){
+  if(h.page==='v-vendor')renderVendorUpload();
+  if(h.page==='v-cdp' && (h.q.projectId||'')!==CDP.proj)cdpInit();
+  if(h.page==='v-plan' && h.q && (h.q.planId || h.q.projectId) && typeof wfOpenFromRoute === 'function'){
     wfOpenFromRoute(h.q);
   }
 });

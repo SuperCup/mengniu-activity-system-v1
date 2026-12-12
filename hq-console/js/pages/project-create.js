@@ -1,7 +1,7 @@
 /* =============================================================================
  * pages/project-create.js — 项目创建（提交审批）
  * 对应待确认清单标黄项 2：计划明细在审批通过后补充，不在报批阶段填写——
- *   状态①提交审批（本页）：活动基本信息 + 批次计划（计划名称、券名称、机制、发券方式、活动零售商、活动商品）
+ *   状态①提交审批（本页）：项目基本信息 + 批次计划（计划名称、券名称、机制、发券方式、项目零售商、项目商品）
  *   状态②审批通过后补充：计划明细（机制、起止时间、零售商门店、商品），见 components/plan-drawer.js
  * 另含标黄项 12：服务商选定后自动带出唯一对接联系人 / 邮箱，不再让人挑。
  * ========================================================================== */
@@ -17,7 +17,7 @@ function projGoalHint(v){
     : '';
 }
 
-/* ---------- 活动负责人：通讯录搜索选中，联系方式自动带出 ---------- */
+/* ---------- 项目负责人：通讯录搜索选中，联系方式自动带出 ---------- */
 /** 默认填充创建人（当前登录人） */
 function initProjOwner(){
   var nameEl = document.getElementById('projOwner');
@@ -186,7 +186,7 @@ function projVendorChange(v){
   var mchEl = document.getElementById('projVendorMch');
   if(mchEl) mchEl.value = (d && d.mch) || '';
   if(tipEl){
-    tipEl.innerHTML = '审批通过后，活动链接与推送邮件只发送到该邮箱；联系人由服务商内部自行分配跟进，不在本系统体现';
+    tipEl.innerHTML = '审批通过后，项目链接与推送邮件只发送到该邮箱；联系人由服务商内部自行分配跟进，不在本系统体现';
     tipEl.className = 'fld-hint';
   }
 }
@@ -228,7 +228,7 @@ function poLookup(){
 function submitProject(){
   var missing = [];
   if(!(document.getElementById('projName').value || '').trim()) missing.push('项目名称');
-  if(!(document.getElementById('projOwner').value || '').trim()) missing.push('活动负责人');
+  if(!(document.getElementById('projOwner').value || '').trim()) missing.push('项目负责人');
   if(!(document.getElementById('projOwnerPhone').value || '').trim()) missing.push('联系方式');
   if(!(document.getElementById('poNo').value || '').trim()) missing.push('预算单号');
   if(!(document.getElementById('poBudget').value || '').trim()) missing.push('核销预算');
@@ -237,16 +237,16 @@ function submitProject(){
 
   var ps = (document.getElementById('creStart') || {}).value || '';
   var pe = (document.getElementById('creEnd') || {}).value || '';
-  if(!ps || !pe) missing.push('活动周期起止日期');
-  else if(ps > pe) missing.push('活动周期（开始不能晚于结束）');
+  if(!ps || !pe) missing.push('项目周期起止日期');
+  else if(ps > pe) missing.push('项目周期（开始不能晚于结束）');
 
   if(!CRE_BRIEF.length) missing.push('至少 1 个计划');
   var bad = CRE_BRIEF.filter(function(b){
     return !(b.ret || []).length || !(b.sku || []).length;
   });
-  if(bad.length) missing.push('活动零售商 / 活动商品');
+  if(bad.length) missing.push('项目零售商 / 项目商品');
 
-  /* 活动商品：店内码所属零售商唯一；同一店内码换了零售商必须分行 */
+  /* 项目商品：店内码所属零售商唯一；同一店内码换了零售商必须分行 */
   var skuBad = '';
   CRE_BRIEF.forEach(function(b){
     if(skuBad) return;
@@ -401,13 +401,13 @@ function tplPagecreate(){
         <div class="locked"><b>微信支付</b>　一期仅支持微信支付单平台</div>
       </div>
       <div class="fg c2">
-        <div class="fr"><label>活动周期<em>*</em></label>
+        <div class="fr"><label>项目周期<em>*</em></label>
           <div class="flex" style="gap:8px"><input class="inp" id="creStart" value="2026-12-20" style="flex:1"><span class="muted">至</span><input class="inp" id="creEnd" value="2027-01-05" style="flex:1"></div>
-           <div class="fld-hint">批次计划的可用时间（补充批次信息时填写）必须落在这个活动周期内，超出会拦截保存</div>
+           <div class="fld-hint">批次计划的可用时间（补充批次信息时填写）必须落在这个项目周期内，超出会拦截保存</div>
         </div>
         <div class="fr" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <div>
-            <label>活动负责人<em>*</em></label>
+            <label>项目负责人<em>*</em></label>
             <div class="ct-field" onclick="ownerPickOpen()">
               <input type="hidden" id="projOwnerId">
               <input class="inp" id="projOwner" readonly placeholder="点击从通讯录选择" tabindex="0">
@@ -512,7 +512,7 @@ function tplPagecreate(){
         <div class="tw scroll" style="border:none;box-shadow:none;border-radius:0">
           <table class="bt" style="table-layout:fixed">
             <thead><tr>
-              <th style="width:5%">序号</th><th style="width:12%">机制类型</th><th style="width:34%">机制</th><th style="width:18%">活动零售商</th><th style="width:22%">活动商品</th><th style="width:9%">操作</th>
+              <th style="width:5%">序号</th><th style="width:12%">机制类型</th><th style="width:34%">机制</th><th style="width:18%">项目零售商</th><th style="width:22%">项目商品</th><th style="width:9%">操作</th>
             </tr></thead>
             <tbody id="briefBody"></tbody>
           </table>
@@ -642,7 +642,7 @@ function briefDel(i){
   renderProjBrief();
 }
 
-/* ---------- 明细抽屉：零售商 / 活动商品 ---------- */
+/* ---------- 明细抽屉：零售商 / 项目商品 ---------- */
 var BRIEF_EDIT = { i:0, kind:'ret' };
 
 function openBriefItems(i, kind){
@@ -651,7 +651,7 @@ function openBriefItems(i, kind){
   BRIEF_EDIT = { i:i, kind:kind };
   var title = document.getElementById('briefDwTitle');
   if(title){
-    title.innerHTML = (kind === 'ret' ? '活动零售商明细' : '活动商品明细')
+    title.innerHTML = (kind === 'ret' ? '项目零售商明细' : '项目商品明细')
       + ' <span class="sub">计划 ' + (BRIEF_EDIT.i + 1) + '</span>';
   }
   var tip = document.getElementById('briefDwTip');
@@ -765,7 +765,7 @@ function briefItemDone(){
       if(lack.length && !lackMsg) lackMsg = '第 ' + (i + 1) + ' 行缺' + lack.join('、');
       if(r.mch && !/^\d{8,10}$/.test(r.mch)) badMch.push('第 ' + (i + 1) + ' 行「' + r.mch + '」');
     });
-    if(lackMsg){ MT.toast('活动零售商必填：' + lackMsg, 'err'); return; }
+    if(lackMsg){ MT.toast('项目零售商必填：' + lackMsg, 'err'); return; }
     if(dupSid){ MT.toast('门店编码重复：' + dupSid, 'err'); return; }
     if(badMch.length && !confirm('以下微信商户号不是 8~10 位数字：\n' + badMch.join('\n') + '\n\n请确认是否仍要保存？')) return;
     briefItemRender();
@@ -814,7 +814,7 @@ function briefImpTpl(){
   var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = kind === 'ret' ? '活动零售商明细模板.csv' : '活动商品明细模板.csv';
+  a.download = kind === 'ret' ? '项目零售商明细模板.csv' : '项目商品明细模板.csv';
   document.body.appendChild(a);
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 900);

@@ -92,7 +92,7 @@ function planMissing(p){
 
   var rets = (p.retRows || []).length ? p.retRows : (p.ret || []);
   if(!rets.length){
-    out.push({ group:'活动范围', k:'retRows', label:'还没有零售商 / 门店明细' });
+    out.push({ group:'项目范围', k:'retRows', label:'还没有零售商 / 门店明细' });
   }
   return out;
 }

@@ -1,5 +1,5 @@
 /* =============================================================================
- * components/plan-drawer.js — 创建 / 编辑活动计划抽屉
+ * components/plan-drawer.js — 创建 / 编辑项目计划抽屉
  * 对应待确认清单标黄项：
  *   · 2 审批通过后补充计划明细：机制、开始时间、结束时间、
  *       零售商明细（导入）、商品明细（导入）都在本抽屉内填报
@@ -27,7 +27,7 @@ function openPlanNew(idx){
   PN.projId = projId;
   var proj = (window.PROJECTS || []).filter(function(x){ return x.id === projId; })[0];
 
-  document.getElementById('pnTitle').innerHTML = (editing ? '编辑活动计划' : '创建活动计划')
+  document.getElementById('pnTitle').innerHTML = (editing ? '编辑项目计划' : '创建项目计划')
     + ' <span class="sub">' + (proj ? '项目：' + proj.name + ' · ' + proj.id : '请先选择项目') + '</span>';
 
   document.getElementById('pnName').value   = p ? p.name : '';
@@ -197,13 +197,13 @@ function pnSave(again){
   var e = document.getElementById('pnEnd').value;
   if(!s || !e || s > e){ MT.toast('开始时间不能晚于结束时间', 'err'); return; }
 
-  /* 计划时间必须落在项目活动周期内 */
+  /* 计划时间必须落在项目周期内 */
   var pr = (window.PROJECTS || []).filter(function(x){ return x.id === PN.projId; })[0];
   var per = String((pr && pr.period) || '').split('~');
   var ps = per[0] ? mnDate(String(per[0]).trim()) : '';
   var pe = per[1] ? mnDate(String(per[1]).trim()) : '';
-  if(ps && mnDate(s) < ps){ MT.toast('开始时间不能早于项目活动周期（' + ps + '）', 'err'); return; }
-  if(pe && mnDate(e) > pe){ MT.toast('结束时间不能晚于项目活动周期（' + pe + '）', 'err'); return; }
+  if(ps && mnDate(s) < ps){ MT.toast('开始时间不能早于项目周期（' + ps + '）', 'err'); return; }
+  if(pe && mnDate(e) > pe){ MT.toast('结束时间不能晚于项目周期（' + pe + '）', 'err'); return; }
 
   var budget = pnNum(document.getElementById('pnBudget').value);
   var face   = pnNum(document.getElementById('pnFace').value);
@@ -295,13 +295,13 @@ function addPlan(){
 function tplDrawerplannew(){
   return `<div class="drawer" id="dw-plannew" style="width:1040px">
   <div class="dw-h">
-    <h3 id="pnTitle">创建活动计划 <span class="sub">项目：双节常温奶满减 · 2026101810000005</span></h3>
+    <h3 id="pnTitle">创建项目计划 <span class="sub">项目：双节常温奶满减 · 2026101810000005</span></h3>
     <span class="dw-x" onclick="closeDrawer()">×</span>
   </div>
   <div class="dw-b">
 
     <div class="note b" style="margin-top:0">
-      <b>审批通过后补充：</b>券名称、文案等细节在本计划内补齐。机制、起止时间、活动零售商、活动商品都在这里填报，创建项目时不填写。
+      <b>审批通过后补充：</b>券名称、文案等细节在本计划内补齐。机制、起止时间、项目零售商、项目商品都在这里填报，创建项目时不填写。
     </div>
 
     <!-- 一、计划基础信息 -->
@@ -340,7 +340,7 @@ function tplDrawerplannew(){
     <div class="note" id="pnMchTip" style="margin-top:10px">门店微信商户号可空，由服务商提报时补充</div>
 
     <!-- 三、商品明细 -->
-    <div class="psec"><h4>三、活动商品明细</h4><span class="psec-r"><b id="pnSkuCnt">0</b> 条</span></div>
+    <div class="psec"><h4>三、项目商品明细</h4><span class="psec-r"><b id="pnSkuCnt">0</b> 条</span></div>
     <table class="bt" style="table-layout:fixed">
       <thead><tr>
         <th style="width:4%">#</th>

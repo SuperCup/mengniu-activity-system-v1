@@ -1,0 +1,479 @@
+{
+  "commit": "af85c16",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "page_count": 14,
+  "scores": {
+    "v-home": 60.8,
+    "v-create": 63.8,
+    "v-manage": 63.2,
+    "v-plan": 67.7,
+    "v-h5": 65.9,
+    "v-board": 62.5,
+    "v-screen": 61.0,
+    "v-goal": 68.3,
+    "v-admin": 66.7,
+    "v-log": 65.4,
+    "v-store": 67.0,
+    "v-sku": 66.5,
+    "v-vendor": 65.8,
+    "v-vendor-mail": 65.2
+  },
+  "average": 65.0,
+  "pages": [
+    {
+      "active": [
+        "v-home"
+      ],
+      "headers": [],
+      "id": "v-home",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1154,
+      "rect": [
+        39,
+        979,
+        979,
+        979
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-home.jpg"
+    },
+    {
+      "active": [
+        "v-create"
+      ],
+      "headers": [
+        [
+          "新建项目",
+          "14.3px"
+        ]
+      ],
+      "id": "v-create",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1794,
+      "rect": [
+        113,
+        1619,
+        1619,
+        1619
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-create.jpg"
+    },
+    {
+      "active": [
+        "v-manage"
+      ],
+      "headers": [
+        [
+          "项目列表 11 个项目",
+          "14.3px"
+        ],
+        [
+          "春节礼盒预售",
+          "14px"
+        ],
+        [
+          "年货节乳品礼盒",
+          "14px"
+        ],
+        [
+          "元旦乳品满减",
+          "14px"
+        ],
+        [
+          "跨年暖冬饮品券",
+          "14px"
+        ],
+        [
+          "双节常温奶满减",
+          "14px"
+        ],
+        [
+          "早餐场景券（12月）",
+          "14px"
+        ],
+        [
+          "夏季冰品联合促销",
+          "14px"
+        ],
+        [
+          "圣诞礼盒预热",
+          "14px"
+        ]
+      ],
+      "id": "v-manage",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 3480,
+      "rect": [
+        113,
+        3318,
+        3318,
+        3318
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-manage.jpg"
+    },
+    {
+      "active": [
+        "v-plan"
+      ],
+      "headers": [
+        [
+          "计划与批次 17 个计划",
+          "14.3px"
+        ]
+      ],
+      "id": "v-plan",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1654,
+      "rect": [
+        113,
+        1479,
+        1479,
+        1479
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-plan.jpg"
+    },
+    {
+      "active": [
+        "v-h5"
+      ],
+      "headers": [
+        [
+          "触达系统 已打通 3 个",
+          "14.3px"
+        ],
+        [
+          "挂券与配置",
+          "14.3px"
+        ]
+      ],
+      "id": "v-h5",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1080,
+      "rect": [
+        113,
+        485,
+        485,
+        485
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-h5.jpg"
+    },
+    {
+      "active": [
+        "v-board"
+      ],
+      "headers": [
+        [
+          "AI 自定义报表 按需生成，一键下载",
+          "14.3px"
+        ]
+      ],
+      "id": "v-board",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 3083,
+      "rect": [
+        113,
+        2922,
+        2922,
+        2922
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-board.jpg"
+    },
+    {
+      "active": [
+        "v-screen"
+      ],
+      "headers": [
+        [
+          "常温事业部",
+          "30px"
+        ],
+        [
+          "费用在线",
+          "15px"
+        ],
+        [
+          "用户在线",
+          "15px"
+        ],
+        [
+          "组织透视",
+          "15px"
+        ],
+        [
+          "发券渠道",
+          "15px"
+        ],
+        [
+          "门店 TOP",
+          "15px"
+        ],
+        [
+          "导购 TOP",
+          "15px"
+        ]
+      ],
+      "id": "v-screen",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1557,
+      "rect": [
+        113,
+        1395,
+        1395,
+        1395
+      ],
+      "screen": "flex",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-screen.jpg"
+    },
+    {
+      "active": [
+        "v-goal"
+      ],
+      "headers": [
+        [
+          "双节常温奶满减",
+          "15px"
+        ],
+        [
+          "年货节乳品礼盒",
+          "15px"
+        ],
+        [
+          "华东新品派样",
+          "15px"
+        ]
+      ],
+      "id": "v-goal",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1189,
+      "rect": [
+        113,
+        1028,
+        1028,
+        1028
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-goal.jpg"
+    },
+    {
+      "active": [
+        "v-admin"
+      ],
+      "headers": [
+        [
+          "系统管理",
+          "14.3px"
+        ],
+        [
+          "角色列表",
+          "14.3px"
+        ]
+      ],
+      "id": "v-admin",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1080,
+      "rect": [
+        113,
+        334,
+        334,
+        334
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-admin.jpg"
+    },
+    {
+      "active": [
+        "v-log"
+      ],
+      "headers": [
+        [
+          "系统日志 26 条",
+          "14.3px"
+        ]
+      ],
+      "id": "v-log",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1261,
+      "rect": [
+        113,
+        1100,
+        1100,
+        1100
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-log.jpg"
+    },
+    {
+      "active": [
+        "v-store"
+      ],
+      "headers": [
+        [
+          "门店与商户号 21 家门店",
+          "14.3px"
+        ]
+      ],
+      "id": "v-store",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1080,
+      "rect": [
+        113,
+        812,
+        812,
+        812
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-store.jpg"
+    },
+    {
+      "active": [
+        "v-sku"
+      ],
+      "headers": [
+        [
+          "商品维护 6 个商品",
+          "14.3px"
+        ]
+      ],
+      "id": "v-sku",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1080,
+      "rect": [
+        113,
+        588,
+        588,
+        588
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-sku.jpg"
+    },
+    {
+      "active": [
+        "v-vendor"
+      ],
+      "headers": [
+        [
+          "服务商操作页 免登录 · 邮件链接进入",
+          "14.3px"
+        ]
+      ],
+      "id": "v-vendor",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1080,
+      "rect": [
+        113,
+        721,
+        721,
+        721
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-vendor.jpg"
+    },
+    {
+      "active": [
+        "v-vendor-mail"
+      ],
+      "headers": [
+        [
+          "邮件示例 模拟服务商邮箱",
+          "14.3px"
+        ]
+      ],
+      "id": "v-vendor-mail",
+      "newBadges": 0,
+      "overflows": [],
+      "pageHeight": 1080,
+      "rect": [
+        113,
+        778,
+        778,
+        778
+      ],
+      "screen": "none",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "file": "v-vendor-mail.jpg"
+    }
+  ],
+  "assertions": {
+    "single_view": true,
+    "screen_hidden_on_other_views": true,
+    "new_badges": 0,
+    "goal_selected_cap": 4,
+    "goal_first_column": "sticky"
+  }
+}

@@ -8,3 +8,8 @@ _analysis/
 hq-console/.dsh/
 *.auditscan.txt
 **/node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+# 复核交付包是 html+截图 的压缩副本，仓库里保留可读源文件即可
+视觉UI专项复核/*.zip

@@ -12,7 +12,7 @@
 .kpi .kl .q{width:13px;height:13px;border-radius:50%;border:1px solid var(--ink4);color:var(--ink4); font-size:9px;line-height:11px;text-align:center;font-style:normal;flex:0 0 auto}
 .kpi .kv2{font-size:20px;font-weight:700;color:var(--ink);line-height:1.25;letter-spacing:-.2px; font-variant-numeric:tabular-nums}
 .kpi .kd{font-size:11.6px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
-.kpi .up{color:var(--red)}
+.kpi .up{color:var(--brand)}
 .kpi .dn{color:var(--aux-green)}
 .kpi .mut2{color:var(--ink4)}
 .chart-box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 10px}
@@ -245,3 +245,28 @@
 /* ---------- 报表：自然语言入口 ---------- */
 .db-rpt-nl .nl-label{font-size:11.8px;color:var(--ink-60);font-weight:600;margin-bottom:6px}
 .db-rpt-nl .nl-label .mut{font-weight:400;font-size:11px;color:var(--ink-40)}
+
+#v-board .breakdowns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+#v-board .breakdowns section{padding:18px;border-radius:14px;min-width:0}
+.breakdowns h3{margin:0 0 15px;font-size:15px}
+.report-graphic{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0;font-size:12px}
+.plot-disc{height:134px;width:134px;border-radius:50%;margin:auto}
+.plot-disc.ring{mask:radial-gradient(circle,transparent 46%,#000 47%)}
+.plot-list{flex:1 1 215px;min-width:0;display:grid;gap:10px}
+.plot-row{display:flex;gap:9px;align-items:center;line-height:1.5}
+.plot-row>span{max-width:44%;overflow-wrap:anywhere}
+.plot-row>div{background:var(--brand-08);border-radius:6px;flex:1;height:11px}
+.plot-row i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-60));border-radius:6px}
+.plot-row>i{width:9px;height:9px}
+.plot-row b{margin-left:auto;font-weight:600;white-space:nowrap}
+.ai-switch{color:var(--brand);margin-top:12px}
+#v-board .db-wrap,#v-board .fw-board-analysis>*{min-width:0}
+#v-board .db-ai .inp{min-width:0}
+#v-board .fw-board-grid .kv2{font-size:clamp(18px,1.55vw,30px)}
+@media(max-width:1380px){#v-board .fw-board-grid{grid-template-columns:100%}#v-board .fw-board-grid .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}#v-board .fw-board-grid .kpi:first-child{grid-column:auto}}
+@media(max-width:1100px){#v-board .breakdowns,#v-board .fw-board-grid .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#v-board .rpt-pie,#v-board .db-rpt-nl .flex{flex-wrap:wrap}
+#v-board .rpt-pie .lg{flex:1 1 180px;min-width:0}
+#v-board .db-ai .tw{overflow:auto}
+#v-board .kpi .up{color:var(--brand)}

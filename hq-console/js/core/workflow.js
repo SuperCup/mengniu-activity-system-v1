@@ -65,7 +65,7 @@ function wfSubmit(mode){
   var apList = (typeof getApprovers === 'function') ? getApprovers() : [];
 
   if(!isDraft){
-    if(!ownerName) missing.push('活动负责人');
+    if(!ownerName) missing.push('项目负责人');
     if(!ownerPhone) missing.push('联系方式');
     if(!po) missing.push('预算单号');
     if(g('projVendor') === '') missing.push('服务商');
@@ -78,11 +78,11 @@ function wfSubmit(mode){
         return mechCheck(b)
             || !(b.ret || []).length || !(b.sku || []).length;
       });
-      if(bad.length) missing.push('计划的机制金额 / 活动零售商 / 活动商品');
+      if(bad.length) missing.push('计划的机制金额 / 项目零售商 / 项目商品');
       var sidBad = CRE_BRIEF.some(function(b){
         return (b.ret || []).some(function(r){ return (r.ret || r.store || r.mch) && !String(r.sid || '').trim(); });
       });
-      if(sidBad) missing.push('活动零售商门店编码（每行必填）');
+      if(sidBad) missing.push('项目零售商门店编码（每行必填）');
       var retLack = CRE_BRIEF.some(function(b){
         return (b.ret || []).some(function(r){
           var hasData = r.sid || r.ret || r.store || r.prov || r.city || r.mch;
@@ -90,7 +90,7 @@ function wfSubmit(mode){
           return hasData && (blank(r.ret) || blank(r.prov) || blank(r.city));
         });
       });
-      if(retLack) missing.push('活动零售商（零售商名称 / 省份 / 城市）');
+      if(retLack) missing.push('项目零售商（零售商名称 / 省份 / 城市）');
       var skuOver = false, skuDup = false;
       CRE_BRIEF.forEach(function(b){
         var rows = (b.sku || []).filter(function(x){ return x.code || x.name || x.inCode; });
@@ -103,8 +103,8 @@ function wfSubmit(mode){
           if(n){ if(seen['n' + n]) skuDup = true; seen['n' + n] = 1; }
         });
       });
-      if(skuOver) missing.push('活动商品数量（满减≤15000 / 换购≤5000）');
-      if(skuDup) missing.push('活动商品 69码 / 店内码去重');
+      if(skuOver) missing.push('项目商品数量（满减≤15000 / 换购≤5000）');
+      if(skuDup) missing.push('项目商品 69码 / 店内码去重');
     }
   }
 
@@ -284,19 +284,19 @@ function wfAct(act, id){
     return;
   }
   if(act === 'resend'){
-    if(!p.handoff){ MT.toast('还没有推送记录，无法重发', 'err'); return; }
+    if(!['pushed','to_confirm','confirmed'].includes(p.state)){ MT.toast('还没有推送记录，无法重发', 'err'); return; }
     p.mailAt = now;
-    sysLog('项目管理', '重发确认邮件', p.name, p.id, '重发至 ' + (p.vendorMail || '服务商邮箱') + '（本地模拟）');
-    MT.toast('已重发确认邮件到 ' + (p.vendorMail || '服务商邮箱') + '（本地模拟，未真实发送）');
+    sysLog('项目管理', '重发确认邮件', p.name, p.id, '重发至 ' + (p.vendorMail || '服务商邮箱') + '');
+    MT.toast('已保存邮件重发记录 ·  ' + (p.vendorMail || '服务商邮箱') + '');
     return;
   }
   if(act === 'copy'){
-    var link = location.href.split('#')[0] + '#vendor?token=' + (p.token || p.id);
+    var link = location.href.split('#')[0] + '#v-vendor?projectId=' + encodeURIComponent(p.id);
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(link).then(function(){ MT.toast('确认链接已复制'); },
         function(){ MT.toast('复制失败，链接：' + link, 'err'); });
     } else {
-      MT.toast('链接：' + link);
+      prompt('请复制确认链接',link);
     }
     return;
   }
@@ -322,6 +322,9 @@ function wfAct(act, id){
   if(act === 'copyNew'){
     var cp = JSON.parse(JSON.stringify(p));
     cp.id = wfNextProjId();
+    cp.code = newProjCode();
+    cp.progress=null;
+    cp.confirmedAt=cp.mailAt=cp.stoppedAt=cp.token='';
     cp.name = p.name + '（副本）';
     cp.state = 'editing';
     cp.submitted = ''; cp.approvedAt = ''; cp.snapshot = null; cp.handoff = null;
@@ -366,7 +369,7 @@ function wfOpenFromRoute(q){
 
 /** 重置演示数据（需用户明确点击） */
 function wfResetDemo(){
-  if(!confirm('确认清空本地改动并恢复演示数据？此操作不可撤销。')) return;
+  if(!confirm('确认清空本地改动并恢复初始数据？此操作不可撤销。')) return;
   MT.store.reset();
 }
 

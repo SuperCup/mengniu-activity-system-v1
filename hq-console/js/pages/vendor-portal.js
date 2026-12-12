@@ -12,19 +12,10 @@ function tplPagevendor(){
       <span class="muted">按执行步骤推进，当前步骤完成后进入下一步</span>
     </div>
     <div class="panel-b">
-      <div class="cbox"><b>服务商没有系统账号。</b>打开邮件中的专属链接即可进入本页，令牌与项目编号绑定，活动终止即回收。页面只展示该活动，不暴露预算总额与内部审批意见。</div>
+      <div class="cbox"><b>服务商没有系统账号。</b>打开邮件中的专属链接即可进入本页，令牌与项目编号绑定，项目终止即回收。页面只展示该项目，不暴露预算总额与内部审批意见。</div>
 
-      <!-- 活动摘要 -->
-      <div class="vsum">
-        <div class="vsum-h"><b>双节常温奶满减</b><span class="sx-mono">2026101810000005</span><span class="tg tg-g">服务商已确认</span></div>
-        <div class="vsum-kv">
-          <div><span>活动周期</span><b>2026-12-20 ~ 2027-01-05</b></div>
-          <div><span>投放平台</span><b>微信支付</b></div>
-          <div><span>核销预算</span><b>¥400,000.00</b></div>
-          <div><span>计划 / 批次</span><b>3 个计划 · 3 个批次</b></div>
-        </div>
-      </div>
-
+      <!-- 项目摘要 -->
+      <div class="vsum"></div>
       <!-- 执行步骤导航：仅显示当前步骤内容 -->
       <div class="vstepbar" id="venStepBar">
         <button class="vstep-tab on" type="button" data-step="1" onclick="vendorGoStep(1)"><span class="vn">1</span><span class="vt"><b>确认执行</b><small id="venStepTab1">已完成</small></span></button>
@@ -35,15 +26,10 @@ function tplPagevendor(){
 
       <!-- ① 确认执行 -->
       <div class="vstep-panel on" data-step="1">
-        <div class="vsec">
-          <div class="vsec-h"><b>确认执行</b><span class="tg tg-g">已完成</span></div>
-          <div class="vres ok"><span class="ic">✓</span><span class="bd"><b>已确认承接</b>2026-10-19 15:30 确认执行「双节常温奶满减」，进入批次配置。</span></div>
-          <div class="note b">确认后即可下载总部下发的批次计划；如不承接，请及时联系总部，不要先配置批次。</div>
-        </div>
-
+        <div class="vsec"></div>
         <div class="vmail-entry">
           <div class="vmail-entry-ic">✉</div>
-          <div class="vmail-entry-tx"><b>邮件通知示例</b><small>模拟服务商邮箱收到的专属链接邮件；无需登录，点击即可进入</small></div>
+          <div class="vmail-entry-tx"><b>邮件通知示例</b><small>服务商邮箱收到的专属链接邮件；无需登录，点击即可进入</small></div>
           <button class="btn btn-o btn-xs" type="button" onclick="go('v-vendor-mail')">查看邮件示例 →</button>
         </div>
 
@@ -56,10 +42,10 @@ function tplPagevendor(){
           <div class="vsec-h"><b>下载批次计划与券图</b><span class="tg tg-a" id="venStepState2">待下载</span></div>
           <div class="file"><span class="ic">XLS</span><span class="nm">双节常温奶满减_批次计划.xlsx<small>总部下发 · 以当前已保存的批次配置为准</small></span><button class="btn btn-o btn-xs" type="button" onclick="vendorDownloadPlans()">下载</button>
             <button class="btn btn-o btn-xs" type="button" onclick="vendorDownloadPlanImages()">下载券图</button></div>
-          <div class="note b">文件含「批次计划」「活动零售商」「活动商品」「可发券商户号」「填写说明」五个 Sheet，明细按项目与计划 ID 关联。按已保存的配置在微信支付后台建券，批次号由商户平台生成。</div>
+          <div class="note b">文件含「批次计划」「项目零售商」「项目商品」「可发券商户号」「填写说明」五个 Sheet，明细按项目与计划 ID 关联。按已保存的配置在微信支付后台建券，批次号由商户平台生成。</div>
         </div>
         <div id="venPlanPreview"></div>
-        <div class="vstep-nav"><span class="mut">步骤 2 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(1)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(2)">模拟完成下载，进入下一步 →</button></div></div>
+        <div class="vstep-nav"><span class="mut">步骤 2 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(1)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(2)">完成下载，进入下一步 →</button></div></div>
       </div>
 
       <!-- ③ 回传批次 -->
@@ -93,7 +79,7 @@ function tplPagevendor(){
             <span class="mut">批量导入只填充表格；提交后总部端「计划与批次」可见</span>
           </div>
         </div>
-        <div class="vstep-nav"><span class="mut">步骤 3 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(2)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(3)">模拟完成回传，进入下一步 →</button></div></div>
+        <div class="vstep-nav"><span class="mut">步骤 3 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(2)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(3)">完成回传，进入下一步 →</button></div></div>
       </div>
 
       <!-- ④ 上传订单数据 -->
@@ -102,17 +88,17 @@ function tplPagevendor(){
           <div class="vsec-h"><b>上传订单数据</b><span class="tg tg-a" id="venStepState4">待上传</span></div>
           <div id="venOrderPending">
             <div class="drop"><b>点击或拖拽上传订单数据</b>支持 xlsx / csv，单文件 ≤20MB<span class="sm">须含「批次编码」，一条订单只归属一个批次</span></div>
-            <div class="vsec-act"><button class="btn btn-p" type="button" onclick="vendorSimulateStep(4)">模拟上传订单并完成</button><span class="mut">演示入口：无需真实上传，点击后展示批次归属校验结果</span></div>
+            <div class="vsec-act"><button class="btn btn-p" type="button" onclick="vendorSimulateStep(4)">校验订单并完成</button><span class="mut">查看批次归属校验结果</span></div>
           </div>
           <div id="venOrderDone" style="display:none">
-            <div class="file"><span class="ic">XLS</span><span class="nm">双节常温奶满减_订单_20261021.xlsx<small>12,428 条订单 · 3 个批次均已归属 · 2026-10-21 10:25</small></span><button class="btn btn-o btn-xs" type="button" onclick="MT.toast('订单明细为原型演示数据')">查看</button></div>
+            <div class="file"><span class="ic">XLS</span><span class="nm">双节常温奶满减_订单_20261021.xlsx<small>12,428 条订单 · 3 个批次均已归属 · 2026-10-21 10:25</small></span><button class="btn btn-o btn-xs" type="button" onclick="MT.toast('订单明细为原型预览数据')">查看</button></div>
             <div class="vres ok"><span class="ic">✓</span><span class="bd"><b>批次归属校验通过</b>全部订单都能对上已回传的 3 个批次，无孤儿订单、无重复归属。</span></div>
           </div>
         </div>
-        <div class="vstep-nav"><span class="mut">步骤 4 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(3)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(4)">模拟完成上传</button></div></div>
+        <div class="vstep-nav"><span class="mut">步骤 4 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(3)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(4)">完成上传</button></div></div>
       </div>
 
-      <div class="note"><b>服务商可见范围：</b>活动名称与 ID、周期、核销预算（用于配券）、机制附件、计划与批次数据、校验结果。<b>不可见：</b>内部审批意见与审批人、其他服务商的活动、其他 BU 的数据。</div>
+      <div class="note"><b>服务商可见范围：</b>项目名称与 ID、周期、核销预算（用于配券）、机制附件、计划与批次数据、校验结果。<b>不可见：</b>内部审批意见与审批人、其他服务商的项目、其他 BU 的数据。</div>
     </div>
   </div>
 </div>`;
@@ -126,12 +112,40 @@ var VEN_STEP = 1;
 var VEN_DONE = { 1:true, 2:false, 3:false, 4:false };
 var VEN_IMP = { rows:[], good:0, bad:0, fileName:'' };
 
-function vendorPlans(){
-  var list = (window.PLANS || []).filter(function(p){ return p.projectId === "MN-WX-202612-0041"; });
-  return list;
+function vendorProject(){
+  const route=MT.parseHash();
+  const id=route.page==='v-vendor'&&route.q.projectId;
+  return PROJECTS.find(p=>(id?p.id===id:p.state==='running')&&['pushed','to_confirm','confirmed','configured','running'].includes(p.state));
 }
-
+function vendorPlans(){
+  const p=vendorProject();
+  return p?PLANS.filter(x=>(x.projectId||x.proj)===p.id):[];
+}
+function vendorAccept(){
+  const p=vendorProject();
+  if(!p||!['pushed','to_confirm'].includes(p.state))return;
+  p.state='confirmed';p.confirmedAt=p.saved=wfNow();
+  sysLog('服务商协作','确认执行',p.name,p.code,'服务商确认执行');
+  wfRefresh();renderVendorUpload();MT.toast('已确认');
+}
+var VEN_ACTIVE='';
 function renderVendorUpload(){
+  const p=vendorProject(),root=document.getElementById('v-vendor');
+  const summary=root.querySelector('.vsum');
+  root.querySelectorAll('.vstep-panel,.vstepbar').forEach(el=>el.style.display=p?'':'none');
+  if(!p){summary.textContent='该项目不存在或确认链接已失效';return}
+  if(VEN_ACTIVE!==p.id){
+    VEN_ACTIVE=p.id;VEN_DONE={1:false,2:false,3:false,4:false};
+    VEN_IMP={rows:[],good:0,bad:0,fileName:''};
+    vendorGoStep(1,true);
+  }
+  VEN_DONE[1]=!['pushed','to_confirm'].includes(p.state);
+  const stats=projectCounts(p.id);
+  summary.innerHTML='<div class="vsum-h"><b>'+pnEsc(p.name)+'</b><span class="sx-mono">'+pnEsc(p.code)+'</span><span class="tg tg-g">'+projDisplay(p).label+'</span></div>'+
+    '<div class="vsum-kv"><div><span>项目周期</span><b>'+pnEsc(p.period)+'</b></div><div><span>投放平台</span><b>'+pnEsc(p.platform)+'</b></div><div><span>服务商</span><b>'+pnEsc(p.vendor)+'</b></div><div><span>计划 / 批次</span><b>'+stats.plan+' 个计划 · '+stats.batch+' 个批次</b></div></div>';
+  root.querySelector('.vstep-panel .vsec').innerHTML='<div class="vsec-h"><b>确认执行</b></div>'+(VEN_DONE[1]?'<div class="vres ok">已确认执行 · '+pnEsc(p.name)+'</div>':'<button class="btn btn-p" onclick="vendorAccept()">确认执行</button>');
+  root.querySelector('.vmail-entry').hidden=!!MT.parseHash().q.projectId;
+  root.querySelectorAll('.file .nm').forEach((el,i)=>{if(el.firstChild?.nodeType===3)el.firstChild.textContent=p.name+(i?'_订单.xlsx':'_批次计划.xlsx')});
   var body = document.getElementById("venUpBody"); if(!body) return;
   VEN_ROWS = vendorPlans().map(function(p){
     return { uid:p.id, pid:p.pid || p.id, plan:p.name, bat:p.bat || "", err:"", done:p.bstat === "已回传" };
@@ -151,7 +165,7 @@ function venUpRender(){
       + "<td><input class=\"inp\" style=\"width:100%\" value=\"" + vsEsc(r.bat) + "\" placeholder=\"如 23020105\" oninput=\"venUpSet(" + i + ",'bat',this.value)\"></td>"
       + "<td>" + (r.err ? "<span class=\"tg tg-r\">" + pnEsc(r.err) + "</span>" : (r.done ? "<span class=\"tg tg-g\">✓ 已回传</span>" : "<span class=\"mut\">待校验</span>")) + "</td></tr>";
   });
-  body.innerHTML = h || "<tr><td colspan=\"4\" class=\"empty-row\">本活动暂无待回传计划</td></tr>";
+  body.innerHTML = h || "<tr><td colspan=\"4\" class=\"empty-row\">本项目暂无待回传计划</td></tr>";
 }
 
 function venUpSet(i, f, v){
@@ -175,7 +189,7 @@ function vendorFillDemo(){
 }
 
 function vendorSubmit(){
-  if(!VEN_ROWS.length){ MT.toast("本活动暂无待回传计划", "err"); return; }
+  if(!VEN_ROWS.length){ MT.toast("本项目暂无待回传计划", "err"); return; }
   var errs = 0;
   VEN_ROWS.forEach(function(r){
     var bat = String(r.bat || "").trim();
@@ -201,7 +215,7 @@ function vendorSubmit(){
   VEN_DONE[3] = true; VEN_DONE[4] = false;
   mnPersist();
   renderVendorUpload();
-  sysLog("服务商协作", "回传批次号", "双节常温奶满减", "2026101810000005",
+  sysLog("服务商协作", "回传批次号", vendorProject().name,vendorProject().code,
     VEN_ROWS.map(function(r){ return r.pid + " → " + r.bat; }).join("；"));
   MT.toast("已回传 " + VEN_ROWS.length + " 个批次，批次号已写回计划");
 }
@@ -219,7 +233,7 @@ function vendorPlanFields(p){
   var type=vendorValue(b.mechType,p.mechType,'满减'), exchange=type === '减至';
   return [
     ['项目编号',projCodeText(p.projectId || p.proj)],['项目名称',pr.name || ''],
-    ['项目活动周期',pr.period || ''],['投放平台',pr.platform || '微信支付'],
+    ['项目周期',pr.period || ''],['投放平台',pr.platform || '微信支付'],
     ['计划ID',p.pid || p.id],['计划名称',p.name || ''],
     ['计划预算（元）',vendorValue(p.budget)],['机制',p.mech || p.bmech || ''],
     ['券名称',vendorValue(b.name,p.btitle,p.coupon)],['批次号',vendorValue(p.bat,b.batNo)],
@@ -238,7 +252,7 @@ function vendorPlanFields(p){
   ];
 }
 function vendorPlanWorkbook(){
-  var omitted=['项目编号','项目名称','项目活动周期','计划名称','超预算处理','批次状态','零售商明细条数','商品明细条数'];
+  var omitted=['项目编号','项目名称','项目周期','计划名称','超预算处理','批次状态','零售商明细条数','商品明细条数'];
   function downloadFields(p){return vendorPlanFields(p).filter(function(f){return omitted.indexOf(f[0]) < 0;}).map(function(f){return [f[0],f[0] === '批次号' ? '' : f[1]];});}
   var plans=vendorPlans(), fields=downloadFields({});
   var main=[fields.map(function(x){return x[0];})];
@@ -270,15 +284,15 @@ function vendorPlanWorkbook(){
     });
   });
   if(mchs.length === 1) mchs.push(['尚未提供可发券商户号']);
-  return [{name:'批次计划',rows:main},{name:'活动零售商',rows:ret},{name:'活动商品',rows:sku},{name:'可发券商户号',rows:mchs},{name:'填写说明',rows:[
+  return [{name:'批次计划',rows:main},{name:'项目零售商',rows:ret},{name:'项目商品',rows:sku},{name:'可发券商户号',rows:mchs},{name:'填写说明',rows:[
     ['事项','说明'],['数据来源','下载时当前项目已保存的完善批次配置；空白表示尚未填写，不编造配置。'],
-    ['明细关联','活动零售商、活动商品均以计划ID关联批次计划。'],
+    ['明细关联','项目零售商、项目商品均以计划ID关联批次计划。'],
     ['编码格式','项目编号、计划ID、门店编码、批次号、微信商户号、69码及店内码均为文本，请勿转为数值。'],
     ['可发券商户号','见「可发券商户号」Sheet：配券时只能使用清单内的商户号；清单由总部在小程序详情维护，推送后锁定。'],
     ['批次号','此列留空，等待服务商在微信支付后台建券后上传补充。'],
     ['商品零售商','无店内码时所属零售商留空；有店内码且关联多个零售商时，每个零售商单独一行。'],
     ['机制','满减填写券面额与门槛；减至填写减至价、优惠门槛方式及商品最高单价。'],
-    ['可用时间','领券后指定天数仍受可用开始、结束时间约束；活动结束后不可用。'],
+    ['可用时间','领券后指定天数仍受可用开始、结束时间约束；项目结束后不可用。'],
     ['回传','在微信支付后台建券后，使用批次回传模板保留项目编号、计划ID，填写实际批次号；商户号无需回传。']
   ]}];
 }
@@ -342,7 +356,7 @@ function vendorWorkbookBytes(sheets){
   all.forEach(function(a){result.set(a,pos);pos+=a.length;}); return result;
 }
 function vendorDownloadWorkbook(sheets,suffix){
-  if(!vendorPlans().length){MT.toast('本活动暂无计划可下载','err');return;}
+  if(!vendorPlans().length){MT.toast('本项目暂无计划可下载','err');return;}
   var p=vendorPlans()[0],pr=(window.PROJECTS || []).filter(function(x){return x.id === (p.projectId || p.proj);})[0] || {};
   var blob=new Blob([vendorWorkbookBytes(sheets)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
@@ -417,7 +431,7 @@ function vendorDownloadPlanImages(){
   var blob = vendorZip(files);
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = '双节常温奶满减_券详情图_' + files.length + '张.zip';
+  a.download = vendorProject().name+'_券详情图_' + files.length + '张.zip';
   document.body.appendChild(a);
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 900);
@@ -448,7 +462,7 @@ function vendorGoStep(n, silent){
 }
 function vendorStepSync(){
   var labels = {
-    1:'已完成',
+    1:VEN_DONE[1]?'已完成':'待确认',
     2:VEN_DONE[2] ? '已完成' : '待下载',
     3:VEN_DONE[3] ? '已回传' : '待提交',
     4:VEN_DONE[4] ? '已完成' : '待上传'
@@ -485,9 +499,9 @@ function vendorSimulateStep(n){
   vendorStepSync();
   if(n < 4){
     vendorGoStep(n + 1);
-    MT.toast('已模拟完成第 ' + n + ' 步，进入第 ' + (n + 1) + ' 步');
+    MT.toast('已完成第 ' + n + ' 步，进入第 ' + (n + 1) + ' 步');
   } else {
-    MT.toast('已模拟完成第 4 步，流程结束');
+    MT.toast('已完成第 4 步，流程结束');
   }
 }
 
@@ -779,13 +793,13 @@ MT.definePage({
 });
 
 /* =============================================================================
- * 邮件示例页：模拟服务商邮箱收件与阅读界面
+ * 邮件示例页：服务商邮箱收件与阅读界面
  * ========================================================================== */
 function tplPageVendorMail(){
   return `<div class="view" id="v-vendor-mail">
   <div class="panel">
     <div class="panel-h">
-      <h3>邮件示例 <span class="tg tg-a">模拟服务商邮箱</span></h3>
+      <h3>邮件示例 <span class="tg tg-a">服务商邮箱</span></h3>
       <button class="btn btn-o btn-xs" type="button" onclick="go('v-vendor')">← 返回服务商操作页</button>
     </div>
     <div class="panel-b">
@@ -810,8 +824,8 @@ function tplPageVendorMail(){
             <div class="mlist-h"><b>收件箱</b><span>1 封未读</span></div>
             <div class="mitem on">
               <div class="mi-top"><b>蒙牛活动管理平台</b><span>10:02</span></div>
-              <div class="mi-sub">【活动执行通知】双节常温奶满减 · 项目编号 2026101810000005 待您确认</div>
-              <div class="mi-pre">您好，有一项活动待确认执行。活动名称：双节常温奶满减…</div>
+              <div class="mi-sub">【项目执行通知】双节常温奶满减 · 项目编号 2026101810000005 待您确认</div>
+              <div class="mi-pre">您好，有一项项目待确认执行。项目名称：双节常温奶满减…</div>
               <span class="mi-dot"></span>
             </div>
             <div class="mitem dim">
@@ -822,34 +836,34 @@ function tplPageVendorMail(){
           </div>
           <div class="mailapp-read">
             <div class="mread-tool">
-              <button class="btn btn-o btn-xs" type="button" onclick="MT.toast('原型演示：邮件操作为只读示例')">回复</button>
-              <button class="btn btn-o btn-xs" type="button" onclick="MT.toast('原型演示：邮件操作为只读示例')">转发</button>
+              <button class="btn btn-o btn-xs" type="button" onclick="MT.toast('邮件仅供查看')">回复</button>
+              <button class="btn btn-o btn-xs" type="button" onclick="MT.toast('邮件仅供查看')">转发</button>
               <span class="mread-sp"></span>
-              <button class="btn btn-o btn-xs" type="button" onclick="MT.toast('原型演示：邮件操作为只读示例')">···</button>
+              <button class="btn btn-o btn-xs" type="button" onclick="MT.toast('邮件仅供查看')">···</button>
             </div>
-            <div class="mread-subject">【活动执行通知】双节常温奶满减 · 项目编号 2026101810000005 待您确认</div>
+            <div class="mread-subject">【项目执行通知】双节常温奶满减 · 项目编号 2026101810000005 待您确认</div>
             <div class="mread-meta">
               <div class="mavatar">蒙</div>
               <div><b>蒙牛活动管理平台</b> <span>&lt;no-reply@mengniu.com.cn&gt;</span><small>收件人：huwz@zhishi.com　·　2026-10-19 10:02</small></div>
             </div>
             <div class="mread-body">
-              <p>您好，有一项活动待确认执行：</p>
+              <p>您好，有一项项目待确认执行：</p>
               <div class="mread-kv">
-                <div><span>活动名称</span><b>双节常温奶满减</b></div>
+                <div><span>项目名称</span><b>双节常温奶满减</b></div>
                 <div><span>项目编号</span><b>2026101810000005</b></div>
-                <div><span>活动周期</span><b>2026-12-20 至 2027-01-05</b></div>
+                <div><span>项目周期</span><b>2026-12-20 至 2027-01-05</b></div>
                 <div><span>投放平台</span><b>微信支付</b></div>
-                <div><span>机制附件</span><b>活动机制说明 / 零售商清单 / SKU 清单（3 个，可下载）</b></div>
+                <div><span>机制附件</span><b>项目机制说明 / 零售商清单 / SKU 清单（3 个，可下载）</b></div>
                 <div><span>核销预算</span><b>¥400,000.00</b></div>
               </div>
-              <p>请确认是否承接本次活动。确认后即可进入服务商操作页，下载批次计划并回传已配置批次。</p>
+              <p>请确认是否承接本次项目。确认后即可进入服务商操作页，下载批次计划并回传已配置批次。</p>
               <a class="mail-link" href="javascript:void(0)" onclick="go('v-vendor')">确认执行</a>
               <div class="mail-tip">请在 2 个工作日内确认是否承接。确认后进入服务商操作页下载批次计划，再上传已配置批次与订单数据。<br>无需登录。请勿转发此邮件；如需协助请联系总部对接人。</div>
             </div>
           </div>
         </div>
       </div>
-      <div class="note"><b>邮件示例说明：</b>邮件只放活动名称 / 编号、周期、投放平台、机制附件与核销预算；预算总额与内部审批意见不出现在邮件里；打开邮件中的链接即可进入服务商操作页，无需登录。</div>
+      <div class="note"><b>邮件示例说明：</b>邮件只放项目名称 / 编号、周期、投放平台、机制附件与核销预算；预算总额与内部审批意见不出现在邮件里；打开邮件中的链接即可进入服务商操作页，无需登录。</div>
     </div>
   </div>
 </div>`;

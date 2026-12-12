@@ -183,3 +183,13 @@
   font-size:12px;color:var(--ink-60);line-height:1.8}
 .aia-meta-t{font-size:11.4px;color:var(--ink-40);letter-spacing:.3px;margin-bottom:2px}
 .aia-empty{color:var(--ink-60)}
+
+#homeAi .aia,#boardAi .aia{background:linear-gradient(122deg,#f3faf7,#fff 55%,#edf4f1);border:1px solid var(--brand-20);border-radius:18px;padding:clamp(15px,1.6vw,26px);box-shadow:0 8px 22px #096c5209}
+.aia .aia-inp{padding:5px;border:1px solid var(--brand-40);border-radius:14px;background:white;margin-top:16px}
+.aia .aia-inp:focus-within{box-shadow:0 0 0 4px var(--brand-08);border-color:var(--brand)}
+.aia .aia-inp input.inp{border:0;background:transparent;box-shadow:none;min-width:0}
+.aia .aia-inp .btn{border-radius:10px}
+.aia .aia-log{grid-template-columns:minmax(0,1fr)}
+.aia .aia-log:empty{display:none}
+.aia .aia-a{min-width:0;overflow-wrap:anywhere;background:white}
+.aia .aia-hd,.aia .aia-acts{flex-wrap:wrap}

@@ -103,17 +103,32 @@
 .gl-empty .big{font-size:15px;color:var(--ink-60);margin-bottom:8px}
 
 /* ---------- 多活动对比 ---------- */
+/* 候选活动数量不固定（当前 10 档），全平铺会把对比表挤到首屏之外。
+   收成有上限的滚动区：默认看得到 2 行，超过就内部滚动，表头不动。 */
 .gl-cmp-pick{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
   gap:10px;
+  max-height:196px; overflow-y:auto;
+  padding-right:4px;
+  scrollbar-width:thin;
 }
+.gl-cmp-pick::-webkit-scrollbar{width:8px}
+.gl-cmp-pick::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.gl-cmp-pick::-webkit-scrollbar-thumb:hover{background:var(--ink-20)}
 .gl-pick{
   display:flex;align-items:flex-start;gap:11px;
-  padding:13px 15px;border:1px solid var(--line);border-radius:var(--r);
-  cursor:pointer;transition:all .16s;background:#fff;
+  padding:11px 13px;border:1px solid var(--line);border-radius:var(--r);
+  cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s;
+  background:#fff; min-width:0;
 }
 .gl-pick:hover{border-color:var(--brand-40);background:var(--brand-ll)}
-.gl-pick.on{border-color:var(--brand);background:var(--brand-l);box-shadow:0 0 0 1px var(--brand) inset}
+.gl-pick.on{
+  border-color:var(--brand);background:var(--brand-l);
+  box-shadow:0 0 0 1px var(--brand) inset;
+}
+/* 已达 4 档上限时，未选中的候选置灰，避免用户点了才被拒 */
+.gl-pick.full{opacity:.5}
+.gl-pick.full:hover{border-color:var(--line);background:#fff;cursor:not-allowed}
 .gl-pick input{margin-top:2px;flex:0 0 auto;accent-color:var(--brand);width:15px;height:15px}
 .gl-pick .txt{min-width:0;flex:1}
 .gl-pick .txt b{
@@ -130,30 +145,39 @@
 }
 
 /* 对比表 */
-.gl-cmp-wrap{overflow-x:auto}
+.gl-cmp-wrap{overflow-x:auto; border-radius:0 0 var(--card-r) var(--card-r)}
 .gl-cmp{
-  width:100%;border-collapse:collapse;min-width:720px;
+  width:100%;border-collapse:separate;border-spacing:0;min-width:720px;
 }
-.gl-cmp th.gl-col-act{min-width:150px}
+.gl-cmp th.gl-col-act{min-width:158px}
 .gl-cmp th,.gl-cmp td{
   padding:13px 16px;border-bottom:1px solid var(--line2);
   text-align:right;font-variant-numeric:tabular-nums;
   white-space:nowrap;
 }
+/* 冻结的指标列：右侧补一道内阴影当分隔线，横滚时列不会「糊」进数据里 */
 .gl-cmp th:first-child,.gl-cmp td:first-child{
-  text-align:left;position:sticky;left:0;background:#fff;z-index:1;
+  text-align:left;position:sticky;left:0;background:#fff;z-index:2;
   min-width:150px;
+  box-shadow:inset -1px 0 0 var(--line2);
 }
 .gl-cmp thead th{
-  background:var(--bg-tint);font-size:12.2px;font-weight:600;
+  background:var(--bg-soft);font-size:12.2px;font-weight:600;
   color:var(--ink-60);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:1;
 }
-.gl-cmp thead th:first-child{background:var(--bg-tint)}
+.gl-cmp thead th:first-child{background:var(--bg-soft);z-index:3}
+/* 每档活动列头：顶部一条主色短线，让「这是第几档」一眼可数 */
+.gl-cmp thead th.gl-col-act{
+  border-top:2px solid var(--brand-20);
+  vertical-align:top;
+}
+.gl-cmp thead th.gl-col-act:first-of-type{border-top-color:var(--brand)}
 .gl-cmp thead th .act{
   display:block;color:var(--ink);font-size:13.4px;font-weight:700;
-  margin-bottom:4px;white-space:normal;
+  margin-bottom:4px;white-space:normal;line-height:1.4;
 }
-.gl-cmp thead th .sub{font-size:11.4px;color:var(--ink-40);font-weight:400}
+.gl-cmp thead th .sub{display:block;font-size:11.4px;color:var(--ink-40);font-weight:400;line-height:1.55}
 .gl-cmp tbody td{font-size:13.4px;color:var(--ink)}
 .gl-cmp tbody tr:hover td{background:var(--bg-tint)}
 .gl-cmp tbody tr:hover td:first-child{background:var(--bg-tint)}
@@ -161,7 +185,9 @@
   font-size:12.6px;color:var(--ink-60);font-weight:500;
 }
 .gl-cmp .row-lb small{display:block;font-size:11.2px;color:var(--ink-40);margin-top:2px;font-weight:400}
-.gl-cmp .best{color:var(--brand-d);font-weight:800}
+/* 最优单元格：数字加粗变色之外，整格补一层极浅底，扫读时更容易定位 */
+.gl-cmp .best{color:var(--brand-d);font-weight:800;background:var(--brand-ll)}
+.gl-cmp tbody tr:hover .best{background:var(--brand-l)}
 .gl-cmp .unit{font-size:11.6px;color:var(--ink-40);font-weight:400;margin-left:3px}
 
 /* 最优：描边徽标，靠右且不压数字（对齐参数对比的表示方式） */

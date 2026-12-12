@@ -92,86 +92,12 @@
 
 body.scr-rec {overflow:hidden}
 body.scr-rec :is(.mn-top,.sider,.crumb) {display:none !important}
-#v-screen-detail.on {
-  --gap:clamp(10px,1vw,32px); --card-r:clamp(10px,1vw,27px);
-  --ink:#ebfff4; --ink-80:#d3f4e4; --ink-60:#b4dcca; --ink-40:#a7cbbb; --ink-20:#78ab97;
-  --brand-d:#8ce8bd; --brand-l:#134c3d; --brand-ll:#173b32; --brand-20:#285947; --bg-soft:#10372e; --bg-tint:#10372e;
-  --line:#31796370; --line2:#31796354;
-  background:radial-gradient(ellipse at 48% 0%,#103b2b 0%,transparent 64%),linear-gradient(140deg,#071611,#141e35);
-  color:var(--ink); border-radius:20px; padding:clamp(16px,1.65vw,42px);
-}
-#v-screen-detail .scr-tabs {background:#102d28}
-#v-screen-detail .scr-tab.on {background:#235944}
-#v-screen-detail :is(.scr-detail-btn,.scr-rec-btn) {background:#174534;border-color:#43866e;color:#edfff5}
-#v-screen-detail .scr-live {color:#bcedd5;background:#153b30}
-#v-screen-detail .scr-head-r .mut {color:#bce8d5}
-#v-screen-detail .scr-head-r .inp {color:#eafff3;background:#174534;border-color:#43866e}
-#v-screen-detail :is(.scr-card,.kpi-c) {
-  background:linear-gradient(155deg,#14372e,#101f29);border:1px solid #2e8067;
-  box-shadow:inset 0 1px #8fe0b51a,0 10px 32px #0002;
-}
-#v-screen-detail .kpi-c.hero {background:linear-gradient(145deg,#176247,#103229);border-color:#8b9a62}
-#v-screen-detail .kpi-c.hero .kpi-n {color:#e3d2a0}
-#v-screen-detail .scr-bar .fl {background:#43bf83;transform-origin:left;animation:fw-sweep .62s both}
-#v-screen-detail .scr-bar .fl.alt {background:#438f74}
-#v-screen-detail .scr-rank-i:first-child .no {background:#9f8e5d;color:#071611}
-body.scr-rec #v-screen-detail.on {
-  position:fixed;inset:0;z-index:900;width:auto;min-height:0;padding:clamp(13px,1.65vw,50px);
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1.07fr) minmax(0,1fr) auto;
-  gap:var(--gap);overflow:visible;
-  border-radius:0;
-}
-body.scr-rec #v-screen-detail :is(#scrHead,#scrHero,.scr-foot) {grid-column:1 / -1;margin:0}
-body.scr-rec #v-screen-detail :is(.scr-duo,.scr-tri) {display:contents}
-body.scr-rec #v-screen-detail :is(.scr-org,.scr-head) {margin:0}
-body.scr-rec .scr-head {padding:0 9vw 9px 0;align-items:center}
-body.scr-rec .scr-title h2 {font-size:clamp(24px,2.35vw,86px)}
-body.scr-rec .scr-title .sub {font-size:clamp(12px,1.05vw,30px)}
-body.scr-rec .scr-head-r>*:not(.scr-live) {display:none}
-body.scr-rec .scr-live {font-size:clamp(11px,.85vw,24px)}
-body.scr-rec .scr-kpi {grid-template-columns:1.5fr repeat(4,minmax(0,1fr))}
-body.scr-rec .scr-card {height:100%;padding:clamp(9px,1vw,28px)}
-body.scr-rec .kpi-c {padding:clamp(9px,1vw,30px)}
-body.scr-rec .kpi-c.hero .kpi-n {font-size:clamp(34px,3.3vw,120px)}
-body.scr-rec .kpi-n {font-size:clamp(25px,2.45vw,87px)}
-body.scr-rec .kpi-l {font-size:clamp(12px,1vw,28px)}
-body.scr-rec :is(.kpi-d,.kpi-m) {font-size:clamp(10px,.8vw,22px);margin-top:3px}
-body.scr-rec .scr-card-hd {padding-bottom:clamp(5px,.55vw,16px);margin-bottom:clamp(6px,.6vw,18px)}
-body.scr-rec .scr-card-hd h3 {font-size:clamp(15px,1.15vw,34px)}
-body.scr-rec .scr-card-hd .tip {font-size:clamp(10px,.75vw,23px)}
-body.scr-rec .scr-fee {grid-template-columns:clamp(76px,7vw,235px) 1fr;gap:clamp(8px,1vw,20px)}
-body.scr-rec .scr-ring {width:100%;height:auto;aspect-ratio:1}
-body.scr-rec .scr-chan .ringbox {width:clamp(78px,6.75vw,220px);height:auto;aspect-ratio:1}
-body.scr-rec :is(.scr-ring,.scr-chan) .ctr b {font-size:clamp(21px,1.9vw,66px)}
-body.scr-rec :is(.scr-ring,.scr-chan) .ctr span {font-size:clamp(9px,.7vw,21px)}
-body.scr-rec .scr-user {gap:7px}
-body.scr-rec .scr-user .u-i {padding:8px;background:#143e33}
-body.scr-rec .scr-split .bar {height:clamp(10px,1.1vh,23px)}
-body.scr-rec .scr-split .lg {gap:4px 10px;margin-top:6px}
-body.scr-rec .scr-orgflow {margin-bottom:5px}
-body.scr-rec .scr-flow-arrow {flex-basis:6px;margin:0 2px}
-body.scr-rec .scr-flow-n {padding:4px 1px}.scr-rec .scr-flow-n .t {margin-bottom:1px}
-body.scr-rec .scr-flow-n .n {min-height:0;font-size:clamp(10px,1vw,30px)}
-body.scr-rec .scr-bar {grid-template-columns:minmax(62px,1fr) 1.4fr auto;gap:6px;padding:3px 0}
-body.scr-rec .scr-bar .tk {height:clamp(8px,.9vh,18px)}
-body.scr-rec .scr-rank-i {padding:clamp(4px,.65vh,15px) 0}
-body.scr-rec :is(.scr-foot,.scr-rank-i .nm,.scr-bar .nm) {font-size:clamp(11px,.84vw,26px)}
-body.scr-rec .scr-foot {padding:0;color:#a9cebe}
-body.scr-rec .scr-foot span:last-child {display:none}
-.scr-rec-exit {top:clamp(11px,1.65vw,50px);right:clamp(11px,1.65vw,50px);bottom:auto}
+/* 退出按钮的位置与观感统一在 pages/screen.css 里定义，此处不再重复覆盖 */
 @media(max-width:1150px) {
   .fw-board-grid {grid-template-columns:1fr}
-  body.scr-rec #v-screen-detail.on {overflow:auto;grid-template-rows:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-height:800px) {
-  body.scr-rec #v-screen-detail.on {overflow:auto;grid-template-rows:auto auto minmax(205px,auto) minmax(175px,auto) auto}
 }
 @media(max-width:760px) {
   .fw-hero,.fw-cdp-grid {grid-template-columns:1fr}
   #v-board .fw-board-grid .kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
-  body.scr-rec #v-screen-detail.on {grid-template-columns:1fr}
   body.scr-rec .scr-kpi {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(prefers-reduced-motion:reduce) {
-  .fw-stat,.fw-recount,#v-screen-detail .scr-bar .fl,#v-screen-detail .scr-live i,:where(#homeAi,#boardAi) .aia-a:last-child {animation:none}
 }

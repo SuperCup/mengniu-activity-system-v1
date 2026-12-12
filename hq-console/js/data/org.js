@@ -1,8 +1,8 @@
 /* =============================================================================
- * data/org.js — 组织维度主数据（事业部 → 大区 → 分子公司 / UBA → 系统 → 活动）
+ * data/org.js — 组织维度主数据（事业部 → 大区 → 分子公司 / UBA → 系统 → 项目）
  *
  * 背景：客户 2026-12-11 面聊要求看板按「事业部 → 大区 → 分子公司 / UBA →
- *   系统 → 活动」五级透视（口径：常温事业部下面分河南大区、山东大区…），
+ *   系统 → 项目」五级透视（口径：常温事业部下面分河南大区、山东大区…），
  *   再往下直营 / UBA 经理还要能看「市 / 区、系统、门店、导购」。
  *
  * 约定：
@@ -44,7 +44,7 @@ var ORG_UNIT = [
   { id:'UN09', rg:'RG07', name:'川渝分公司', type:'分子公司', city:'成都' }
 ];
 
-/* ---------- 零售系统（渠道）：全国主流商超便利系 ---------- */
+/* ---------- 零售商（渠道）：全国主流商超便利系 ---------- */
 var ORG_SYS = [
   { id:'SY01', name:'大张实业',   type:'商超', stores:46,  cities:['郑州','洛阳','新乡'] },
   { id:'SY02', name:'丹尼斯',     type:'商超', stores:38,  cities:['郑州','洛阳'] },
@@ -61,11 +61,13 @@ var ORG_SYS = [
 ];
 
 /* ---------- 演示体量：每个「单元 × 系统」一行 ----------
- *   fee 已用费用 / feeT 费用目标 / gmv 销售额 / ord 核销订单 / user 可运营用户
+ *   fee 已用费用 / feeT 费用目标 / gmv GMV / ord 核销订单 / user 可运营用户
  *   newM 会员拉新 / mem 会员总数
  * 只列重点组合，其余由 orgRowFill 按种子补齐，避免手写上百行。
  * ------------------------------------------------------------------------- */
 var ORG_ROW = [
+  {un:'UN01',sy:'SY01',act:'大张系统周年庆',fee:500000,feeT:1000000,gmv:3860000,ord:19100,user:92400,newM:12860,mem:33400,uv:74800,pv:186400},
+  {un:'UN01',sy:'SY01',act:'纯甄新品派样',fee:80000,feeT:400000,gmv:300800,ord:8420,user:38600,newM:6240,mem:9120,uv:32600,pv:96500},
   /* 河南分公司 · 大张（演示主场景：常温事业部 / 河南大区 / 分子公司 / 大张） */
   { un:'UN01', sy:'SY01', act:'双节常温奶满减',  fee:82000,  feeT:400000, gmv:1286400, ord:7420, user:38600, newM:5240, mem:96200, uv:28600, pv:118400 },
   { un:'UN01', sy:'SY02', act:'双节常温奶满减',  fee:46800,  feeT:220000, gmv:702400,  ord:4180, user:22400, newM:2860, mem:58400, uv:16200, pv:64800 },
@@ -143,7 +145,9 @@ function orgUnitsOf(rg){ return ORG_UNIT.filter(function(x){ return x.rg === rg;
 /** 某事业部 / 区域 / 单元下的行 */
 function orgRowsOf(f){
   f = f || {};
+  const bound=accountScope();
   return ORG_ROW.filter(function(r){
+    if(bound.un&&bound.un!==r.un||bound.sy&&bound.sy!==r.sy||bound.rg&&bound.rg!==orgUnit(r.un)?.rg)return false;
     var un = orgUnit(r.un); if(!un) return false;
     var rg = orgRegion(un.rg); if(!rg) return false;
     if(f.bu && rg.bu !== f.bu) return false;
@@ -171,10 +175,10 @@ function orgRoll(rows){
   return out;
 }
 
-/** 全部活动名（去重） */
+/** 全部项目名（去重） */
 function orgActs(){
   var seen = {}, out = [];
-  ORG_ROW.forEach(function(r){ if(!seen[r.act]){ seen[r.act] = 1; out.push(r.act); } });
+  orgRowsOf({}).forEach(function(r){ if(!seen[r.act]){ seen[r.act] = 1; out.push(r.act); } });
   return out;
 }
 
@@ -189,3 +193,59 @@ var ORG_COVER = {
   tradStorePct: 0.20,
   cityCount: 289
 };
+
+/* 一期样例只提供整段汇总。按累计权重拆分到日，保证任意相邻区间相加还原总量。 */
+var ORG_TREE={bu:ORG_BU,rg:ORG_REGION,un:ORG_UNIT,sy:ORG_SYS};
+var ORG_DAYS=Array.from({length:47},(_,i)=>new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10));
+// 累计权重按天切片，局部波动不会改变全周期汇总。
+var ORG_CUMULATIVE=[0];
+ORG_DAYS.forEach((day,i)=>{
+  const w=(1+i*.034)*(1+.105*Math.sin(i*.79)+.045*Math.cos(i*1.73)+.065*Math.sin(i*.36));
+  ORG_CUMULATIVE.push(ORG_CUMULATIVE.at(-1)+w);
+});
+function orgPeriod(rows,range){
+  const a=ORG_DAYS.indexOf(range.from),b=ORG_DAYS.indexOf(range.to)+1;
+  if(a<0||b<=a)return [];
+  if(!a&&b===ORG_DAYS.length)return rows;
+  const weight=n=>ORG_CUMULATIVE[n]/ORG_CUMULATIVE.at(-1);
+  return rows.map(r=>{
+    const copy={...r};
+    for(const k of ['gmv','fee','feeT','ord','user','mem','newM','uv','pv']){
+      const v=r[k]||0;
+      copy[k]=Math.round(v*weight(b))-Math.round(v*weight(a));
+    }
+    return copy;
+  });
+}
+function orgGroups(rows,dim,metric){
+  const groups=new Map();
+  for(const r of rows){
+    const name=dim==='rg'?orgRegion(orgUnit(r.un).rg).name:dim==='sy'?orgSys(r.sy).name:dim==='channel'?orgSys(r.sy).type:r.act;
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(r);
+  }
+  return Array.from(groups,([name,list])=>{
+    const totals=orgRoll(list);
+    return {...totals,name,v:totals[metric]};
+  }).sort((a,b)=>b.v-a.v);
+}
+
+// 各门店的领券、核销及新会员数据与周年庆项目汇总逐项对应。
+var ANNIVERSARY_STORES=[
+ ['盛德美店',5000,4430,810000,2910],['政和路店',5000,4120,843000,2810],
+ ['王府井店',5000,3940,798000,2620],['伊川店',5000,3725,739000,2390],['洛宁店',5000,2885,670000,2130]
+];
+
+var CDP_SEGMENTS = [
+  { system:'大张实业', product:'蒙牛纯牛奶', days:9, count:11600, aov:124, weekend:0.51 },
+  { system:'大张实业', product:'蒙牛纯牛奶', days:19, count:14500, aov:142, weekend:0.62 },
+  { system:'大张实业', product:'蒙牛纯牛奶', days:27, count:24100, aov:174, weekend:0.66 },
+  { system:'大张实业', product:'蒙牛纯牛奶', days:49, count:18300, aov:138, weekend:0.57 },
+  { system:'大张实业', product:'纯甄酸奶', days:22, count:12600, aov:102, weekend:0.63 },
+  { system:'丹尼斯', product:'蒙牛纯牛奶', days:24, count:15200, aov:152, weekend:0.60 },
+  { system:'丹尼斯', product:'纯甄酸奶', days:44, count:8900, aov:98, weekend:0.55 },
+  { system:'盒马鲜生', product:'蒙牛纯牛奶', days:35, count:9800, aov:147, weekend:0.68 },
+  { system:'大张实业', product:'其他品牌乳品', outsideBrand:true, days:23, count:13100, aov:109, weekend:0.56 },
+  { system:'丹尼斯', product:'其他品牌乳品', outsideBrand:true, days:29, count:11300, aov:127, weekend:0.60 },
+  { system:'盒马鲜生', product:'其他品牌乳品', outsideBrand:true, days:27, count:7500, aov:121, weekend:0.63 }
+];

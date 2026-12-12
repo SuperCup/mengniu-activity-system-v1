@@ -1,11 +1,11 @@
 /* =============================================================================
- * data/goals.js — 目标管理（可后置设置，支持多目标、多活动横向对比）
+ * data/goals.js — 目标管理（可后置设置，支持多目标、多项目横向对比）
  *
  * 客户 2026-12-11 面聊要求：
- *   · 目标不必在项目创建时设死，活动跑起来之后再补也能设；
- *   · 一个项目 / 活动可以同时设多个目标（费用、销售额、会员拉新……），
+ *   · 目标不必在项目创建时设死，项目跑起来之后再补也能设；
+ *   · 一个项目 / 项目可以同时设多个目标（费用、GMV、会员拉新……），
  *     目标名称自定义，看板里同时看达成情况；
- *   · 大区视角能把同期多个活动放在一起横向对比。
+ *   · 大区视角能把同期多个项目放在一起横向对比。
  *
  * 存储：挂在 localStorage（mn_goals），与 MT.store 同源持久化。
  * ========================================================================== */
@@ -14,7 +14,7 @@
 var GOAL_TYPES = {
   fee:   { key:'fee',   name:'费用使用',  unit:'元', metric:'fee',  fmt:'money', rev:false,
            desc:'已用费用 / 费用目标，看钱花到哪儿了' },
-  gmv:   { key:'gmv',   name:'销售额',    unit:'元', metric:'gmv',  fmt:'money', rev:false,
+  gmv:   { key:'gmv',   name:'GMV',    unit:'元', metric:'gmv',  fmt:'money', rev:false,
            desc:'带动 GMV，对应「用户 × 客单 × 频次」' },
   mem:   { key:'mem',   name:'会员拉新',  unit:'人', metric:'newM', fmt:'int',   rev:false,
            desc:'新增会员数，看拉新效率' },
@@ -30,17 +30,23 @@ var GOAL_TYPE_ORDER = ['fee','gmv','mem','order','user','custom'];
 
 /* ---------- 演示：已设好的目标（真实场景由用户自己设，这里只是初始样例） ---------- */
 var GOALS = [
+  ...ORG_ROW.filter(r=>['大张系统周年庆','纯甄新品派样'].includes(r.act)).map((r,i)=>({
+    id:'GL-HN'+i,proj:r.act,act:r.act,bu:'BU01',by:'李雪',at:'2026-12-20 09:00',items:[
+      {type:'fee',name:'费用目标',target:r.feeT,note:''},
+      {type:'gmv',name:'GMV目标',target:i?400000:5000000,note:''},
+      {type:'mem',name:'会员拉新目标',target:i?8000:16000,note:''}
+    ]})),
   { id:'GL-0001', proj:'双节常温奶满减', act:'双节常温奶满减', bu:'BU01',
     items:[
       { type:'fee',  name:'费用目标',    target:120000,  note:'事业部核定费用额度' },
-      { type:'gmv',  name:'销售额目标',  target:2000000, note:'按 ROI 9 倍测算' },
+      { type:'gmv',  name:'GMV目标',  target:2000000, note:'按 ROI 9 倍测算' },
       { type:'mem',  name:'会员拉新目标', target:8500,   note:'新会员首单占比 15%' }
     ],
     by:'李雪', at:'2026-11-20 10:12' },
   { id:'GL-0002', proj:'年货节乳品礼盒', act:'年货节乳品礼盒', bu:'BU01',
     items:[
       { type:'fee',  name:'费用目标',    target:38000,  note:'' },
-      { type:'gmv',  name:'销售额目标',  target:480000, note:'' }
+      { type:'gmv',  name:'GMV目标',  target:480000, note:'' }
     ],
     by:'赵琳', at:'2026-11-22 16:40' },
   { id:'GL-0003', proj:'华东新品派样', act:'华东新品派样', bu:'BU03',
@@ -57,15 +63,17 @@ var GOAL_KEY = 'mn_goals';
 
 function goalLoad(){
   try{
-    var raw = localStorage.getItem(GOAL_KEY);
-    if(raw){
-      var arr = JSON.parse(raw);
-      if(arr && arr.length) GOALS = arr;
-    }
+    const saved=JSON.parse(localStorage.getItem(GOAL_KEY)||'null');
+    if(!Array.isArray(saved))return;
+    const valid=saved.filter(g=>g && typeof (g.act||g.proj)==='string' && Array.isArray(g.items))
+      .map(g=>({...g,items:g.items.filter(i=>i&&typeof i==='object')}));
+    if(!localStorage.getItem('mn_goals_version')){
+      GOALS=[...GOALS.filter(g=>!valid.some(v=>v.id===g.id||(v.act||v.proj)===g.act)),...valid];goalSave();
+    }else GOALS=valid;
   }catch(e){}
 }
 function goalSave(){
-  try{ localStorage.setItem(GOAL_KEY, JSON.stringify(GOALS)); }catch(e){}
+  try{ localStorage.setItem(GOAL_KEY, JSON.stringify(GOALS));localStorage.setItem("mn_goals_version","2"); }catch(e){}
 }
 function goalId(){
   var n = 1, ids = GOALS.map(function(g){ return g.id; });
@@ -73,36 +81,18 @@ function goalId(){
   return 'GL-' + ('000' + n).slice(-4);
 }
 
+function visibleGoals(){
+  if(!Object.keys(accountScope()).length)return GOALS;
+  const names=new Set([...orgActs(),...projAll().map(p=>p.name)]);
+  return GOALS.filter(g=>names.has(g.act||g.proj));
+}
 function goalOf(projName){
   return GOALS.filter(function(g){ return g.proj === projName || g.act === projName; })[0] || null;
 }
 
-/** 某个活动实际达成值（按组织行汇总；找不到就用演示兜底） */
+/** 某个项目实际达成值（按组织行汇总；找不到就用演示兜底） */
 function goalActual(actName, metric){
-  var rows = ORG_ROW.filter(function(r){ return r.act === actName; });
-
-  if(!rows.length){
-    /* 演示项目名与组织行活动名不完全一致（如「双节常温奶满减」对
-       「河南大区·双节常温奶满减」），按最长公共片段做一次模糊匹配，
-       仍匹配不到再走稳定哈希兜底，保证界面不空 */
-    var best = '', bestScore = 0;
-    orgActs().forEach(function(a){
-      var sc = 0, n = Math.min(a.length, actName.length);
-      for(var i = 0; i < n; i++){ if(a.charAt(i) === actName.charAt(i)) sc++; }
-      if(sc > bestScore){ bestScore = sc; best = a; }
-    });
-    if(best && bestScore >= 3){
-      rows = ORG_ROW.filter(function(r){ return r.act === best; });
-    }
-  }
-
-  if(!rows.length){
-    var h = 0;
-    for(var j = 0; j < actName.length; j++) h = (h * 31 + actName.charCodeAt(j)) % 9973;
-    var seed = 0.62 + (h % 380) / 1000;
-    var base = { fee:260000, gmv:1800000, newM:8000, ord:4200, user:18000 }[metric] || 1000;
-    return Math.round(base * seed);
-  }
+  var rows = orgRowsOf({act:actName});
   var sum = 0;
   rows.forEach(function(r){ sum += (r[metric] || 0); });
   return sum;

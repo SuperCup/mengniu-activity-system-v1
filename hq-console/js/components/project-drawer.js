@@ -21,7 +21,7 @@ function projApprovalResults(p){
   var reached = ['passed','to_push','pushed','to_confirm','confirmed','configured','running','finished'].indexOf(p.state) >= 0;
   return (p.approvers || []).map(function(a, i){
     if(detail[a.id]) return Object.assign({}, a, detail[a.id]);
-    if(reached) return Object.assign({}, a, { result:'通过', at:p.approvedAt || '', note:'同意，按活动方案执行。' });
+    if(reached) return Object.assign({}, a, { result:'通过', at:p.approvedAt || '', note:'同意，按项目方案执行。' });
     if(p.state === 'rejected') return Object.assign({}, a, { result:i === 0 ? '未通过' : '通过', at:p.saved || '', note:i === 0 ? (p.approvalNote || '未通过') : '同意。' });
     if(p.state === 'approving') return Object.assign({}, a, { result:'审批中', at:p.submitted || '', note:'' });
     return Object.assign({}, a, { result:'待审批', at:'', note:'' });
@@ -107,7 +107,7 @@ function projTimelineHTML(p){
     execBody = '等待服务商回传批次号';
   } else if(p.state === 'configured'){ execTag = '已配置'; execCls = 'tg-g'; execTime = p.configuredAt || ''; execBody = '服务商已回传批次号，等待上传账单'; }
   else if(p.state === 'running'){
-    execTag = '执行中'; execCls = 'tg-s'; execBody = '活动执行中' + (p.progress && p.progress.todo ? '；' + pnEsc(p.progress.todo) : '');
+    execTag = '执行中'; execCls = 'tg-s'; execBody = '项目执行中' + (p.progress && p.progress.todo ? '；' + pnEsc(p.progress?.todo||"—") : '');
   } else if(p.state === 'finished'){
     execTag = '已结束'; execCls = 'tg-n'; execTime = p.stoppedAt || '';
     execBody = '项目已结束' + (p.stopReason ? '；' + pnEsc(p.stopReason) : '') + (p.released ? '；' + pnEsc(p.released) : '');
@@ -162,8 +162,8 @@ function openProjDetail(id){
     h += '<table class="bt" style="table-layout:fixed"><thead><tr>'
       + '<th style="width:8%">序号</th>'
       + '<th style="width:24%">机制</th>'
-      + '<th style="width:34%">活动零售商</th>'
-      + '<th style="width:34%">活动商品</th>'
+      + '<th style="width:34%">项目零售商</th>'
+      + '<th style="width:34%">项目商品</th>'
       + '</tr></thead><tbody>'
       + briefs.map(function(b, i){
           return '<tr><td style="text-align:center">' + (i + 1) + '</td>'
@@ -181,11 +181,11 @@ function openProjDetail(id){
   h += projTimelineHTML(p);
 
   /* 五、计划与批次：仅执行中展示汇总 */
-  if(p.state === 'running' && p.progress){
+  if(p.state === 'running'){
     h += '<div class="dsec" style="margin-bottom:0"><h5>计划与批次</h5><div class="dkv">'
-      + '<div class="r"><span class="k">计划数</span><span class="v">' + p.progress.plan + ' 个</span></div>'
-      + '<div class="r"><span class="k">批次数</span><span class="v">' + p.progress.batch + ' 个</span></div>'
-      + '<div class="r"><span class="k">当前进度</span><span class="v" style="color:var(--aux-sand-ink)">' + pnEsc(p.progress.todo) + '</span></div>'
+      + '<div class="r"><span class="k">计划数</span><span class="v">' + projectCounts(p.id).plan + ' 个</span></div>'
+      + '<div class="r"><span class="k">批次数</span><span class="v">' + projectCounts(p.id).batch + ' 个</span></div>'
+      + '<div class="r"><span class="k">当前进度</span><span class="v" style="color:var(--aux-sand-ink)">' + pnEsc(p.progress?.todo||"—") + '</span></div>'
       + '</div>'
       + '<div style="margin-top:10px"><button class="btn btn-o btn-xs" onclick="closeDrawer();openProjPlans(\'' + p.id + '\')">查看计划与批次</button></div>'
       + '</div>';

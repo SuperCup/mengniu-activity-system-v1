@@ -2,7 +2,7 @@
  * base.css — 重置、排版基线与通用工具类
  * ========================================================================== */
 *,*::before,*::after{box-sizing:border-box}
-html,body{height:100%}
+html,body{min-height:100vh}
 body{
   margin:0;
   font-family:var(--font);
@@ -53,3 +53,7 @@ h6{font-size:var(--fs-sm);font-weight:700;line-height:1.5}
   background-clip:content-box}
 *::-webkit-scrollbar-thumb:hover{background:var(--ink-40);background-clip:content-box;border:3px solid transparent}
 *::-webkit-scrollbar-track{background:transparent}
+
+body,button,input,select,textarea{font-variant-numeric:tabular-nums}
+#viewRoot>.view:not(.on){display:none!important}
+@media(prefers-reduced-motion:reduce){#viewRoot *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

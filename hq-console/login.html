@@ -100,15 +100,16 @@
     <li>首次登录默认「业务运营」角色，由管理员调整</li>
   </ul>
 
-  <button type="button" id="ok">模拟扫码成功，进入工作台</button>
+  <button type="button" id="ok">进入工作台</button>
 
   <p class="skip"><a href="index.html?nologin=1" id="skip">暂不登录，直接进入</a></p>
 </div>
 
 <script>
+document.getElementById('skip').hash=location.hash;
 document.getElementById('ok').addEventListener('click', function(){
-  sessionStorage.setItem('mn_ding_login', '1');
-  location.href = 'index.html';
+  try{sessionStorage.setItem('mn_ding_login','1')}catch(e){}
+  location.href = (location.protocol==='file:'?'index.html?nologin=1':'index.html')+location.hash;
 });
 </script>
 </body>

@@ -11,7 +11,7 @@
  * 用法：
  *   XLSX.download('报表.xlsx', {
  *     sheets: [
- *       { name:'数据',     widths:[8,28,16,10], rows:[[{v:'排名'},{v:'活动'}], ...] },
+ *       { name:'数据',     widths:[8,28,16,10], rows:[[{v:'排名'},{v:'项目'}], ...] },
  *       { name:'口径说明', rows:[...] },
  *       { name:'图表',     rows:[], image:{ png:uint8, w:900, h:460 } }
  *     ]
@@ -144,10 +144,32 @@ var XLSX = (function(){
   }
 
   /* ---------- 组装 ---------- */
+  // 图表数据引用「数据」工作表，缓存数值便于离线预览。
+  function chartXml(d){
+    const pie=d.chart==='pie',line=d.chart==='line',type=pie?'pieChart':line?'lineChart':'barChart';
+    const n=d.rows.length;
+    function ref(kind,col,key){
+      const pts=d.rows.map((r,i)=>'<c:pt idx="'+i+'"><c:v>'+xmlEsc(String(r[key]))+'</c:v></c:pt>').join('');
+      return '<c:'+kind+'Ref><c:f>'+xmlEsc(d.sheet||'数据')+'!$'+col+'$3:$'+col+'$'+(n+2)+'</c:f><c:'+kind+'Cache><c:ptCount val="'+n+'"/>'+pts+'</c:'+kind+'Cache></c:'+kind+'Ref>';
+    }
+    const palette=['096C52','00A839','609C0C','9F8E5D','3A8975','6BA797','9DC4BA','CEE2DC'];
+    const paint=c=>'<a:solidFill><a:srgbClr val="'+c+'"/></a:solidFill>';
+    const points=pie?d.rows.map((r,i)=>'<c:dPt><c:idx val="'+i+'"/><c:spPr>'+paint(palette[i%8])+'</c:spPr></c:dPt>').join(''):'';
+    const axes=pie?'':'<c:axId val="1"/><c:axId val="2"/>';
+    function axis(t,id,pos,cross){
+      return '<c:'+t+'><c:axId val="'+id+'"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="'+pos+'"/><c:crossAx val="'+cross+'"/></c:'+t+'>';
+    }
+    return '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:layout/><c:'+type+'>'+
+      (pie?'<c:varyColors val="1"/>':line?'<c:grouping val="standard"/>':'<c:barDir val="col"/><c:grouping val="clustered"/>')+
+      '<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>'+xmlEsc(d.title)+'</c:v></c:tx><c:spPr>'+
+      (line?'<a:ln>'+paint(palette[0])+'</a:ln>':paint(palette[0]))+'</c:spPr>'+points+
+      '<c:cat>'+ref('str','B','name')+'</c:cat><c:val>'+ref('num','C','v')+'</c:val></c:ser>'+axes+'</c:'+type+'>'+
+      (pie?'':axis('catAx',1,'b',2)+axis('valAx',2,'l',1))+'</c:plotArea><c:legend><c:legendPos val="b"/></c:legend></c:chart></c:chartSpace>';
+  }
   function build(cfg){
     var sheets = cfg.sheets;
     var imgSheetIdx = -1;
-    sheets.forEach(function(s, i){ if(s.image && s.image.png) imgSheetIdx = i; });
+    sheets.forEach(function(s, i){ if(s.chart || (s.image && s.image.png)) imgSheetIdx = i; });
 
     var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -158,7 +180,7 @@ var XLSX = (function(){
       + sheets.map(function(s, i){
           return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
         }).join('')
-      + (imgSheetIdx >= 0 ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '')
+      + sheets.map((s,i)=>s.chart||s.image?'<Override PartName="/xl/drawings/drawing'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'+(s.chart?'<Override PartName="/xl/charts/chart'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>':''):'').join('')
       + '</Types>';
 
     var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -189,21 +211,26 @@ var XLSX = (function(){
     ];
 
     sheets.forEach(function(s, i){
-      var rels = (i === imgSheetIdx) ? { drawing:'rId1' } : null;
+      var rels = (s.chart || s.image?.png) ? { drawing:'rId1' } : null;
       files.push({ name:'xl/worksheets/sheet' + (i + 1) + '.xml', data:enc(sheetXml(s, rels)) });
-      if(i === imgSheetIdx){
+      if(s.chart || s.image?.png){
         var sr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-          + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>'
+          + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing'+(i+1)+'.xml"/>'
           + '</Relationships>';
         var dr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
           + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-          + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>'
+          + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image'+(i+1)+'.png"/>'
           + '</Relationships>';
         files.push({ name:'xl/worksheets/_rels/sheet' + (i + 1) + '.xml.rels', data:enc(sr) });
-        files.push({ name:'xl/drawings/drawing1.xml', data:enc(drawingXml(s.image)) });
-        files.push({ name:'xl/drawings/_rels/drawing1.xml.rels', data:enc(dr) });
-        files.push({ name:'xl/media/image1.png', data:s.image.png });
+        if(s.chart){
+          dr=dr.replace('/image" Target="../media/image'+(i+1)+'.png','/chart" Target="../charts/chart'+(i+1)+'.xml');
+          const frame='<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="统计图表"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame>';
+          const drawing=drawingXml({w:0,h:0}).replace(/<xdr:pic>.*?<\/xdr:pic>/,frame).replace(/<xdr:to>.*?<\/xdr:to>/,'<xdr:to><xdr:col>15</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>24</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>');
+          files.push({name:'xl/drawings/drawing'+(i+1)+'.xml',data:enc(drawing)},{name:'xl/charts/chart'+(i+1)+'.xml',data:enc(chartXml(s.chart))});
+        }else files.push({ name:'xl/drawings/drawing'+(i+1)+'.xml', data:enc(drawingXml(s.image)) });
+        files.push({ name:'xl/drawings/_rels/drawing'+(i+1)+'.xml.rels', data:enc(dr) });
+        if(!s.chart)files.push({ name:'xl/media/image'+(i+1)+'.png', data:s.image.png });
       }
     });
 

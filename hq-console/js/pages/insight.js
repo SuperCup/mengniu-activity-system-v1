@@ -1,0 +1,207 @@
+/* 独立 AI报表助手与工作台共用问答组件、账号范围与指标。 */
+const insightParams=new URLSearchParams(location.search);
+var insightMode=insightParams.get('ai')==='1';
+var insightThread='';
+if(insightMode){
+  document.body.classList.add('insight-mode');
+  document.title='AI报表助手';
+}
+for(const k of Object.keys(DB_ORG))DB_ORG[k]=insightParams.get(k)||'';
+if(['from','to'].every(k=>ORG_DAYS.includes(insightParams.get(k)))){
+  DB_DATE={from:insightParams.get('from'),to:insightParams.get('to')};
+}
+function openInsight(ai=true){
+  const u=new URL(location.href);
+  u.hash='v-board';
+  for(const [k,v] of Object.entries({...DB_ORG,...DB_DATE,ai:ai?'1':''}))
+    v?u.searchParams.set(k,v):u.searchParams.delete(k);
+  if(ai)window.open(u.href,'_blank');
+  else location.assign(u.href);
+}
+function insightHistory(){
+  const nav=document.getElementById('insightList');
+  if(!nav)return;
+  const prefix=aiStorageKey('board').slice(0,aiStorageKey('board').length-insightThread.length);
+  nav.innerHTML='';
+  try{
+    for(const k of Object.keys(aiStore('board')).filter(k=>k.startsWith(prefix)).sort().reverse()){
+      const entry=JSON.parse(aiStore('board')[k]),q=entry.log.find(x=>x.role==='user');
+      if(!q||entry.revision!==aiState('board').revision)continue;
+      const button=document.createElement('button');
+      button.textContent=q.text;button.title=q.text;
+      button.classList.toggle('selected',k===aiStorageKey('board'));
+      button.onclick=()=>newInsight(k.slice(prefix.length));
+      nav.append(button);
+    }
+  }catch{}
+}
+function newInsight(thread='_'+Date.now()){
+  if(aiState('board').pending)return MT.toast('请等待本次分析完成');
+  insightThread=thread;delete AI_STATE.board;
+  dbAiTab('qa');dbRefreshFiltered();document.getElementById('boardAi_q').focus();
+}
+const festival='大张系统周年庆',launchAct='纯甄新品派样';
+function insightChips(key,st){
+  const names=(key==='board'?dbRows():orgRowsOf({})).map(r=>r.act);
+  const chips=[];
+  if(names.includes(festival)&&(key!=='board'||DB_DATE.from===ORG_DAYS[0]&&DB_DATE.to===ORG_DAYS.at(-1))){
+    chips.push('河南大区周年庆的 GMV、核销率和费用进度', (st.scope.act===festival?'':'大张系统周年庆 · ')+'生成门店核销率柱状图与新老会员占比饼状图');
+    if(names.includes(launchAct))chips.push('对比周年庆与纯甄新品派样的 ROI');
+  }
+  if(!chips.length)chips.push('按项目看GMV','各系统核销订单','按项目看流量');
+  return chips;
+}
+function insightWelcome(key){
+  if(key==='home'){
+    const q=orgActs().includes(festival)?'河南大区周年庆的 GMV、核销率和费用进度':'各项目GMV排名';
+    return `<div class="ai-welcome"><strong>今天想了解哪些项目？</strong><p>可以查GMV、看费用进度，也可以生成图表和分析报告。</p><button class="sample-ask" onclick="homeQuestion(this.textContent)">${q}</button></div>`;
+  }
+  if(key==='board'&&insightChips(key,aiState(key))[0].includes('周年庆')){
+    const activities=dbRows().filter(r=>[festival,launchAct].includes(r.act));
+    return `<div class="ai-welcome"><strong>想生成哪份项目报表？</strong><p>按项目、零售商或大区汇总指标，生成图表并导出明细。</p>
+      <div class="ai-examples">${activities.map(r=>{
+        const target=goalOf(r.act)?.items.find(i=>i.type==='fee')?.target||r.feeT;
+        const percent=+(100*r.fee/target).toFixed(1);
+        return `<button onclick="aiAskFollow('board','boardAi','${r.act}的费用进度')"><strong>${r.act}　↗</strong><span>费用进度 <b>${percent}%</b></span><progress max="100" value="${percent}"></progress><span>已用费用 ${r.fee/10000} 万元 / 目标 ${target/10000} 万元</span></button>`;
+      }).join('')}</div></div>`;
+  }
+  const msg=key==='board'?'想生成哪份项目报表？':'可以问我项目流量、GMV和费用进度。';
+  return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择下方问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
+}
+function insightAnswer(q,st,key){
+  if(!/核销率|新老|两档|费用进度|费用直达|对比.*周年庆|周年庆.*对比/.test(q))return;
+  const fail=html=>({html:'<div class="aia-note">'+html+'</div>'});
+  const rest=q.replace(/帮我|看下|看一下|河南大区|这档|那档|大张实业|大张系统|大张|周年庆|销量|GMV|核销率|费用进度|流量|费用直达漏斗|能不能在中秋前再冲一波|生成|门店|柱状图|新老会员|新老客|占比|饼状图|饼图|对比|两档|项目|ROI|差异|纯甄新品派样|新品派样|诊断|会员拉新|订单|请|查看|按|拆分|和|与|的|[，、。？?·\s]/gi,'');
+  if(rest||st.scope.date)return fail('请确认项目和日期。门店核销率及会员结构按完整项目周期统计。');
+  const compare=/两档|对比/.test(q), charts=/门店|新老/.test(q);
+  const board=key==='board'?DB_ORG:{};
+  const available=key==='board'?dbRows():orgRowsOf({});
+  const act=/周年庆/.test(q)?festival:/新品派样/.test(q)?launchAct:st.scope.act||board.act;
+  if(!act&&!compare)return fail('请说明项目名称，例如「大张系统周年庆」。');
+  if(compare&&!/两档/.test(q)&&!(/周年庆/.test(q)&&/新品派样/.test(q)))return fail('请指定需要对比的两个项目。');
+  const targets=compare?[festival,launchAct]:[act||festival];
+  const rows=targets.map(a=>available.find(r=>r.act===a));
+  if(rows.some(r=>!r)||st.scope.sy&&st.scope.sy!=='大张实业'||st.scope.rg&&st.scope.rg!=='河南大区'||st.scope.un&&st.scope.un!=='河南分公司'||st.scope.bu&&st.scope.bu!==orgBu('BU01').name)
+    return fail('当前范围没有对应项目，请确认筛选条件。');
+  if(key==='board'&&(DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1)))return fail('当前日期没有完整的项目画像，请选择完整周期或查询区间GMV。');
+  if(charts&&targets[0]!==festival)return fail('当前项目暂无门店核销率明细，请指定大张系统周年庆。');
+  const scope={...aiNewScope(),act:compare?'':targets[0],sy:'大张实业',rg:'河南大区'};
+  const data=rows.map(r=>{
+    const target=goalOf(r.act)?.items.find(i=>i.type==='fee')?.target||r.feeT;
+    return {...r,target,progress:(r.fee/target*100).toFixed(1)+'%',roi:+(r.gmv/r.fee).toFixed(2)};
+  });
+  const title=compare?'效果对比':charts?'门店核销率与新老会员占比':targets[0]+' · 项目分析';
+  const d={title,kind:compare?'compare':charts?'charts':'overview',rows:data,scope:aiScopeText({...aiEffective(scope,key),act:targets.join('、')}),date:AI_DATE_RANGE.label};
+  const id=AI_REPORTS.push(d)-1;
+  return {id,html:insightCard(id),scope};
+}
+function insightPlots(d){
+  const r=d.rows[0];
+  if(d.kind==='compare')return ['roi','newM'].map((k,i)=>({title:i?'会员拉新':'ROI',dim:'act',sheet:i?'会员拉新':'ROI',chart:'bar',rows:d.rows.map(x=>({name:x.act,v:x[k]})).sort((a,b)=>b.v-a.v)}));
+  const pie={title:'新老会员占比',dim:'member',chart:'pie',sheet:'会员',rows:[{name:'新会员',v:r.newM},{name:'老会员',v:r.mem-r.newM}]};
+  if(r.act!==festival)return [pie];
+  return [{title:'门店核销率（%）',dim:'store',chart:'bar',sheet:'门店',rows:ANNIVERSARY_STORES.map(([name,n,m])=>({name,v:+(100*m/n).toFixed(2)}))},pie];
+}
+const insightFields={act:'项目',target:'费用目标',fee:'已用费用',progress:'费用进度',gmv:'GMV',ord:'核销订单',roi:'ROI',pv:'PV',uv:'UV',newM:'会员拉新',mem:'会员人数'};
+function insightTable(d){
+  const fields=d.fields||Object.keys(insightFields);
+  return [fields.map(k=>insightFields[k]),...d.rows.map(r=>fields.map(k=>r[k]))];
+}
+function insightCard(id){
+  const d=AI_REPORTS[id],r=d.rows[0],n=x=>x.toLocaleString('zh-CN');
+  const compare=d.kind==='compare',plots=insightPlots(d);
+  const rate=r.act===festival?(100*r.ord/ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0)).toFixed(1)+'%':'';
+  const metrics=compare?d.rows.map(x=>[x.act+' ROI',x.roi]):[['GMV',n(r.gmv)+' 元'],rate?['核销率',rate]:['会员拉新',n(r.newM)],['费用进度',r.progress]];
+  const copy=d.kind==='charts'?`${r.act}共领券 ${n(ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0))} 张，核销 ${n(r.ord)} 笔。盛德美店与洛宁店的核销率相差 ${(plots[0].rows[0].v-plots[0].rows.at(-1).v).toFixed(1)} 个百分点。参与会员 ${n(r.mem)} 人，其中新会员占 ${(r.newM/r.mem*100).toFixed(1)}%。`:compare?d.rows.map(x=>`${x.act}费用目标 ${x.target/10000} 万元，已用 ${x.progress}，GMV ${n(x.gmv)} 元，拉新 ${n(x.newM)} 人。`).join('<br>'):
+    `领券页 PV ${n(r.pv)}，UV ${n(r.uv)}，核销订单 ${n(r.ord)} 笔。已用费用 ${n(r.fee)} 元，剩余 ${n(r.target-r.fee)} 元，ROI ${r.roi}。${rate?'盛德美店核销率最高，建议优先核对洛宁店领券后的使用情况。':''}`;
+  return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
+  <p>${copy}</p>${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
+  <details><summary>汇总数据 · 自定义表头</summary>${Object.entries(insightFields).map(([k,v])=>`<label><input type="checkbox" ${k==='act'?'disabled':''} ${!d.fields||d.fields.includes(k)?'checked':''} onchange="insightColumns(${id})" value="${k}">${v}</label>`).join('')}<div class="tw"><table class="bt">${insightRows(d)}</table></div></details>
+  <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告 · Excel</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
+}
+function insightRows(d){
+  return insightTable(d).map(row=>'<tr>'+row.map(v=>'<td>'+pnEsc(v)+'</td>').join('')+'</tr>').join('');
+}
+function insightColumns(id){
+  const box=document.getElementById('insight'+id),d=AI_REPORTS[id];
+  d.fields=Array.from(box.querySelectorAll('input:checked'),x=>x.value);
+  box.querySelector('table').innerHTML=insightRows(d);
+  aiSaveHistory(box.closest('[data-ai-key]').dataset.aiKey);
+}
+function insightExcel(id){
+  const d=AI_REPORTS[id],cells=row=>row.map(v=>({v})),table=insightTable(d);
+  const sheets=[{name:'汇总数据',widths:table[0].map(()=>20),rows:[[d.title],[d.scope],...table].map(cells)}];
+  for(const chart of insightPlots(d)){
+    const store=chart.dim==='store';
+    const extra=store?['领券量','核销订单','GMV','会员拉新']:[];
+    sheets.push({name:chart.sheet,widths:[12,28,24,16,16,18,16],rows:[[chart.title],['排名','名称',chart.chart==='pie'?'会员人数':chart.title,...extra],...chart.rows.map((r,i)=>[i+1,r.name,r.v,...(store?ANNIVERSARY_STORES[i].slice(1):[])])].map(cells)});
+    sheets.push({name:chart.sheet+'图表',rows:[cells([chart.title])],chart});
+  }
+  XLSX.download(d.title+'.xlsx',{sheets});MT.toast('已生成 Excel','包含汇总数据与可编辑图表');
+}
+function insightPng(id,i){
+  const p=insightPlots(AI_REPORTS[id])[i];
+  rptChartPng(p,p.title,'',bytes=>{
+    if(!bytes)return MT.toast('图表生成失败');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));a.download=p.title+'.png';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  });
+}
+
+function homeQuestions(){
+  const names=orgActs();
+  const query=['各项目GMV排名','各系统核销订单','按项目看流量','各项目已用费用'];
+  const analysis=['各项目 ROI 排名','各系统会员拉新占比','各项目笔单价排名'];
+  if(names.includes(festival)){
+    analysis.unshift('河南大区周年庆的 GMV、核销率和费用进度','大张系统周年庆门店核销率与新老会员占比');
+    if(names.includes(launchAct))analysis.push('对比周年庆与纯甄新品派样的 ROI');
+  }
+  return `<aside class="home-queries">${[['数据查询',query],['经营分析',analysis]].map(([label,items])=>`<h3>${label}</h3>${items.map(q=>`<button onclick="homeQuestion(this.textContent)">${q}</button>`).join('')}`).join('')}</aside>`;
+}
+function homeQuestion(q){
+  const st=aiState('home');
+  if(st.pending)return;
+  st.scope=aiNewScope();
+  aiAskFollow('home','homeAi',q);
+}
+function bindInsightDrag(){
+  const el=document.querySelector('.cow-launch');
+  if(!el||el.dataset.bound)return;
+  el.dataset.bound='1';
+  const words=['帮你做报表','帮你查核销','帮你看费用','生成分析报告'];
+  let line=0;
+  const bubble=el.querySelector('.cow-speech');
+  bubble.addEventListener('animationiteration',()=>{line=(line+1)%words.length;bubble.textContent=words[line]});
+  let drag=null;
+  function moveTo(x,y){
+    const left=Math.max(38,Math.min(innerWidth-el.offsetWidth-8,x));
+    const top=Math.max(130,Math.min(innerHeight-el.offsetHeight-5,y));
+    Object.assign(el.style,{left:left+'px',top:top+'px',right:'auto',bottom:'auto'});
+  }
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    const rect=el.getBoundingClientRect();
+    drag={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+    drag.moved=true;el.classList.add('moving');moveTo(drag.left+dx,drag.top+dy);
+  });
+  el.addEventListener('lostpointercapture',()=>{
+    el.classList.remove('moving');
+    const moved=drag?.moved;
+    drag=null;
+    if(moved){
+      el.dataset.dragged='1';
+      setTimeout(()=>delete el.dataset.dragged,200);
+    }
+  });
+  el.addEventListener('click',e=>{
+    if(e.detail&&(el.dataset.dragged||drag?.moved)){e.stopImmediatePropagation();e.preventDefault()}
+  },true);
+  window.addEventListener('resize',()=>{if(el.style.left&&el.offsetWidth)moveTo(el.offsetLeft,el.offsetTop)});
+}

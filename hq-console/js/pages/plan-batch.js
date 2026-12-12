@@ -73,8 +73,8 @@ function planProjInfo(p){
       + row('项目名称', p.name)
       + row('项目目的', p.goal || '拉新 + 复购')
       + row('投放平台', p.platform)
-      + row('活动周期', p.period)
-      + row('活动负责人', oname)
+      + row('项目周期', p.period)
+      + row('项目负责人', oname)
       + row('联系方式', ophone)
     + '</div>'
     + '<div class="pinfo-sec"><h5>二、预算与费用科目</h5>'
@@ -93,8 +93,8 @@ function planProjInfo(p){
       + row('邮箱', contact.e)
     + '</div>'
     + '<div class="pinfo-sec"><h5>四、审批与协作</h5>'
-      + row('活动创建人', p.creator ? (p.creator.name + (p.creator.dept ? ' · ' + p.creator.dept : '')) : '')
-      + row('活动负责人', p.ownerUser ? (p.ownerUser.name + (p.ownerUser.phone ? ' · ' + p.ownerUser.phone : '')) : p.owner)
+      + row('项目创建人', p.creator ? (p.creator.name + (p.creator.dept ? ' · ' + p.creator.dept : '')) : '')
+      + row('项目负责人', p.ownerUser ? (p.ownerUser.name + (p.ownerUser.phone ? ' · ' + p.ownerUser.phone : '')) : p.owner)
       + (function(){ var ap = (p.approvers || []).map(function(a){ return a.name + (a.dept ? '（' + a.dept + '）' : ''); }).join('、'); return row('审批人（并联）', ap || '—'); })()
     + '</div>'
     + '</div>';
@@ -213,7 +213,7 @@ function tplPageplan(){
       </div>
       <div class="fi"><label>计划状态</label>
         <select id="planFStat" onchange="PLAN_PAGE=1;renderPlans()">
-          <option value="">全部状态</option>
+          <option value="">全部状态</option><option>待补充批次</option>
           <option value="待完善">待完善</option>
           <option value="待配置">待配置</option>
           <option value="进行中">进行中</option>

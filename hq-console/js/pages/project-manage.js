@@ -2,11 +2,11 @@
  * pages/project-manage.js — 项目管理
  * 规则（本次调整）：
  *   1. 顶部状态与列表联动：点状态即筛选，计数由 PROJECTS 实时统计
- *   2. 卡片字段与「项目详情」完全一致（创建业务部门 / 核销预算 / 活动周期 /
+ *   2. 卡片字段与「项目详情」完全一致（创建业务部门 / 核销预算 / 项目周期 /
  *      服务商 / 机制 / PO 单号）
  *   3. 状态标签只在标题后出现一次，tags 行不再重复状态
  *   4. 执行进度仅「执行中」显示
- *   5. 最近保存时间放卡片左下角；活动 ID 字样与草稿号不再展示
+ *   5. 最近保存时间放卡片左下角；项目 ID 字样与草稿号不再展示
  *   6. 操作按钮后不再跟说明文字
  * ========================================================================== */
 
@@ -28,20 +28,23 @@ function projStepIdx(p){ return projStageIndex(p); }
 
 function projProgress(p){
   var idx = projStageIndex(p);
-  var st = PROJ_STATES[p.state] || {};
   var h = '<div class="psteps' + (p.state === 'rejected' ? ' rej' : (p.state === 'finished' ? ' stop' : '')) + '">';
-  /* 已走过的节点显示该节点的最终状态（如 审批 → 已通过、推送 → 已确认） */
-  var doneLabel = ['草稿', '已通过', '已确认', '已结束'];
   PROJ_STEPS.forEach(function(t, i){
     var cls = i < idx ? 'done' : (i === idx ? 'on' : 's-todo');
-    var lab = (i < idx) ? doneLabel[i] : ((i === idx && st.label) ? st.label : t);
-    h += '<div class="pstep ' + cls + '"><i class="dot"></i><span>' + lab + '</span></div>';
+    h += '<div class="pstep ' + cls + '"><i class="dot"></i><span>' + t + '</span></div>';
   });
   h += '</div>';
   return h;
 }
 
 /* ---------- 卡片 ---------- */
+function projectScenes(p){
+  const batches=new Set(touchBatches(p.id).map(b=>b.bat).filter(Boolean));
+  const scenes=MINI_PUSH.filter(t=>batches.has(t.bat)&&t.scene).map(t=>t.scene);
+  if(scenes.length)return [...new Set(scenes)];
+  const source=String(p.scene||p.goal||'').replace(/(^|[^促])复购/g,'$1促复购');
+  return SCENE_TYPES.filter(name=>source.includes(name));
+}
 function projCard(p, mode){
   var d = projDisplay(p);
 
@@ -51,21 +54,23 @@ function projCard(p, mode){
     + '<div class="kv-i"><span class="k">投放平台</span><span class="v">' + pnEsc(p.platform || '—') + '</span></div>'
     + '<div class="kv-i"><span class="k">预算来源</span><span class="v">' + pnEsc(p.source || '—') + '</span></div>'
     + '<div class="kv-i"><span class="k">核销预算</span><span class="v">' + pnEsc(p.budget) + '</span></div>'
-    + '<div class="kv-i"><span class="k">活动周期</span><span class="v">' + pnEsc(p.period) + '</span></div>'
+    + '<div class="kv-i"><span class="k">项目周期</span><span class="v">' + pnEsc(p.period) + '</span></div>'
     + '<div class="kv-i"><span class="k">服务商</span><span class="v">' + pnEsc(p.vendor) + '</span></div>'
     + '<div class="kv-i"><span class="k">计划批次数</span><span class="v">' + stat.n + ' 个</span></div>'
     + '<div class="kv-i"><span class="k">计划批次金额</span><span class="v">' + money(stat.amt) + '</span></div>'
-    + '<div class="kv-i"><span class="k">预算单号</span><span class="v sx-mono">' + pnEsc(p.po) + '</span></div>';
+    + '<div class="kv-i"><span class="k">预算单号</span><span class="v sx-mono">' + pnEsc(p.po) + '</span></div>'
+    + '<div class="kv-i"><span class="k">场景</span><span class="v">'+pnEsc(projectScenes(p).join('、')||'—')+'</span></div>';
 
   var btns = projButtons(p);
 
   return '<div class="pcard" data-state="' + p.state + '">'
     + '<div class="pcard-h">'
-    +   '<div><h4>' + pnEsc(p.name) + '</h4></div>'
+    +   '<div><h4>' + pnEsc(p.name) + '</h4> <span class="tg '+d.cls+'">'+d.label+'</span></div>'
     +   '<div class="rt"><span class="muted" style="font-size:11.5px">项目编号</span> <span class="sx-mono">' + pnEsc(p.code || '—') + '</span></div>'
     + '</div>'
     + '<div class="kv">' + kv + '</div>'
     + projProgress(p)
+    + (p.state==='running'?runningSummary(p):'')
     + '<div class="pcard-f"><span class="savet">最近保存 ' + pnEsc(p.saved) + '</span>'
     +   '<div class="pcard-btns">' + btns + '</div></div>'
     + '</div>';
@@ -109,10 +114,9 @@ function projButtons(p){
       /* 触达：只有执行中的项目才能推人群（客户要求：计划阶段不能设渠道） */
       return detail
            + '<button class="btn btn-o btn-xs" onclick="openProjPlans(' + q + ')">计划与批次</button>'
-           + '<button class="btn btn-o btn-xs" onclick="go(\'v-h5\')">挂券与配置</button>'
-           + '<button class="btn btn-o btn-xs" onclick="cdpOpenProject(' + q + ')">CDP 圈选</button>'
-           + '<button class="btn btn-touch btn-xs" onclick="openTouch(' + q + ')">触达</button>'
-           + '<button class="btn btn-p btn-xs" onclick="go(\'v-board\')">数据看板</button>'
+           + '<button class="btn btn-o btn-xs" onclick="projectCoupon(' + q + ')">挂券与配置</button>'
+           + '<button class="btn btn-o btn-xs" onclick="cdpOpenProject(' + q + ')">人群触达</button>'
+           + '<button class="btn btn-p btn-xs" onclick="projectBoard(' + q + ')">数据看板</button>'
            + stop;
     case 'finished':
       return '<button class="btn btn-o btn-xs" onclick="openProjDetail(' + q + ')">详情</button>'
@@ -137,14 +141,21 @@ function renderProjStateFilter(){
   sel.innerHTML = h;
 }
 
-function gotoProjState(k){
+function runningSummary(p){
+  const c=projectCounts(p.id);
+  return '<div class="run-detail">项目执行进度　计划 '+c.plan+' 个 · 已回传批次 '+c.batch+' 个　'+pnEsc(p.progress?.todo||'')+'</div>';
+}
+function gotoProjState(k,missing){
+  document.getElementById('projKw').value='';
+  document.getElementById('projDept').value='';
+  document.getElementById('projMissing').checked=!!missing;
   PROJ_FILTER = k || '';
   PROJ_PAGE = 1;
-  renderProjCards();
   go('v-manage');
 }
 
 function projState(k){
+  document.getElementById('projMissing').checked=false;
   PROJ_FILTER = k || '';
   PROJ_PAGE = 1;
   renderProjStateFilter();
@@ -156,16 +167,17 @@ function renderProjCards(){
   renderProjStateFilter();
 
   var box = document.getElementById('projList'); if(!box) return;
-  var rows = projFiltered();
+  const dept=document.getElementById('projDept'), value=dept.value;
+  const all=projAll();
+  dept.innerHTML='<option value="">全部业务部门</option>'+[...new Set(all.map(p=>p.bu))].map(b=>'<option>'+pnEsc(b)+'</option>').join('');
+  dept.value=value;
+  const kw=document.getElementById('projKw').value.trim().toLowerCase();
+  const missing=document.getElementById('projMissing');
+  missing.parentElement.hidden=PROJ_FILTER!=='running';
+  const base=all.filter(p=>(!dept.value||p.bu===dept.value)&&[p.name,p.code,p.vendor,p.bu].join(' ').toLowerCase().includes(kw));
+  var rows=projFiltered().filter(p=>base.includes(p)&&(PROJ_FILTER!=="running"||!missing.checked||projectCounts(p.id).plan===0));
 
-  /* 关键词过滤（活动名称 / 项目编号 / 服务商 / 部门） */
-  var kw = ((document.getElementById('projKw') || {}).value || '').trim().toLowerCase();
-  if(kw){
-    rows = rows.filter(function(p){
-      return (p.name + ' ' + p.id + ' ' + (p.code || '') + ' ' + p.vendor + ' ' + p.bu).toLowerCase().indexOf(kw) >= 0;
-    });
-  }
-
+  rows.sort((a,b)=>Number(b.state==="running")-Number(a.state==="running"));
   var pages = Math.max(1, Math.ceil(rows.length / PROJ_SIZE));
   if(PROJ_PAGE > pages) PROJ_PAGE = pages;
   var st = (PROJ_PAGE - 1) * PROJ_SIZE, en = Math.min(st + PROJ_SIZE, rows.length);
@@ -203,12 +215,12 @@ function projAct(act, id){
 
 /* ---------- 模板：v-manage ---------- */
 function tplPagemanage(){
-  return `<div class="view" id="v-manage">
+  return `<div class="view" id="v-manage"><div id="comparePanel"></div>
   <div class="panel">
     <div class="panel-h">
-      <h3>项目列表 <span class="tg tg-n" id="projCnt">7 个项目</span></h3>
+      <h3>项目列表 <span class="tg tg-n" id="projCnt"></span></h3>
       <div class="flex" style="gap:8px">
-        <button class="btn btn-o btn-xs" onclick="openFlow()">项目节点与状态</button>
+        <button class="btn btn-o btn-xs" onclick="openBatchCompare()">效果对比</button><button class="btn btn-o btn-xs" onclick="openFlow()">项目节点与状态</button>
         <button class="btn btn-p btn-xs" onclick="go('v-create')">＋ 创建项目</button>
       </div>
     </div>
@@ -216,9 +228,11 @@ function tplPagemanage(){
       <div class="flex">
         <span class="muted" style="font-size:12.4px;white-space:nowrap">状态</span>
         <select class="inp" id="projFState" aria-label="按节点筛选项目状态" title="状态筛选（按节点分组）" style="max-width:170px" onchange="projState(this.value)"></select>
-        <input class="inp" id="projKw" placeholder="活动名称 / 项目编号 / 服务商" style="max-width:300px" oninput="PROJ_PAGE=1;renderProjCards()">
+        <select class="inp" id="projDept" style="max-width:190px" onchange="PROJ_PAGE=1;renderProjCards()"></select>
+        <label hidden><input type="checkbox" id="projMissing" onchange="PROJ_PAGE=1;renderProjCards()">待补充计划明细</label>
+        <input class="inp" id="projKw"  placeholder="项目名称 / 项目编号 / 服务商" style="max-width:300px" oninput="PROJ_PAGE=1;renderProjCards()">
         <button class="btn btn-p btn-xs" onclick="renderProjCards()">查询</button>
-        <button class="btn btn-g btn-xs" onclick="document.getElementById('projKw').value='';projState('')">重置</button>
+        <button class="btn btn-g btn-xs" onclick="gotoProjState('')">重置</button>
       </div>
     </div>
   </div>
@@ -263,7 +277,7 @@ MT.defineDrawer('dw-push', function(){
     + '<div style="font-size:13.4px;line-height:1.95;color:#2f3a36;margin-top:14px">'
     + '请确认：与本项目配置名单中的零售商已达成合作，且已通知零售商打开单品回传操作。避免因名单信息错漏，或合作尚未达成、后续中止等原因产生消费者客诉，或其他数据披露风险。'
     + '</div>'
-    + '<div class="note" style="margin-top:16px">确认后将向服务商发送活动链接与批次计划邮件，推送后计划批次与机制字段不可再修改。</div>'
+    + '<div class="note" style="margin-top:16px">确认后将向服务商发送项目链接与批次计划邮件，推送后计划批次与机制字段不可再修改。</div>'
     + '</div>'
     + '<div class="dw-f"><div class="lft">请核对名单后再推送</div><div class="rgt">'
     + '<button class="btn btn-g" onclick="closeDrawer()">暂不推送</button>'

@@ -27,6 +27,7 @@
   function boot(){
     /* 先装载本地数据（有则覆盖种子，没有则落库），再渲染任何视图 */
     safe(function(){ MT.store.load(); }, "store.load");
+    ensureRetailProjects();
     safe(window.projEnsureCodes, "projEnsureCodes");
     safe(window.retEnsureSids, "retEnsureSids");
     safe(window.mnInitIdentity, "mnInitIdentity");
@@ -57,7 +58,7 @@
 
     /* 带上下文进入：#v-plan?projectId=..&planId=..&tab=config → 定位到原计划 */
     var q = MT.parseHash().q;
-    if(q && (q.planId || q.projectId) && typeof wfOpenFromRoute === 'function'){
+    if(MT.currentView==="v-plan" && q && (q.planId || q.projectId) && typeof wfOpenFromRoute === 'function'){
       setTimeout(function(){ wfOpenFromRoute(q); }, 120);
     }
   }

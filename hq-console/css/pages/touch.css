@@ -54,6 +54,12 @@
   background:var(--brand-l);color:var(--brand-d);font-weight:600;
   margin-left:auto;
 }
+/* 主通道标记：与普通通道文字同字号，只靠字重与底色区分，
+   避免在窄卡里因为加粗换行把整行撑高 */
+.tc-sys-i .ft .ch .ch-main{
+  font-weight:700;color:var(--brand);
+  background:transparent;padding:0;
+}
 
 /* ---------- ② 渠道 ---------- */
 .tc-ch{display:flex;gap:8px;flex-wrap:wrap;align-items:center}

@@ -239,7 +239,7 @@ function miniRunningProjects(){
 
 function miniProjBatches(projId, appId){
   return (window.PLANS || []).filter(function(p){
-    if(p.projectId !== projId || p.proj !== projId) return false;
+    if((p.projectId || p.proj) !== projId) return false;
     if(!p.bat) return false;
     return !MINI_PUSH.some(function(x){ return x.bat === p.bat && x.appId === appId; });
   });
@@ -268,7 +268,7 @@ function miniTaskScene(v){
   var tip = document.getElementById('mtSceneTip');
   var desc = document.getElementById('mtSceneDesc');
   var m = (typeof sceneMeta === 'function') ? sceneMeta(v) : null;
-  if(tip) tip.innerHTML = m ? pnEsc(m.desc + '　' + m.hint) : '选好场景后可补充人群口径，做视频讲解时会用到';
+  if(tip) tip.innerHTML = m ? pnEsc(m.desc + '　' + m.hint) : '选好场景后可补充人群口径';
   if(desc && m && !String(desc.value || '').trim()) desc.value = m.desc;
 }
 
@@ -351,7 +351,7 @@ function tplDrawerminitask(){
       </div>
       <div class="fr"><label>场景描述</label>
         <input class="inp" id="mtSceneDesc" placeholder="如：仅限首次入会会员领取">
-        <div class="fld-hint" id="mtSceneTip">选好场景后可补充人群口径，做视频讲解时会用到</div>
+        <div class="fld-hint" id="mtSceneTip">选好场景后可补充人群口径</div>
       </div>
     </div>
     <div class="fr"><label>核对可推送批次</label>

@@ -85,7 +85,7 @@ function batchLockForm(p){
       note.innerHTML = '<b>已推送服务商：</b>计划批次、机制类型与机制详细字段均不可再修改，仅可查看。';
     } else if(approved){
       note.style.display = '';
-      note.innerHTML = '<b>审批已通过：</b>不能增减计划批次、不能改机制类型与活动周期，只能补充面额、门槛、发放上限等机制详细字段。';
+      note.innerHTML = '<b>审批已通过：</b>不能增减计划批次、不能改机制类型与项目周期，只能补充面额、门槛、发放上限等机制详细字段。';
     } else {
       note.style.display = 'none';
       note.innerHTML = '';
@@ -494,7 +494,7 @@ function batchMechFields(){
   };
 }
 
-/** 项目活动周期（批次可用时间必须落在其中） */
+/** 项目周期（批次可用时间必须落在其中） */
 function projPeriodRange(p){
   var pr = (window.PROJECTS || []).filter(function(x){ return x.id === (p && p.projectId); })[0];
   var per = String((pr && pr.period) || '').split('~');
@@ -616,7 +616,7 @@ function batchOpenDate(id){
   el.click();
 }
 
-/** 可用时间超出项目活动周期时才提示 */
+/** 可用时间超出项目周期时才提示 */
 function batchPeriodTip(){
   var tip = document.getElementById('bfPeriodTip');
   if(!tip) return;
@@ -631,7 +631,7 @@ function batchPeriodTip(){
   if(over && pr.s && pr.e){
     tip.style.display = '';
     tip.className = 'fld-hint err';
-    tip.innerHTML = '可用时间须落在项目活动周期 <b>' + batchDateText(pr.s) + ' ~ ' + batchDateText(pr.e) + '</b> 内';
+    tip.innerHTML = '可用时间须落在项目周期 <b>' + batchDateText(pr.s) + ' ~ ' + batchDateText(pr.e) + '</b> 内';
   } else {
     tip.style.display = 'none';
     tip.innerHTML = '';
@@ -790,10 +790,10 @@ function batchSave(goNext){
     MT.toast('请填写领券后可用天数', 'err'); return false;
   }
 
-  /* 批次可用时间必须落在项目活动周期内 */
+  /* 批次可用时间必须落在项目周期内 */
   var pr = projPeriodRange(p);
-  if(pr.s && mnDate(start) < pr.s){ MT.toast('可用开始时间不能早于项目活动周期（' + pr.s + '）', 'err'); return false; }
-  if(pr.e && mnDate(end) > pr.e){ MT.toast('可用结束时间不能晚于项目活动周期（' + pr.e + '）', 'err'); return false; }
+  if(pr.s && mnDate(start) < pr.s){ MT.toast('可用开始时间不能早于项目周期（' + pr.s + '）', 'err'); return false; }
+  if(pr.e && mnDate(end) > pr.e){ MT.toast('可用结束时间不能晚于项目周期（' + pr.e + '）', 'err'); return false; }
 
   if(!desc){ MT.toast('请填写使用说明（消费者可见）', 'err'); return false; }
   if(desc.length > BATCH_FIELDS.descMax){ MT.toast('使用说明不能超过 ' + BATCH_FIELDS.descMax + ' 字', 'err'); return false; }
@@ -814,7 +814,7 @@ function batchSave(goNext){
   }
 
   var retRows = PN.ret.filter(function(x){ return x.sid || x.ret || x.store || x.prov || x.city || x.mch; });
-  if(!retRows.length){ MT.toast('请至少添加 1 条活动零售商明细', 'err'); return false; }
+  if(!retRows.length){ MT.toast('请至少添加 1 条项目零售商明细', 'err'); return false; }
   var missRet = [];
   retRows.forEach(function(x, i){
     var lack = [];
@@ -852,10 +852,10 @@ function batchSave(goNext){
   }
 
   var skuRows = PN.sku.filter(function(x){ return x.code || x.name || x.inCode; });
-  if(!skuRows.length){ MT.toast('请至少添加 1 条活动商品明细', 'err'); return false; }
+  if(!skuRows.length){ MT.toast('请至少添加 1 条项目商品明细', 'err'); return false; }
   var skuMax = mechType === '减至' ? 5000 : 15000;
   if(skuRows.length > skuMax){
-    MT.toast('活动商品超过上限：' + (mechType === '减至' ? '换购' : '满减') + '最多 ' + skuMax + ' 个（当前 ' + skuRows.length + ' 个）', 'err');
+    MT.toast('项目商品超过上限：' + (mechType === '减至' ? '换购' : '满减') + '最多 ' + skuMax + ' 个（当前 ' + skuRows.length + ' 个）', 'err');
     return false;
   }
   var seenCode = {}, seenIn = {}, dupMsg = '';
@@ -870,7 +870,7 @@ function batchSave(goNext){
   /* 门店编码来自客户系统，只去首尾空格，不限定格式 */
   PN.ret.forEach(function(x){ if(x.sid) x.sid = String(x.sid).trim(); });
   var noSid = PN.ret.filter(function(x){ return x.ret || x.store || x.mch; }).filter(function(x){ return !String(x.sid || '').trim(); });
-  if(noSid.length){ MT.toast('活动零售商有 ' + noSid.length + ' 行未填门店编码', 'err'); return false; }
+  if(noSid.length){ MT.toast('项目零售商有 ' + noSid.length + ' 行未填门店编码', 'err'); return false; }
 
   p.batchForm = { name:name, face:face, thr:thr, start:start, end:end,
                   cap:cap, user:user, desc:desc, batNo:batNo,
@@ -879,7 +879,7 @@ function batchSave(goNext){
                   overBudget:overBudget };
   if(mechType === '减至') p.maxPrice = maxPrice;
 
-  /* 零售商门店 / 活动商品明细：保存到计划，供计划详情、挂券与配置与推送使用 */
+  /* 零售商门店 / 项目商品明细：保存到计划，供计划详情、挂券与配置与推送使用 */
   p.retRows = PN.ret.map(function(x){ return Object.assign({}, x); });
   p.skuRows = PN.sku.map(function(x){ return Object.assign({}, x); });
   p.ret = PN.ret.map(function(x){ return x.store || x.n; }).filter(Boolean);
@@ -1043,7 +1043,7 @@ function tplDrawerBatch(){
             <input type="radio" name="bfValidMode" value="after" onchange="batchValidToggle()"> 有效期内，用户领券后
             <input class="inp" id="bfValidDays" type="number" min="1" step="1" placeholder="请输入" style="width:88px" disabled> 天内可用
           </label>
-          <div class="fld-hint" id="bfValidDaysTip">用户在活动有效期开始前领券，从有效期第一天起算；在有效期内领券，从领取当天起算。无论何时领取，有效期结束后都不可用。</div>
+          <div class="fld-hint" id="bfValidDaysTip">用户在项目有效期开始前领券，从有效期第一天起算；在有效期内领券，从领取当天起算。无论何时领取，有效期结束后都不可用。</div>
         </div>
         <div class="fld-hint" id="bfSpan"></div>
         <div class="fld-hint" id="bfPeriodTip" style="display:none"></div>
@@ -1089,7 +1089,7 @@ function tplDrawerBatch(){
       </div>
     <div class="bat-lines">
     <div class="bat-line">
-    <div class="psec"><h4>三、活动零售商</h4><span class="psec-r"><b id="bfRetCnt">0</b> 条</span></div>
+    <div class="psec"><h4>三、项目零售商</h4><span class="psec-r"><b id="bfRetCnt">0</b> 条</span></div>
     <div class="bat-line-scroll">
     <table class="bt mini" style="table-layout:fixed">
       <thead><tr>
@@ -1116,7 +1116,7 @@ function tplDrawerBatch(){
     </div>
     </div>
     <div class="bat-line">
-    <div class="psec"><h4>四、活动商品</h4><span class="psec-r"><b id="bfSkuCnt">0</b> 条</span></div>
+    <div class="psec"><h4>四、项目商品</h4><span class="psec-r"><b id="bfSkuCnt">0</b> 条</span></div>
     <div class="bat-line-scroll">
     <table class="bt mini" style="table-layout:fixed">
       <thead><tr>
@@ -1174,7 +1174,7 @@ function bfImpTpl(kind){
   var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = kind === 'ret' ? '活动零售商明细模板.csv' : '活动商品明细模板.csv';
+  a.download = kind === 'ret' ? '项目零售商明细模板.csv' : '项目商品明细模板.csv';
   document.body.appendChild(a);
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 900);

@@ -98,7 +98,7 @@ function tplDrawervs(){
       <div class="fr">
         <label>对接邮箱<em>*</em></label>
         <input class="inp" id="vsEmail" type="email" placeholder="huwz@zhishi.com">
-        <div class="fld-hint">审批通过后，活动链接与推送邮件只发送到该邮箱</div>
+        <div class="fld-hint">审批通过后，项目链接与推送邮件只发送到该邮箱</div>
       </div>
     </div>
 

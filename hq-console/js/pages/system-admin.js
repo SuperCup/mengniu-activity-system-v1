@@ -125,7 +125,7 @@ function tplPageadmin(){
     <div class="panel">
       <div class="panel-h">
         <h3>角色列表</h3>
-        <div class="flex"><span class="muted">点「配置」维护菜单；数据可见范围固定为项目创建人、活动负责人及对应审批人</span></div>
+        <div class="flex"><span class="muted">点「配置」维护菜单；数据可见范围固定为项目创建人、项目负责人及对应审批人</span></div>
       </div>
       <div class="panel-b" style="padding:0">
         <div class="tw scroll" style="border:none;box-shadow:none;border-radius:0">

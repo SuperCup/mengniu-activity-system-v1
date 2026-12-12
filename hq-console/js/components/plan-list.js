@@ -62,7 +62,7 @@ function planMenuFiltered(list){
   var kw = kwEl ? String(kwEl.value || '').trim().toLowerCase() : '';
   return list.filter(function(p){
     if(proj && (p.projectId || p.proj) !== proj) return false;
-    if(stat && planLifeState(p).txt !== stat) return false;
+    if(stat==="待补充批次" ? !!p.bat : stat && planLifeState(p).txt !== stat) return false;
     if(kw){
       var owner = planProjOf(p);
       var hay = (p.pid + ' ' + p.name + ' ' + (p.coupon || '') + ' ' + (p.bat || '') + ' ' + (owner ? owner.name : '')).toLowerCase();
@@ -206,10 +206,10 @@ function openPlanDetail(i){
   }
   h += '</div>';
 
-  /* 活动零售商 / 活动商品明细：与「补充配置」页同源同字段 */
+  /* 项目零售商 / 项目商品明细：与「补充配置」页同源同字段 */
   var retRows = p.retRows || [];
   var skuRows = p.skuRows || [];
-  h += '<div class="dsec"><h5>活动零售商明细 <span class="muted">' + retRows.length + ' 条</span></h5>';
+  h += '<div class="dsec"><h5>项目零售商明细 <span class="muted">' + retRows.length + ' 条</span></h5>';
   if(retRows.length){
     h += '<table class="bt mini" style="table-layout:fixed"><thead><tr>'
        + '<th style="width:5%">#</th><th style="width:14%">门店编码</th><th style="width:15%">零售商名称</th><th style="width:20%">门店名称</th>'
@@ -232,7 +232,7 @@ function openPlanDetail(i){
   }
   h += '</div>';
 
-  h += '<div class="dsec" style="margin-bottom:0"><h5>活动商品明细 <span class="muted">' + skuRows.length + ' 条</span></h5>';
+  h += '<div class="dsec" style="margin-bottom:0"><h5>项目商品明细 <span class="muted">' + skuRows.length + ' 条</span></h5>';
   if(skuRows.length){
     h += '<table class="bt mini" style="table-layout:fixed"><thead><tr>'
        + '<th style="width:6%">#</th><th style="width:20%">69码</th><th style="width:40%">商品名称</th>'
@@ -246,7 +246,7 @@ function openPlanDetail(i){
     });
     h += '</tbody></table>';
   } else {
-    h += '<div class="note b" style="margin-top:0">还没有导入活动商品明细</div>';
+    h += '<div class="note b" style="margin-top:0">还没有导入项目商品明细</div>';
   }
   h += '</div>';
 
