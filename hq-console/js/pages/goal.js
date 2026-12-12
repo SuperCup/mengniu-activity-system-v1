@@ -319,6 +319,10 @@ function renderGoalCompare(){
     sel = Object.keys(GL_CMP);
   }
 
+  /* 头部「已选 X/4」动态计数（对齐懂车帝/京东参数对比的档位提示） */
+  var cnt = document.getElementById('glCmpCnt');
+  if(cnt) cnt.textContent = '已选 ' + sel.length + '/' + GL_CMP_MAX;
+
   pick.innerHTML = names.map(function(n){
     var g = goalOf(n);
     var r = orgRoll(ORG_ROW.filter(function(x){ return x.act === n; }));
@@ -366,8 +370,22 @@ function renderGoalCompare(){
     var rows = ORG_ROW.filter(function(x){ return x.act === n; });
     var r = orgRoll(rows);
     var g = goalOf(n);
-    return { n:n, r:r, g:g };
+    /* 活动周期：从项目主数据按活动名匹配（对比表列头要显示共同统计时间窗） */
+    var proj = (window.PROJECTS || []).filter(function(p){ return p.name === n; })[0];
+    return { n:n, r:r, g:g, period: proj ? proj.period : '' };
   });
+
+  /* 共同统计时间窗：取各活动周期的公共交集（有多个时求并集范围作说明） */
+  var periods = data.map(function(d){ return d.period; }).filter(Boolean);
+  var winText = '';
+  if(periods.length){
+    var uniq = {};
+    periods.forEach(function(p){ uniq[p] = 1; });
+    var ks = Object.keys(uniq);
+    winText = ks.length === 1 ? ks[0] : (ks.length + ' 档活动周期（' + ks.join(' / ') + '）');
+  } else {
+    winText = '—';
+  }
 
   /* 找出每行最优 */
   var bestIdx = {};
@@ -381,10 +399,13 @@ function renderGoalCompare(){
     if(bi >= 0 && bv > 0) bestIdx[m.k] = bi;
   });
 
-  /* 表头：指标列冻结，活动列可横向滚动 */
-  var h = '<table class="gl-cmp"><thead><tr><th class="gl-col-lb">指标</th>';
+  /* 表头：指标列冻结，活动列可横向滚动；列头显示活动周期 */
+  var h = '<div class="gl-cmp-win">共同统计时间窗：<b>' + pnEsc(winText) + '</b>'
+    + '<span class="mut">（列头显示各活动周期，费用/销售/拉新按各自目标口径分开展示）</span></div>';
+  h += '<table class="gl-cmp"><thead><tr><th class="gl-col-lb">指标</th>';
   data.forEach(function(d){
     h += '<th class="gl-col-act"><span class="act">' + pnEsc(d.n) + '</span>'
+      + (d.period ? '<span class="sub">' + pnEsc(d.period) + '</span>' : '')
       + '<span class="sub">' + (d.g ? '目标 ' + (d.g.items || []).length + ' 项 · 综合 ' + goalOverall(d.g).pctTxt : '未设目标') + '</span></th>';
   });
   h += '</tr></thead><tbody>';
@@ -402,7 +423,7 @@ function renderGoalCompare(){
         var cls = (bestIdx[m.k] === i) ? ' class="best"' : '';
         rowsHtml += '<td' + cls + '><span class="v">' + fmtVal(m, d.r[m.k] || 0) + '</span>'
           + '<span class="unit">' + m.u + '</span>'
-          + (bestIdx[m.k] === i ? '<span class="gl-best">最优</span>' : '') + '</td>';
+          + (bestIdx[m.k] === i ? '<span class="gl-best">本项最高</span>' : '') + '</td>';
       });
       rowsHtml += '</tr>';
     });
@@ -415,8 +436,31 @@ function renderGoalCompare(){
     h += '<tr><td class="row-lb">—</td><td colspan="' + data.length + '" class="gl-empty-cell">所选活动的指标取值一致，切换「仅看差异」可看到全部行</td></tr>';
   }
 
-  /* 目标达成行 */
-  h += '<tr class="grp"><td class="row-lb" colspan="' + (data.length + 1) + '">目标达成</td></tr>';
+  /* 目标达成行：逐项展示目标值 / 实际值 / 达成率（费用进度与销售/拉新达成分开表达） */
+  h += '<tr class="grp"><td class="row-lb" colspan="' + (data.length + 1) + '">目标达成（目标值 / 实际值 / 达成率）</td></tr>';
+  var goalRows = [
+    { key:'fee',  n:'费用目标',   get:function(d){ return d.g ? (d.g.items.filter(function(i){ return i.type === 'fee'; })[0]) : null; }, actual:function(d){ return d.r.fee; } },
+    { key:'gmv',  n:'销售额目标', get:function(d){ return d.g ? (d.g.items.filter(function(i){ return i.type === 'gmv'; })[0]) : null; }, actual:function(d){ return d.r.gmv; } },
+    { key:'mem',  n:'会员拉新目标', get:function(d){ return d.g ? (d.g.items.filter(function(i){ return i.type === 'mem'; })[0]) : null; }, actual:function(d){ return d.r.newM; } },
+    { key:'order',n:'核销订单目标', get:function(d){ return d.g ? (d.g.items.filter(function(i){ return i.type === 'order'; })[0]) : null; }, actual:function(d){ return d.r.ord; } }
+  ];
+  goalRows.forEach(function(gr){
+    h += '<tr><td class="row-lb">' + gr.n + '<small>元/人/笔</small></td>';
+    data.forEach(function(d){
+      var item = gr.get(d);
+      if(item && item.target){
+        var act = gr.actual(d);
+        var pct = item.target > 0 ? (act / item.target * 100) : 0;
+        h += '<td><span class="v">目标 ' + (item.target >= 10000 ? (item.target / 10000).toFixed(1) + '万' : item.target.toLocaleString('en-US')) + '</span>'
+          + '<span class="v">实际 ' + (act >= 10000 ? (act / 10000).toFixed(1) + '万' : act.toLocaleString('en-US')) + '</span>'
+          + '<span class="unit">达成 <b class="gl-ov">' + pct.toFixed(0) + '%</b></span></td>';
+      } else {
+        h += '<td><span class="v mut">未设目标</span></td>';
+      }
+    });
+    h += '</tr>';
+  });
+  /* 综合达成率 */
   h += '<tr><td class="row-lb">综合达成率<small>各项平均</small></td>';
   data.forEach(function(d){
     if(d.g){
@@ -451,14 +495,14 @@ function tplPagegoal(){
 
   <div id="glCmpPanel" style="display:none">
     <div class="panel">
-      <div class="panel-h"><h3>选择要对比的活动 <span class="tg tg-n">可多选</span></h3>
+      <div class="panel-h"><h3>选择要对比的活动 <span class="tg tg-n" id="glCmpCnt">已选 0/4</span></h3>
         <span class="mut">同一时间维度下，看哪档活动效果更好</span></div>
       <div class="panel-b"><div class="gl-cmp-pick" id="glCmpPick"></div></div>
     </div>
     <div class="panel">
       <div class="panel-h"><h3>指标横向对比</h3>
         <div class="flex" style="gap:8px">
-          <span class="mut">标「最优」的是该指标下表现最好的活动</span>
+          <span class="mut">标「本项最高」的是该指标下表现最好的活动</span>
           <span class="gl-chip" id="glDiffBtn" onclick="glDiffToggle()">仅看差异</span>
         </div></div>
       <div class="panel-b" style="padding:0"><div class="gl-cmp-wrap" id="glCmpBody"></div></div>

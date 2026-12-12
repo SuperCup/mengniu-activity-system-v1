@@ -71,7 +71,7 @@ function planProjInfo(p){
   return '<div class="pinfo">'
     + '<div class="pinfo-sec"><h5>一、基本信息</h5>'
       + row('项目名称', p.name)
-      + row('项目目标', p.goal || '拉新 + 复购')
+      + row('项目目的', p.goal || '拉新 + 复购')
       + row('投放平台', p.platform)
       + row('活动周期', p.period)
       + row('活动负责人', oname)

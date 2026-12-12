@@ -6,13 +6,13 @@
 window.MT = window.MT || {};
 
 var MN_USERS = [
-  { id:'U-02', name:'张明', role:'admin',  dept:'数字化中心', label:'管理员 · 看全量' },
-  { id:'U-01', name:'李雪', role:'biz',   dept:'数字化中心', label:'创建人' },
-  { id:'U-03', name:'赵琳', role:'biz',   dept:'华北事业部', label:'活动负责人' },
-  { id:'U-04', name:'王磊', role:'biz',   dept:'华北事业部', label:'活动负责人' },
-  { id:'U-05', name:'陈晨', role:'biz',   dept:'华东事业部', label:'创建人' },
-  { id:'U-09', name:'马超', role:'biz',   dept:'数字化中心', label:'项目审批人' },
-  { id:'U-08', name:'孙悦', role:'biz',   dept:'财务共享中心', label:'项目审批人' }
+  { id:'U-02', name:'张明', role:'admin',  dept:'数字化中心', label:'管理员 · 看全量', view:'center' },
+  { id:'U-01', name:'李雪', role:'biz',   dept:'数字化中心', label:'创建人', view:'uba' },
+  { id:'U-03', name:'赵琳', role:'biz',   dept:'华北事业部', label:'活动负责人', view:'region' },
+  { id:'U-04', name:'王磊', role:'biz',   dept:'华北事业部', label:'活动负责人', view:'store' },
+  { id:'U-05', name:'陈晨', role:'biz',   dept:'华东事业部', label:'创建人', view:'region' },
+  { id:'U-09', name:'马超', role:'biz',   dept:'数字化中心', label:'项目审批人', view:'center' },
+  { id:'U-08', name:'孙悦', role:'biz',   dept:'财务共享中心', label:'项目审批人', view:'store' }
 ];
 
 function mnSetUser(id){
@@ -26,6 +26,7 @@ function mnSetUser(id){
   if(typeof renderPlans === 'function') renderPlans();
   if(typeof renderPlanScope === 'function') renderPlanScope();
   if(typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
+  if(typeof scrApplyRole === 'function'){ try{ scrApplyRole(); }catch(e){} }
   MT.toast('已切换为「' + u.name + ' · ' + u.label + '」，项目列表按可见范围过滤');
 }
 
@@ -53,4 +54,18 @@ function mnInitIdentity(){
   var u = MN_USERS.filter(function(x){ return x.id === id; })[0] || MN_USERS[0];
   window.MN_USER = { id:u.id, name:u.name, role:u.role, dept:u.dept };
   renderIdentityBar();
+}
+
+/** 当前成员角色 → 数据视角（只在内部使用，不在页面上显示「视角」标签） */
+function mnViewRole(){
+  var u = window.MN_USER || {};
+  if(u.view) return u.view;
+  var dept = u.dept || '';
+  if(/事业部/.test(dept)) return 'region';
+  if(/区域|经销商/.test(dept)) return 'uba';
+  if(/门店|终端|督导/.test(dept)) return 'store';
+  return 'center';
+}
+function mnViewRoleLabel(){
+  return ({ center:'中心总', region:'大区总', uba:'直营 / UBA 经理', store:'终端督导 / 导购' })[mnViewRole()] || '中心总';
 }

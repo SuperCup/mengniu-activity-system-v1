@@ -1,0 +1,85 @@
+/* =============================================================================
+ * pages/cdp.css — CDP 人群圈选（项目级）
+ * 与挂券与配置同级：先选项目与券，再圈选、确认人群、短信触达并留痕。
+ * 视觉全部使用 tokens.css 的品牌绿 / 墨色 / 沙色与标准圆角阴影。
+ * ========================================================================== */
+
+.cdp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.cdp-head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cdp-head-r .muted{white-space:nowrap}
+
+.cdp-proj{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:14px 18px;margin-bottom:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+}
+.cdp-proj-main{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.cdp-proj-main b{font-size:15px;color:var(--ink)}
+.cdp-proj-main span{font-size:12px;color:var(--ink-60)}
+.cdp-status-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cdp-status-row .tg{height:24px;display:inline-flex;align-items:center;padding:0 9px;border-radius:6px;font-size:11.8px;font-weight:600}
+
+.cdp-steps{display:flex;align-items:center;gap:0;margin:4px 0 14px;flex-wrap:wrap}
+.cdp-step{display:flex;align-items:center;gap:8px;padding-right:12px;color:var(--ink-60)}
+.cdp-step i{
+  font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  background:var(--bg-soft);border:1px solid var(--line);color:var(--ink-60);font-size:11.5px;font-weight:700;
+}
+.cdp-step b{font-size:12.5px;font-weight:600}
+.cdp-step.on i{background:var(--brand);border-color:var(--brand);color:#fff}
+.cdp-step.on b{color:var(--ink)}
+.cdp-step.done i{background:var(--brand-l);border-color:var(--brand-20);color:var(--brand)}
+.cdp-step:not(:last-child)::after{content:"";width:26px;height:1px;background:var(--line);margin-left:12px}
+
+.cdp-grid{display:grid;grid-template-columns:1.08fr .86fr 1.06fr;gap:14px;align-items:start}
+.cdp-grid .panel{margin:0}
+.cdp-grid .panel-h h3{font-size:14px}
+.cdp-grid .panel-b{padding-top:2px}
+
+.cdp-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cdp-field label{font-size:11.6px;color:var(--ink-60);font-weight:500}
+.cdp-field .inp{height:32px;font-size:12.8px;padding:4px 26px 4px 10px;border-radius:6px}
+.cdp-rules{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cdp-rule-note{grid-column:1/-1;font-size:11.8px;color:var(--ink-60);padding-top:2px}
+.cdp-rule-note b{color:var(--brand);font-family:var(--font-mono);font-size:13px}
+
+.cdp-batch-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cdp-batch-line .inp{flex:1;min-width:220px;height:32px;font-size:12.8px}
+.cdp-batch-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:11.8px;color:var(--ink-60)}
+.cdp-batch-meta b{display:block;color:var(--ink);font-size:12.8px;font-weight:600;margin-top:2px}
+.cdp-empty{padding:16px;background:var(--aux-sand-l);border:1px dashed var(--aux-sand-40);border-radius:var(--r);font-size:12.5px;color:var(--aux-sand-ink)}
+.cdp-empty .btn{margin-top:8px}
+
+.cdp-big{display:flex;align-items:baseline;gap:6px;color:var(--brand)}
+.cdp-big span{font-family:var(--font-mono);font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.cdp-big small{font-size:12px;color:var(--ink-60)}
+.cdp-aud-desc{font-size:11.8px;color:var(--ink-60);margin-top:2px}
+.cdp-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cdp-metric{padding:9px 10px;border-radius:7px;background:var(--bg-soft);border:1px solid var(--line2)}
+.cdp-metric .l{font-size:10.8px;color:var(--ink-60)}
+.cdp-metric .n{font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--brand-d);margin-top:2px}
+.cdp-aud-actions{display:flex;gap:8px;margin-top:12px}
+
+.cdp-sms{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg-soft)}
+.cdp-sms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line2);font-size:11.5px;color:var(--ink-60)}
+.cdp-sms-head b{color:var(--ink);font-size:12px}
+.cdp-sms-text{padding:10px;font-size:12.3px;line-height:1.65;color:var(--ink);background:#fff}
+.cdp-sms-text .link{color:var(--brand);font-weight:600;word-break:break-all}
+.cdp-sms-coupon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 10px 10px;padding:8px 10px;border:1px dashed var(--brand-20);border-radius:6px;background:var(--brand-ll);font-size:11.5px}
+.cdp-sms-coupon b{color:var(--brand);font-size:13px}
+.cdp-send-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cdp-send-row .btn{height:32px;font-size:12.5px}
+.cdp-note{font-size:11.5px;color:var(--ink-60);margin-top:8px;line-height:1.6}
+
+.cdp-future{margin-top:14px;padding:10px 12px;border:1px dashed var(--aux-sand-40);border-radius:var(--r);background:var(--aux-sand-ll);font-size:11.8px;color:var(--aux-sand-ink);line-height:1.6}
+.cdp-future b{color:var(--aux-sand-ink)}
+
+@media (max-width:1280px){
+  .cdp-grid{grid-template-columns:1fr 1fr}
+  .cdp-grid > .panel:nth-child(3){grid-column:1/-1}
+}
+@media (max-width:900px){
+  .cdp-grid{grid-template-columns:1fr}
+  .cdp-rules{grid-template-columns:1fr}
+  .cdp-batch-meta{grid-template-columns:1fr 1fr}
+}

@@ -161,6 +161,17 @@
   margin-top:18px;padding-top:18px;
   border-top:1px dashed var(--line);
 }
+/* 报表卡：本次报表的筛选范围提示（避免把旧结果当新结果） */
+.db-rpt-scope{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:14px 0 2px;padding:8px 12px;
+  font-size:11.8px;color:var(--ink-60);
+  background:var(--bg-tint);border:1px dashed var(--line);border-radius:7px;
+}
+.db-rpt-scope .rpt-scope-badge{
+  font-size:11px;font-weight:700;color:var(--brand-d);
+  background:var(--brand-20);padding:2px 8px;border-radius:100px;
+}
 .db-rpt-empty{
   padding:44px 20px;text-align:center;
   color:var(--ink-40);font-size:12.6px;
@@ -230,3 +241,7 @@
   font-size:11.6px;color:var(--ink-40);white-space:nowrap;
 }
 .db-ai-ans .a-kv-i .sb b{color:var(--brand);font-weight:700}
+
+/* ---------- 报表：自然语言入口 ---------- */
+.db-rpt-nl .nl-label{font-size:11.8px;color:var(--ink-60);font-weight:600;margin-bottom:6px}
+.db-rpt-nl .nl-label .mut{font-weight:400;font-size:11px;color:var(--ink-40)}

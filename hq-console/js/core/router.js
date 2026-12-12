@@ -83,12 +83,20 @@ function setCrumb(crumb){
 function go(id, el, keepEdit){
   var target = document.getElementById(id);
   if(!target) return;
+  if(id !== 'v-screen-detail' && typeof scrRecExit === 'function') scrRecExit();
   var vs = document.querySelectorAll('.view');
   for(var i=0;i<vs.length;i++) vs[i].classList.remove('on');
   target.classList.add('on');
 
   var as = document.querySelectorAll('.sider a.item');
   for(var j=0;j<as.length;j++) as[j].classList.toggle('on', as[j].getAttribute('data-view') === id);
+  /* 隐藏子页（业务工作台 / 明细看板 / 业务大屏）保持父级菜单高亮 */
+  var pg = MT.pages[id];
+  if(pg && pg.parent){
+    for(var k=0;k<as.length;k++){
+      if(as[k].getAttribute('data-view') === pg.parent) as[k].classList.add('on');
+    }
+  }
 
   var p = MT.pages[id];
   setCrumb((p && p.crumb) ? p.crumb : (p ? p.title : ''));
@@ -115,10 +123,12 @@ function go(id, el, keepEdit){
     }
   }
 
-  /* 数据看板每次进入重算指标，保证与计划/批次数据同源 */
+  /* 工作台 / 看板每次进入重算，保证与计划/批次数据同源 */
+  if(id === 'v-home' && typeof renderTodos === 'function'){ try{ renderTodos(); }catch(e){} }
   if(id === 'v-board' && typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
   if(id === 'v-screen' && typeof renderScrAll === 'function'){ try{ renderScrAll(); }catch(e){} }
   if(id === 'v-goal' && typeof renderGoalPage === 'function'){ try{ renderGoalPage(); }catch(e){} }
+  if(id === 'v-cdp' && typeof cdpInit === 'function'){ try{ cdpInit(); }catch(e){} }
 
   /* 系统日志每次进入按当前筛选重绘 */
   if(id === 'v-log' && typeof renderLogs === 'function'){ renderLogs(); }
@@ -215,5 +225,6 @@ MT.ICONS = {
   'v-vendor': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="8.2" rx="1.2"/><path d="M5.6 13.6h4.8"/><path d="M8 11.2v2.4"/></svg>',
   'v-screen': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.6" width="12.4" height="8" rx="1.2"/><path d="M5.4 13.4h5.2"/><path d="M8 10.6v2.8"/><path d="M4.4 7.8l2.2-2.2 1.8 1.6 2.4-2.8"/></svg>',
   'v-goal': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r="0.9" fill="currentColor" stroke="none"/></svg>',
+  'v-cdp': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.4"/><path d="M8 2v2.2M8 11.8V14M2 8h2.2M11.8 8H14"/></svg>',
   'v-vendor-mail': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.2"/><path d="m2.4 4.2 5.6 4.5 5.6-4.5"/></svg>'
 };

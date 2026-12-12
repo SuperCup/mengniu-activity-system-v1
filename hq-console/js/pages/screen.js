@@ -13,7 +13,7 @@
  * 数据全部来自 data/org.js 的演示体量，可随视角切换重算。
  * ========================================================================== */
 
-var SCR_VIEW = 'bu';       /* bu | rg | un */
+var SCR_VIEW = 'grp';      /* grp | bu | rg | un */
 var SCR_BU   = 'BU01';     /* 当前事业部 */
 var SCR_RG   = 'RG01';     /* 当前大区 */
 var SCR_UN   = 'UN01';     /* 当前单元 */
@@ -22,12 +22,14 @@ var SCR_UN   = 'UN01';     /* 当前单元 */
 function scrScope(){
   if(SCR_VIEW === 'un') return { bu:orgRegion(orgUnit(SCR_UN).rg).bu, rg:orgUnit(SCR_UN).rg, un:SCR_UN };
   if(SCR_VIEW === 'rg') return { bu:SCR_BU, rg:SCR_RG };
-  return { bu:SCR_BU };
+  if(SCR_VIEW === 'bu') return { bu:SCR_BU };
+  return {};   /* grp：全平台，不做任何过滤 */
 }
 
 function scrRows(){ return orgRowsOf(scrScope()); }
 
 function scrTitle(){
+  if(SCR_VIEW === 'grp') return { main:'蒙牛集团', sub:'全局统揽 · 全事业部' };
   if(SCR_VIEW === 'un'){
     var un = orgUnit(SCR_UN);
     return { main: un ? un.name : '—', sub: un ? (un.type + ' · ' + un.city) : '' };
@@ -38,7 +40,7 @@ function scrTitle(){
     return { main: rg ? rg.name : '—', sub: bu ? bu.name : '' };
   }
   var b = orgBu(SCR_BU);
-  return { main: b ? b.name : '—', sub: '全局统揽' };
+  return { main: b ? b.name : '—', sub: '全区域 · 全系统' };
 }
 
 /* ---------- 数字格式化（大屏专用：万 / 亿 缩写，保留视觉冲击） ---------- */
@@ -224,7 +226,13 @@ function renderScrOrg(){
 
   /* 下级排行：按当前视角决定排的是「大区」还是「单元」还是「系统」 */
   var items = [];
-  if(SCR_VIEW === 'bu'){
+  if(SCR_VIEW === 'grp'){
+    /* 集团视角：排各大区贡献（跨事业部） */
+    ORG_REGION.forEach(function(g){
+      var s = orgRoll(orgRowsOf({ rg:g.id }));
+      items.push({ n:g.name, v:s.gmv, fee:s.fee, roi:s.roi, tag:(orgBu(g.bu) || {}).short });
+    });
+  } else if(SCR_VIEW === 'bu'){
     regions.forEach(function(g){
       var s = orgRoll(orgRowsOf({ bu:scope.bu, rg:g.id }));
       items.push({ n:g.name, v:s.gmv, fee:s.fee, roi:s.roi });
@@ -246,10 +254,10 @@ function renderScrOrg(){
     });
   }
   items.sort(function(a, b){ return b.v - a.v; });
-  var maxV = items.length ? items[0].v : 1;
+  var maxV = items.length ? items[0].v || 1 : 1;
 
   var bars = '<div class="scr-bars">';
-  items.forEach(function(it, i){
+  (SCR_REC ? items.slice(0, 3) : items).forEach(function(it, i){
     var w = (it.v / maxV * 100).toFixed(1);
     bars += '<div class="scr-bar">'
       + '<div class="nm">' + pnEsc(it.n) + '</div>'
@@ -259,7 +267,7 @@ function renderScrOrg(){
   });
   bars += '</div>';
 
-  var label = SCR_VIEW === 'bu' ? '各大区带动销售额' : (SCR_VIEW === 'rg' ? '各业务单元带动销售额' : '各零售系统带动销售额');
+  var label = SCR_VIEW === 'grp' ? '各大区带动销售额' : (SCR_VIEW === 'bu' ? '各大区带动销售额' : (SCR_VIEW === 'rg' ? '各业务单元带动销售额' : '各零售系统带动销售额'));
 
   box.innerHTML = '<div class="scr-card">'
     + '<div class="scr-card-hd"><h3>组织透视</h3>'
@@ -314,7 +322,7 @@ function renderScrChan(){
 /* ---------- ⑥ 门店 TOP / 导购 TOP ---------- */
 function scrRankHtml(list, unitTxt){
   var h = '<div class="scr-rank">';
-  list.slice(0, 6).forEach(function(x, i){
+  list.slice(0, SCR_REC ? 3 : 6).forEach(function(x, i){
     var sR = scrNum(x.v, 'money');
     h += '<div class="scr-rank-i">'
       + '<div class="no">' + (i + 1) + '</div>'
@@ -351,7 +359,7 @@ function renderScrRank(){
     }).sort(function(a, b){ return b.v - a.v; });
     storeBox.innerHTML = '<div class="scr-card">'
       + '<div class="scr-card-hd"><h3>门店 TOP</h3><span class="tip">分门店销售</span></div>'
-      + (stores.length ? scrRankHtml(stores) : '<div class="scr-empty" style="padding:36px 10px">当前视角暂无门店数据</div>')
+      + (stores.length ? scrRankHtml(stores) : '<div class="scr-empty" style="padding:36px 10px">当前范围暂无门店数据</div>')
       + '</div>';
   }
 
@@ -362,12 +370,19 @@ function renderScrRank(){
     }).sort(function(a, b){ return b.v - a.v; });
     guideBox.innerHTML = '<div class="scr-card">'
       + '<div class="scr-card-hd"><h3>导购 TOP</h3><span class="tip">横向通晒</span></div>'
-      + (guides.length ? scrRankHtml(guides) : '<div class="scr-empty" style="padding:36px 10px">当前视角暂无导购数据</div>')
+      + (guides.length ? scrRankHtml(guides) : '<div class="scr-empty" style="padding:36px 10px">当前范围暂无导购数据</div>')
       + '</div>';
   }
 }
 
-/* ---------- 头部（视角切换） ---------- */
+/* ---------- 头部（视角由成员角色决定，不做页签切换） ---------- */
+var SCR_ROLE_SET = false;
+function scrApplyRole(){
+  var r = (typeof mnViewRole === 'function') ? mnViewRole() : 'center';
+  SCR_VIEW = r === 'center' ? 'grp' : (r === 'region' ? 'rg' : 'un');
+  SCR_ROLE_SET = true;
+  if(typeof renderScrAll === 'function') renderScrAll();
+}
 function scrSwitch(v){ SCR_VIEW = v; renderScrAll(); }
 
 function scrPickBu(id){ SCR_BU = id; var rs = orgRegionsOf(id); if(rs[0]) SCR_RG = rs[0].id; var us = orgUnitsOf(SCR_RG); if(us[0]) SCR_UN = us[0].id; renderScrAll(); }
@@ -378,14 +393,12 @@ function renderScrHead(){
   var box = document.getElementById('scrHead'); if(!box) return;
   var t = scrTitle();
 
-  var tabs = '<div class="scr-tabs">'
-    + '<button class="scr-tab' + (SCR_VIEW === 'bu' ? ' on' : '') + '" onclick="scrSwitch(\'bu\')">集团视角</button>'
-    + '<button class="scr-tab' + (SCR_VIEW === 'rg' ? ' on' : '') + '" onclick="scrSwitch(\'rg\')">大区视角</button>'
-    + '<button class="scr-tab' + (SCR_VIEW === 'un' ? ' on' : '') + '" onclick="scrSwitch(\'un\')">单元视角</button>'
-    + '</div>';
+
 
   var sel = '';
-  if(SCR_VIEW === 'bu'){
+  if(SCR_VIEW === 'grp'){
+    sel = '<span class="mut" style="font-size:11.8px">全事业部 · 全大区 · 全系统</span>';
+  } else if(SCR_VIEW === 'bu'){
     sel = '<select class="inp" style="max-width:190px" onchange="scrPickBu(this.value)">'
       + ORG_BU.map(function(b){ return '<option value="' + b.id + '"' + (b.id === SCR_BU ? ' selected' : '') + '>' + pnEsc(b.name) + '</option>'; }).join('')
       + '</select>';
@@ -406,16 +419,60 @@ function renderScrHead(){
   }
 
   box.innerHTML = '<div class="scr-head">'
-    + '<div class="scr-title"><h2>' + pnEsc(t.main) + '</h2><span class="sub">' + pnEsc(t.sub) + ' · 券营销数据大屏</span></div>'
+    + '<div class="scr-title"><h2>' + pnEsc(t.main) + '</h2><span class="sub">' + pnEsc(t.sub) + ' · 活动数据大屏</span></div>'
     + '<div class="scr-head-r">'
-    +   '<span class="scr-live"><i></i>数据实时更新 · T+1 明细</span>'
-    +   sel + tabs
+    +   '<span class="scr-live"><i></i>演示全期 · T+1 口径</span>'
+    +   sel
+    +   '<button class="btn btn-o btn-xs scr-detail-btn" onclick="scrOpenBoard()">查看明细</button>'
     + '</div>'
     + '</div>';
 }
 
+function scrOpenBoard(){
+  var scope = scrScope();
+  DB_ORG = Object.assign({bu:'', rg:'', un:'', sy:'', act:''}, scope);
+  go('v-board');
+}
+
+/* 独立录屏布局，使用视口网格容纳现有指标。 */
+var SCR_REC = false;
+
+function scrRecEnter(){
+  if(SCR_REC) return;
+  SCR_REC = true;
+  document.body.classList.add('scr-rec');
+  renderScrOrg();
+  renderScrRank();
+  var exit = document.createElement('button');
+  exit.id = 'scrRecExit';
+  exit.className = 'scr-rec-exit';
+  exit.textContent = '退出录屏 · Esc';
+  exit.onclick = scrRecExit;
+  document.body.appendChild(exit);
+  document.addEventListener('keydown', scrRecKey);
+}
+
+function scrRecExit(){
+  if(!SCR_REC) return;
+  SCR_REC = false;
+  document.body.classList.remove('scr-rec');
+  document.removeEventListener('keydown', scrRecKey);
+  document.getElementById('scrRecExit')?.remove();
+  renderScrOrg();
+  renderScrRank();
+}
+
+function scrRecKey(e){
+  if(e.key === 'Escape') scrRecExit();
+}
+
 /* ---------- 汇总渲染 ---------- */
 function renderScrAll(){
+  if(!SCR_ROLE_SET && typeof mnViewRole === 'function'){
+    var r = mnViewRole();
+    SCR_VIEW = r === 'center' ? 'grp' : (r === 'region' ? 'rg' : 'un');
+    SCR_ROLE_SET = true;
+  }
   try{ renderScrHead(); }catch(e){}
   try{ renderScrKpis(); }catch(e){}
   try{ renderScrFee(); }catch(e){}

@@ -110,6 +110,7 @@ function projButtons(p){
       return detail
            + '<button class="btn btn-o btn-xs" onclick="openProjPlans(' + q + ')">计划与批次</button>'
            + '<button class="btn btn-o btn-xs" onclick="go(\'v-h5\')">挂券与配置</button>'
+           + '<button class="btn btn-o btn-xs" onclick="cdpOpenProject(' + q + ')">CDP 圈选</button>'
            + '<button class="btn btn-touch btn-xs" onclick="openTouch(' + q + ')">触达</button>'
            + '<button class="btn btn-p btn-xs" onclick="go(\'v-board\')">数据看板</button>'
            + stop;

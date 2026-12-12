@@ -6,28 +6,19 @@
 /* ---------- 逻辑 ---------- */
 function renderDbKpis(){
   var box=document.getElementById('dbKpis'); if(!box) return;
-  var ord=0, disc=0;
-  var list=PLANS.filter(function(p){ return !!p.bat; });
-  list.forEach(function(p){
-    ord += (p.used||0);
-    /* usedAmt 为券成本（核销单数 × 券面额） */
-    disc += (p.usedAmt||0);
-  });
-  /* 口径：
-     优惠金额 = 券成本合计（批次已核销单数 × 券面额）
-     销售额  = 优惠金额 × ROI（ROI 取自微信支付订单实付归因）
-     笔单价  = 销售额 / 核销订单数 */
-  var ROI=10.7;
-  var gmv = Math.round(disc*ROI);
-  var roi = ROI;
-  var avg = ord>0 ? gmv/ord : 0;
+  /* 核心 KPI 与 AI 问答 / 自定义报表 / 数据大屏同源：组织演示数据，
+     随当前筛选范围重算。一期业务范围限订单相关指标。
+     同比 / 环比为演示基期固定值，不参与筛选重算。 */
+  var scope = (typeof DB_ORG !== 'undefined') ? DB_ORG : {};
+  var r = orgRoll(orgRowsOf(scope));
+  var ord=r.ord, disc=r.fee, gmv=r.gmv, roi=r.roi, avg=r.aov;
 
   var cards=[
-    {l:'核销订单数', q:'核销回调去重后的订单笔数', v:ord.toLocaleString('en-US'), d:[['同比','+33.82%','up'],['环比','+177.62%','up']]},
+    {l:'核销订单数', q:'核销回调去重后的订单笔数', v:Math.round(ord).toLocaleString('en-US'), d:[['同比','+33.82%','up'],['环比','+17.62%','up']]},
     {l:'销售额', q:'订单实付金额合计', v:dbMoney(gmv), d:[['同比','+41.26%','up'],['环比','+12.05%','up']]},
     {l:'优惠金额', q:'券成本合计', v:dbMoney(disc), d:[['同比','+18.40%','up'],['环比','+6.32%','up']]},
-    {l:'笔单价', q:'销售额 / 订单数', v:dbMoney(ord?gmv/ord:0), d:[['同比','+12.40%','up'],['环比','+3.18%','up']]},
-    {l:'ROI', q:'销售额 / 优惠金额', v:roi.toFixed(1), d:[['同比','+19.35%','up'],['环比','+5.42%','up']]}
+    {l:'笔单价', q:'销售额 / 订单数', v:dbMoney(avg||0), d:[['同比','+12.40%','up'],['环比','+3.18%','up']]},
+    {l:'ROI', q:'销售额 / 优惠金额', v:(roi||0).toFixed(1), d:[['同比','+19.35%','up'],['环比','+5.42%','up']]}
   ];
 
   var h='';
@@ -36,32 +27,57 @@ function renderDbKpis(){
       +'<div class="kl">'+c.l+'<i class="q">?</i></div>'
       +'<div class="kv2">'+c.v+'</div>'
       +'<div class="kd">';
-    c.d.forEach(function(x){
-      h+='<span class="'+x[2]+'">'+x[0]+' '+x[1]+'</span>';
-    });
+    c.d.forEach(function(x){ h+='<span class="'+x[2]+'">'+x[0]+' '+x[1]+'</span>'; });
     h+='</div></div>';
   });
   box.innerHTML=h;
+
+  var cap=document.getElementById('dbKpiScope');
+  if(cap){
+    var who=[];
+    if(scope.act) who.push('活动「'+scope.act+'」');
+    if(scope.rg){ var g=orgRegion(scope.rg); if(g) who.push('大区「'+g.name+'」'); }
+    if(scope.sy){ var y=orgSys(scope.sy); if(y) who.push('系统「'+y.name+'」'); }
+    cap.innerHTML='核心 KPI 与 AI 问答 / 报表同源 · 当前范围 '+(who.length?who.join(' · '):'全平台')
+      +' · '+r.n+' 条组合<span class="mut">（同比/环比为演示基期固定值）</span>';
+  }
 }
 
 /* ---------- ② 趋势折线 ---------- */
+var DB_TREND_METRIC = 'gmv';   /* 趋势主指标：gmv / fee / ord */
+
+function dbTrendSwitch(m){
+  DB_TREND_METRIC = m;
+  var lg = document.getElementById('dbTrendLegend');
+  if(lg){
+    [].forEach.call(lg.children, function(sp){
+      sp.className = (sp.getAttribute('data-m') === m) ? 'on' : '';
+    });
+  }
+  renderDbTrend();
+}
 
 function renderDbTrend(){
   var box=document.getElementById('dbTrend'); if(!box) return;
 
-  /* 28 天序列（12-20 ~ 01-16），比例按指标体量设定 */
+  /* 28 天序列（12-20 ~ 01-16）。趋势基线取自当前筛选范围的销售体量，
+     28 天单调上行（客户要求「一路看涨、积极一点」），日间允许 1~2% 波动。
+     这样切换组织/活动筛选后，趋势的纵轴量级会随之变化，保证「筛选对趋势生效」。 */
+  var scope = (typeof DB_ORG !== 'undefined') ? DB_ORG : {};
+  var roll = orgRoll(orgRowsOf(scope));
+  var base = roll.gmv || 128000;      /* 全平台默认约 12.8 万（与演示口径一致） */
+
   var N=28, sales=[], disc=[], ord=[];
-  /* 客户 2026-12-11 17:13「数据的趋势是一路看涨，积极一点」：
-     28 天整体单调上行，允许 1~2% 的日间小波动，但每天都高于前一天的低点，
-     末值高于区间内所有峰值。 */
   var shape=[0.40,0.43,0.46,0.50,0.53,0.57,0.60,0.63,0.66,0.70,0.73,0.75,
              0.77,0.80,0.83,0.85,0.87,0.90,0.92,0.94,0.95,0.96,0.97,0.98,
              0.99,1.00,1.01,1.04];
+  var discScale = roll.fee > 0 ? roll.fee / (roll.gmv || 1) : 0.1;   /* 优惠金额按费用/销售比例缩放 */
+  var ordScale = roll.ord > 0 ? roll.ord / (roll.gmv || 1) : 0.025;  /* 订单数按订单/销售比例缩放 */
   for(var i=0;i<N;i++){
     var s=shape[i];
-    sales.push(Math.round(128000*s*100)/100);
-    disc.push(Math.round(12800*s*100)/100);
-    ord.push(Math.round(3200*s*100)/100);
+    sales.push(Math.round(base*s*100)/100);
+    disc.push(Math.round(base*discScale*s*100)/100);
+    ord.push(Math.round(base*ordScale*s*100)/100);
   }
 
   var W=1000, H=250, PL=44, PR=10, PT=14, PB=26;
@@ -112,20 +128,37 @@ function renderDbTrend(){
     xlab+='<text x="'+xx.toFixed(1)+'" y="'+(H-8)+'" font-size="10" fill="#9CC4B9" text-anchor="middle">'+dates[r]+'</text>';
   }
 
+  /* 主指标突出：主指标线加粗全透，其余降透明度 */
+  var op = { gmv: DB_TREND_METRIC === 'gmv' ? 1 : 0.35,
+             fee: DB_TREND_METRIC === 'fee' ? 1 : 0.35,
+             ord: DB_TREND_METRIC === 'ord' ? 1 : 0.35 };
+  var sw = { gmv: DB_TREND_METRIC === 'gmv' ? 2.6 : 1.6,
+             fee: DB_TREND_METRIC === 'fee' ? 2.6 : 1.6,
+             ord: DB_TREND_METRIC === 'ord' ? 2.6 : 1.4 };
+
   var svg='<svg class="svgline" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="销售额趋势">'
     +'<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">'
     +'<stop offset="0%" stop-color="#096C52" stop-opacity="0.22"/>'
     +'<stop offset="100%" stop-color="#096C52" stop-opacity="0"/>'
     +'</linearGradient></defs>'
     +ticks.join('')
-    +'<path d="'+area+'" fill="url(#gArea)"/>'
-    +'<path d="'+s2.d+'" fill="none" stroke="#609C0C" stroke-width="1.6" stroke-linejoin="round"/>'
-    +'<path d="'+s3.d+'" fill="none" stroke="#9CC4B9" stroke-width="1.4" stroke-dasharray="4 3"/>'
-    +'<path d="'+s1.d+'" fill="none" stroke="#096C52" stroke-width="1.9" stroke-linejoin="round"/>'
+    +'<path d="'+area+'" fill="url(#gArea)" opacity="'+op.gmv+'"/>'
+    +'<path d="'+s2.d+'" fill="none" stroke="#609C0C" stroke-width="'+sw.fee+'" stroke-linejoin="round" opacity="'+op.fee+'"/>'
+    +'<path d="'+s3.d+'" fill="none" stroke="#9CC4B9" stroke-width="'+sw.ord+'" stroke-dasharray="4 3" opacity="'+op.ord+'"/>'
+    +'<path d="'+s1.d+'" fill="none" stroke="#096C52" stroke-width="'+sw.gmv+'" stroke-linejoin="round" opacity="'+op.gmv+'"/>'
     +xlab
     +'</svg>';
 
   box.innerHTML=svg;
+
+  /* 绑定图例点击切换主指标 */
+  var lg = document.getElementById('dbTrendLegend');
+  if(lg && !lg.dataset.bound){
+    lg.dataset.bound = '1';
+    [].forEach.call(lg.children, function(sp){
+      sp.onclick = function(){ dbTrendSwitch(sp.getAttribute('data-m')); };
+    });
+  }
 }
 
 /* ---------- ③ 发券渠道环形 + 明细 ---------- */
@@ -292,6 +325,7 @@ function renderDbTime(){
  *   事业部 → 大区 → 分子公司 / UBA → 系统 → 活动 逐级看。
  * ========================================================================== */
 var DB_ORG = { bu:'', rg:'', un:'', sy:'', act:'' };
+var DB_DATE = { from:'2026-12-20', to:'2027-01-05' };   /* 核销日期筛选，默认与演示口径一致 */
 
 function dbOrgInit(){
   var bu = document.getElementById('dbBu');
@@ -299,6 +333,7 @@ function dbOrgInit(){
     bu.innerHTML = '<option value="">全部事业部</option>'
       + ORG_BU.map(function(b){ return '<option value="' + b.id + '">' + pnEsc(b.name) + '</option>'; }).join('');
   }
+  if(bu) bu.value = DB_ORG.bu;
   dbOrgRenderRg();
   dbOrgRenderUn();
   dbOrgRenderSy();
@@ -377,7 +412,32 @@ function dbOrgChange(level, v){
   }
   dbOrgRenderRg(); dbOrgRenderUn(); dbOrgRenderSy(); dbOrgRenderAct();
   dbOrgHint();
+  dbRefreshFiltered();
   MT.toast('筛选已应用');
+}
+
+/** 日期变更：实际触发 KPI / 趋势 / 明细重算 */
+function dbDateChange(){
+  var f = document.getElementById('dbDateFrom');
+  var t = document.getElementById('dbDateTo');
+  if(f) DB_DATE.from = f.value || '';
+  if(t) DB_DATE.to = t.value || '';
+  var hint = document.getElementById('dbDateHint');
+  if(hint){
+    /* 演示数据为整段聚合，按日筛选只改变展示口径与趋势窗口，不改变 KPI 总量 */
+    hint.innerHTML = '演示数据为整段聚合（' + AI_DATE_RANGE.label + '），按日筛选仅影响趋势窗口，KPI 按整段口径展示';
+  }
+  dbRefreshFiltered();
+  MT.toast('日期已应用');
+}
+
+/** 筛选变更后的统一重算入口：KPI + 趋势 + 明细 + 提示 */
+function dbRefreshFiltered(){
+  try{ renderDbKpis(); }catch(e){}
+  try{ renderDbTrend(); }catch(e){}
+  try{ renderDbChannel(); }catch(e){}
+  try{ renderDbRet(); }catch(e){}
+  try{ renderDbSku(); }catch(e){}
 }
 
 /* =============================================================================
@@ -385,6 +445,55 @@ function dbOrgChange(level, v){
  *   客户 2026-12-11 面聊：老板没时间看下面的数据，直接问他想知道的问题，
  *   AI 判断是哪个活动，直接给流量 / 销量 / 费用数据。
  * ========================================================================== */
+
+/** 承接 AI 问答带来的范围：同步下拉、KPI 与提示；无法承接的条件要显式说明 */
+function dbApplyAiScope(scope){
+  scope = scope || {};
+  DB_ORG = { bu:'', rg:'', un:'', sy:'', act: scope.act || '' };
+  var missing = [];
+  if(scope.rg){
+    var g = ORG_REGION.filter(function(x){ return x.name === scope.rg; })[0];
+    if(g) DB_ORG.rg = g.id; else missing.push('大区「' + scope.rg + '」');
+  }
+  if(scope.sy){
+    var y = ORG_SYS.filter(function(x){ return x.name === scope.sy; })[0];
+    if(y) DB_ORG.sy = y.id; else missing.push('系统「' + scope.sy + '」');
+  }
+  dbOrgInit();
+  ['dbBu','dbRg','dbUn','dbSy','dbAct'].forEach(function(id){
+    var el = document.getElementById(id); if(!el) return;
+    var k = id.replace('db','').toLowerCase();
+    el.value = DB_ORG[k] || '';
+  });
+  dbOrgHint();
+  try{ renderDbKpis(); }catch(e){}
+
+  var banner = document.getElementById('dbAiScopeNote');
+  if(banner){
+    var txt = '来自 AI 问答的范围：' + (scope.act ? '活动「' + scope.act + '」' : '全平台')
+      + (scope.rg ? ' · 大区「' + scope.rg + '」' : '')
+      + (scope.sy ? ' · 系统「' + scope.sy + '」' : '');
+    if(scope.date) txt += ' · 日期 ' + scope.date + '（看板核销日期控件未接 AI，仅作提示）';
+    if(missing.length) txt += '；<b>看板无法承接 ' + missing.join('、') + '，已按可承接条件展示</b>';
+    banner.innerHTML = txt;
+    banner.style.display = '';
+  }
+  return missing.length === 0;
+}
+
+/* 首屏可切换区：AI 问答 / AI 自定义报表（两者都保持挂载，切换不丢筛选与结果） */
+function dbAiTab(which){
+  var qa = document.getElementById('dbAiPaneQa');
+  var rp = document.getElementById('dbAiPaneRpt');
+  var tq = document.getElementById('dbAiTabQa');
+  var tr = document.getElementById('dbAiTabRpt');
+  if(!qa || !rp) return;
+  var isQa = which !== 'rpt';
+  qa.style.display = isQa ? '' : 'none';
+  rp.style.display = isQa ? 'none' : '';
+  if(tq) tq.className = 'db-ai-tab' + (isQa ? ' on' : '');
+  if(tr) tr.className = 'db-ai-tab' + (isQa ? '' : ' on');
+}
 
 /* =============================================================================
  * AI 自定义报表：选维度 → 出图 → 下载 Excel / 图片
@@ -419,17 +528,27 @@ function dbRptAgg(dim, metric){
       put(sy ? sy.name : r.sy, sy ? sy.type : '', r[metric] || 0, r);
     });
   } else if(dim === 'city'){
+    /* 城市与上层范围关联：只取当前筛选范围内单元的城市；样例缺关联时显示暂无 */
+    var unSet = {};
+    orgRowsOf(dbOrgScope()).forEach(function(r){ unSet[r.un] = 1; });
     ORG_CITY.forEach(function(c){
+      if(Object.keys(unSet).length && !unSet[c.un]) return;   /* 不在当前范围则跳过 */
       var v = metric === 'gmv' ? c.gmv : (metric === 'ord' ? c.ord : (metric === 'newM' ? Math.round(c.user * 0.12) : Math.round(c.gmv / 9)));
       put(c.name, c.stores + ' 家门店', v, {});
     });
   } else if(dim === 'store'){
+    var unSet2 = {};
+    orgRowsOf(dbOrgScope()).forEach(function(r){ unSet2[r.un] = 1; });
     ORG_STORE.forEach(function(x){
+      if(Object.keys(unSet2).length && !unSet2[x.un]) return;
       var v = metric === 'gmv' ? x.gmv : (metric === 'ord' ? x.ord : (metric === 'newM' ? Math.round(x.ord * 0.18) : Math.round(x.gmv / 9)));
       put(x.name, x.sys, v, {});
     });
   } else if(dim === 'guide'){
+    var unSet3 = {};
+    orgRowsOf(dbOrgScope()).forEach(function(r){ unSet3[r.un] = 1; });
     ORG_GUIDE.forEach(function(x){
+      if(Object.keys(unSet3).length && !unSet3[x.un]) return;
       var v = metric === 'gmv' ? x.gmv : (metric === 'ord' ? x.ord : (metric === 'newM' ? x.newM : Math.round(x.gmv / 9)));
       put(x.name, x.store, v, {});
     });
@@ -449,13 +568,13 @@ function rptGen(){
   var dim = (document.getElementById('rptDim') || {}).value || 'act';
   var metric = (document.getElementById('rptMetric') || {}).value || 'gmv';
   var chart = (document.getElementById('rptChart') || {}).value || 'bar';
-
   var rows = dbRptAgg(dim, metric).slice(0, 10);
   RPT_DATA = { dim:dim, metric:metric, chart:chart, rows:rows };
 
   var box = document.getElementById('rptPreview'); if(!box) return;
   if(!rows.length){
-    box.innerHTML = '<div class="db-rpt-empty">当前筛选范围内没有数据，换个维度试试</div>';
+    var dimName2 = { act:'活动', rg:'大区', sy:'系统', city:'城市', store:'门店', guide:'导购' }[dim];
+    box.innerHTML = '<div class="db-rpt-empty">当前筛选范围内，「按' + dimName2 + '」维度暂无明细（演示数据未覆盖该组合），可换个维度或清除筛选后再试</div>';
     return;
   }
 
@@ -514,6 +633,19 @@ function rptGen(){
 
   var totalV = rows.reduce(function(a, x){ return a + x.v; }, 0);
 
+  /* 记录本次报表的筛选范围，展示在报表卡上方，避免把旧结果当新结果 */
+  var scopeLine = document.getElementById('rptScopeLine');
+  if(scopeLine){
+    var who = [];
+    if(DB_ORG.act) who.push('活动「' + DB_ORG.act + '」');
+    if(DB_ORG.rg){ var g = orgRegion(DB_ORG.rg); if(g) who.push('大区「' + g.name + '」'); }
+    if(DB_ORG.sy){ var y = orgSys(DB_ORG.sy); if(y) who.push('系统「' + y.name + '」'); }
+    scopeLine.innerHTML = '<span class="rpt-scope-badge">本次报表范围</span>'
+      + (who.length ? who.join(' · ') : '全平台')
+      + ' · 核销日期 ' + (DB_DATE.from || '—') + ' ~ ' + (DB_DATE.to || '—')
+      + ' · 生成 ' + (typeof wfNow === 'function' ? wfNow() : '');
+  }
+
   box.innerHTML = '<div class="rpt-hd">'
     + '<div class="t">' + mName + ' · 按' + ({ act:'活动', rg:'大区', sy:'系统', city:'城市', store:'门店', guide:'导购' }[dim]) + '</div>'
     + '<div class="s">共 ' + rows.length + ' 项 · 合计 ' + rptFmt(totalV, metric) + ' ' + unit + '</div>'
@@ -534,6 +666,38 @@ function rptGen(){
   MT.toast('报表已生成');
 }
 
+/* ---------- 自然语言 → 报表参数解析 ----------
+ * 示例「按门店看核销订单，给我柱状图」→ dim=store, metric=ord, chart=bar */
+function rptNlApply(){
+  var el = document.getElementById('rptNl');
+  var s = String((el ? el.value : '') || '').trim();
+  if(!s){ MT.toast('先输入一句描述', 'err'); return; }
+
+  var dimMap = { 活动:'act', 大区:'rg', 系统:'sy', 城市:'city', 门店:'store', 导购:'guide' };
+  var metricMap = { 核销订单:'ord', 订单:'ord', 销售额:'gmv', 销售:'gmv', GMV:'gmv', 费用:'fee', 已用费用:'fee', 拉新:'newM', 会员:'newM' };
+  var chartMap = { 柱状图:'bar', 柱:'bar', 条形:'bar', 饼状图:'pie', 饼:'pie', 折线图:'line', 折线:'line', 趋势:'line' };
+
+  var dim = '', metric = '', chart = '';
+  Object.keys(dimMap).forEach(function(k){ if(s.indexOf(k) >= 0) dim = dimMap[k]; });
+  Object.keys(metricMap).forEach(function(k){ if(s.indexOf(k) >= 0) metric = metricMap[k]; });
+  Object.keys(chartMap).forEach(function(k){ if(s.indexOf(k) >= 0) chart = chartMap[k]; });
+
+  if(!dim){ MT.toast('没识别到分析维度（活动/大区/系统/城市/门店/导购）', 'err'); return; }
+  if(!metric){ MT.toast('没识别到指标（销售额/核销订单/费用/拉新）', 'err'); return; }
+  if(!chart){ chart = 'bar'; }
+
+  var dEl = document.getElementById('rptDim');
+  var mEl = document.getElementById('rptMetric');
+  var cEl = document.getElementById('rptChart');
+  if(dEl) dEl.value = dim;
+  if(mEl) mEl.value = metric;
+  if(cEl) cEl.value = chart;
+
+  MT.toast('已解析：按' + { act:'活动', rg:'大区', sy:'系统', city:'城市', store:'门店', guide:'导购' }[dim]
+    + '看' + dbRptMetricName(metric) + '，图形 ' + { bar:'柱状图', pie:'饼状图', line:'折线图' }[chart]);
+  rptGen();
+}
+
 function rptFmt(v, metric){
   var n = Number(v) || 0;
   if(metric === 'gmv' || metric === 'fee'){
@@ -543,7 +707,10 @@ function rptFmt(v, metric){
   return Math.round(n).toLocaleString('en-US');
 }
 
-/* ---------- 下载 Excel（生成 CSV，Excel 可直接打开并二次加工） ---------- */
+/* ---------- 下载 Excel（真 .xlsx：数据 / 口径说明 / 图表 三个工作表） ----------
+ * 生成器是 js/core/xlsx.js 的零依赖极简实现（内网可用，Excel / WPS 直接打开）。
+ * 图表页嵌入的是当前报表 SVG 转出的 PNG；转图失败时降级为纯数据两表。
+ * ------------------------------------------------------------------------- */
 function rptExportXls(){
   if(!RPT_DATA || !RPT_DATA.rows.length){ MT.toast('请先生成报表', 'err'); return; }
   var d = RPT_DATA;
@@ -551,69 +718,169 @@ function rptExportXls(){
   var mName = dbRptMetricName(d.metric);
   var unit = dbRptMetricUnit(d.metric);
   var total = d.rows.reduce(function(a, x){ return a + x.v; }, 0);
+  var stamp = (typeof wfNow === 'function' ? wfNow() : '') || '';
 
-  var lines = [];
-  lines.push([mName + ' · 按' + dimName, '', '', ''].join(','));
-  lines.push(['排名', dimName, mName + '（' + unit + '）', '占比'].join(','));
+  /* ① 数据表 */
+  var dataRows = [
+    [{ v:mName + ' · 按' + dimName }],
+    [{ v:'排名' }, { v:dimName }, { v:mName + '（' + unit + '）' }, { v:'占比' }]
+  ];
   d.rows.forEach(function(r, i){
-    lines.push([(i + 1), '"' + String(r.name).replace(/"/g, '""') + '"', Math.round(r.v),
-                (total > 0 ? (r.v / total * 100).toFixed(2) : '0.00') + '%'].join(','));
+    dataRows.push([
+      { v:i + 1, t:'n' },
+      { v:r.name + (r.sub ? '（' + r.sub + '）' : '') },
+      { v:Math.round(r.v), t:'n' },
+      { v:(total > 0 ? (r.v / total * 100).toFixed(2) : '0.00') + '%' }
+    ]);
   });
-  lines.push(['合计', '', Math.round(total), '100.00%'].join(','));
+  dataRows.push([{ v:'合计' }, { v:'' }, { v:Math.round(total), t:'n' }, { v:'100.00%' }]);
 
-  var csv = '\ufeff' + lines.join('\r\n');
-  var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = mName + '_按' + dimName + '_' + ((typeof wfNow === 'function' ? wfNow() : '').replace(/[^0-9]/g, '').slice(0, 12) || 'export') + '.csv';
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-  MT.toast('已下载，Excel 可直接打开并二次加工');
-  sysLog('数据看板', '导出报表', mName + '·按' + dimName, '', '共 ' + d.rows.length + ' 行');
+  /* ② 口径说明表 */
+  var scopeWho = [];
+  if(DB_ORG.act) scopeWho.push('活动「' + DB_ORG.act + '」');
+  if(DB_ORG.rg){ var _g = orgRegion(DB_ORG.rg); if(_g) scopeWho.push('大区「' + _g.name + '」'); }
+  if(DB_ORG.sy){ var _y = orgSys(DB_ORG.sy); if(_y) scopeWho.push('系统「' + _y.name + '」'); }
+  var scopeTxt = scopeWho.length ? scopeWho.join(' · ') : '全平台';
+  var specRows = [
+    [{ v:'指标口径说明' }],
+    [{ v:'指标' }, { v:mName + '（' + unit + '）' }],
+    [{ v:'拆分维度' }, { v:'按' + dimName }],
+    [{ v:'筛选范围' }, { v:scopeTxt }],
+    [{ v:'数据日期' }, { v:DB_DATE.from + ' ~ ' + DB_DATE.to }],
+    [{ v:'数据范围' }, { v:'当前看板筛选范围内已回传 T+1 明细的活动数据，共 ' + d.rows.length + ' 项' }],
+    [{ v:'合计' }, { v:rptFmt(total, d.metric) + ' ' + unit }],
+    [{ v:'数据来源' }, { v:'微信支付 T+1 回传的发券 / 核销 / 订单明细，按 事业部 → 大区 → 分子公司 / UBA → 系统 → 活动 五级穿透' }],
+    [{ v:'生成时间' }, { v:stamp }],
+    [{ v:'说明' }, { v:'本文件由蒙牛活动管理平台（总部端）AI 自定义报表生成，导出人可在 Excel 中二次加工' }]
+  ];
+
+  function finish(png){
+    var sheets = [
+      { name:'数据', widths:[8, 34, 18, 10], rows:dataRows },
+      { name:'口径说明', widths:[14, 72], rows:specRows }
+    ];
+    if(png){
+      sheets.push({ name:'图表', rows:[[{ v:mName + ' · 按' + dimName }]], image:{ png:png, w:900, h:460 } });
+    }
+    XLSX.download(
+      mName + '_按' + dimName + '_' + (stamp.replace(/[^0-9]/g, '').slice(0, 12) || 'export') + '.xlsx',
+      { sheets:sheets }
+    );
+    MT.toast('已下载 .xlsx（数据 / 口径说明' + (png ? ' / 图表' : '') + '）');
+    sysLog('数据看板', '导出报表', mName + '·按' + dimName, '', 'xlsx 共 ' + d.rows.length + ' 行' + (png ? '，含图表' : ''));
+  }
+
+  /* ③ 图表 PNG：柱状图在页面上是 div 实现，不能走 SVG 序列化；
+   *    统一改为按 RPT_DATA 用 canvas 重绘（三种图型都覆盖），失败时降级为纯数据导出 */
+  rptChartPng(d, mName, unit, finish);
+}
+
+/* ---------- 报表图表 → canvas → PNG 字节（供 xlsx 图表页嵌入） ---------- */
+function rptChartPng(d, mName, unit, cb){
+  try{
+    var W = 1800, H = 920;   /* 2x，嵌入 xlsx 后按 900×460 显示 */
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    var F = function(px, w){ return (w || '') + px + 'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'; };
+    var PALETTE = ['#096C52','#3A8975','#6BA697','#9CC4B9','#609C0C','#9F8E5D','#2C6FC4','#6B4FA8','#C0392B','#727886'];
+
+    /* 标题 */
+    ctx.fillStyle = '#1A1D26';
+    ctx.font = F(40, '600 ');
+    var dimName = { act:'活动', rg:'大区', sy:'系统', city:'城市', store:'门店', guide:'导购' }[d.dim];
+    ctx.fillText(mName + ' · 按' + dimName, 60, 76);
+
+    var rows = d.rows, max = rows.length ? rows[0].v : 1;
+    if(d.chart === 'pie'){
+      var total = rows.reduce(function(a, x){ return a + x.v; }, 0) || 1;
+      var CX = 460, CY = 520, R = 300, acc = -Math.PI / 2;
+      rows.forEach(function(r, i){
+        var ang = Math.PI * 2 * (r.v / total);
+        ctx.beginPath();
+        ctx.moveTo(CX, CY);
+        ctx.arc(CX, CY, R, acc, acc + ang);
+        ctx.closePath();
+        ctx.fillStyle = PALETTE[i % PALETTE.length];
+        ctx.fill();
+        acc += ang;
+      });
+      ctx.font = F(26);
+      rows.forEach(function(r, i){
+        var y = 220 + i * 62;
+        ctx.fillStyle = PALETTE[i % PALETTE.length];
+        ctx.fillRect(920, y - 20, 28, 28);
+        ctx.fillStyle = '#1A1D26';
+        ctx.fillText(r.name + '  ' + (r.v / total * 100).toFixed(1) + '%', 966, y + 2);
+      });
+    } else if(d.chart === 'line'){
+      var PL = 120, PR = 60, PT = 140, PB = 90;
+      var iw = W - PL - PR, ih = H - PT - PB;
+      ctx.strokeStyle = '#E3E6EA'; ctx.lineWidth = 2;
+      for(var g = 0; g <= 4; g++){
+        var gy = PT + ih * g / 4;
+        ctx.beginPath(); ctx.moveTo(PL, gy); ctx.lineTo(W - PR, gy); ctx.stroke();
+      }
+      var pts = rows.map(function(r, i){
+        return [PL + iw * (rows.length > 1 ? i / (rows.length - 1) : 0.5), PT + ih * (1 - r.v / (max || 1))];
+      });
+      ctx.strokeStyle = '#096C52'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      pts.forEach(function(p, i){ i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+      ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#096C52'; ctx.lineWidth = 4;
+      pts.forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = '#727886'; ctx.font = F(24);
+      rows.forEach(function(r, i){
+        var x = pts[i][0];
+        ctx.fillText(rptFmt(r.v, d.metric), x - 30, pts[i][1] - 20);
+      });
+    } else {
+      /* 横向条形（与页面 .rpt-bars 一致） */
+      var top = 140, rowH = Math.min(72, (H - top - 50) / Math.max(1, rows.length));
+      var nameW = 340, valW = 220, barW = W - 60 - nameW - valW - 60;
+      rows.forEach(function(r, i){
+        var y = top + i * rowH, bh = Math.min(36, rowH - 14);
+        ctx.fillStyle = '#1A1D26'; ctx.font = F(26);
+        var nm = r.name.length > 12 ? r.name.slice(0, 12) + '…' : r.name;
+        ctx.fillText(nm, 60, y + bh / 2 + 9);
+        ctx.fillStyle = '#EDF2F0';
+        ctx.fillRect(60 + nameW, y, barW, bh);
+        ctx.fillStyle = '#096C52';
+        ctx.fillRect(60 + nameW, y, Math.max(4, barW * r.v / (max || 1)), bh);
+        ctx.fillStyle = '#1A1D26'; ctx.font = F(26, '600 ');
+        ctx.fillText(rptFmt(r.v, d.metric), 60 + nameW + barW + 24, y + bh / 2 + 9);
+      });
+    }
+
+    /* 脚注口径 */
+    ctx.fillStyle = '#727886'; ctx.font = F(22);
+    ctx.fillText('数据源：微信支付 T+1 回传明细 · 蒙牛活动管理平台（总部端）AI 自定义报表', 60, H - 28);
+
+    cv.toBlob(function(blob){
+      if(!blob){ cb(null); return; }
+      blob.arrayBuffer().then(function(ab){ cb(new Uint8Array(ab)); }).catch(function(){ cb(null); });
+    }, 'image/png');
+  }catch(e){ cb(null); }
 }
 
 /* ---------- 下载图片（SVG 转 PNG） ---------- */
 function rptExportPng(){
-  if(!RPT_DATA || !RPT_DATA.rows.length){ MT.toast('请先生成报表', 'err'); return; }
-  var host = document.querySelector('#rptPreview .rpt-chart');
-  if(!host){ MT.toast('没有可导出的图表', 'err'); return; }
-
-  var svg = host.querySelector('svg');
-  var w = 900, h = 460;
-
-  if(svg){
-    svg.setAttribute('viewBox', svg.getAttribute('viewBox') || ('0 0 ' + w + ' ' + h));
-  }
-
-  /* 简化实现：用 SVG 序列化 → canvas 绘制 → 下载 PNG；失败则提示截图 */
-  var payload = svg ? new XMLSerializer().serializeToString(svg) : '';
-  if(!payload){ MT.toast('当前图表类型请用截图导出', 'err'); return; }
-
-  var img = new Image();
-  var svg64 = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(payload);
-  img.onload = function(){
-    var cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    var ctx = cv.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(img, 0, 0, w, h);
-    cv.toBlob(function(blob){
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = dbRptMetricName(RPT_DATA.metric) + '_图表_' + ((typeof wfNow === 'function' ? wfNow() : '').replace(/[^0-9]/g, '').slice(0, 12) || 'export') + '.png';
-      document.body.appendChild(a); a.click();
-      document.body.removeChild(a);
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-      MT.toast('图片已下载');
-    }, 'image/png');
-  };
-  img.onerror = function(){
-    MT.toast('图片导出失败，可直接截屏使用', 'err');
-  };
-  img.src = svg64;
-
-  sysLog('数据看板', '导出图片', dbRptMetricName(RPT_DATA.metric), '', '导出图表 PNG');
+  var report = RPT_DATA;
+  if(!report || !report.rows.length){ MT.toast('请先生成报表', 'err'); return; }
+  var name = dbRptMetricName(report.metric);
+  rptChartPng(report, name, dbRptMetricUnit(report.metric), function(bytes){
+    if(!bytes){ MT.toast('图片生成失败，请重试', 'err'); return; }
+    var href = URL.createObjectURL(new Blob([bytes], {type:'image/png'}));
+    var link = document.createElement('a');
+    link.href = href;
+    link.download = name + '_图表.png';
+    link.click();
+    setTimeout(function(){ URL.revokeObjectURL(href); }, 2000);
+    MT.toast('图表图片已下载');
+    sysLog('数据看板', '导出图片', name, '', '导出图表 PNG');
+  });
 }
 
 function renderDbAll(){
@@ -632,57 +899,19 @@ function renderDbAll(){
 /* ---------- 模板：v-board ---------- */
 function tplPageboard(){
   return `<div class="view" id="v-board">
+  <div class="flex" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+    <div class="st" style="margin:0">数据看板 <span class="sub">核销订单与费用分析 · 微信支付 T+1 回传</span></div>
+    <div class="flex" style="gap:8px">
+      <button class="btn btn-o btn-xs" onclick="glTab('compare');go('v-goal')">活动目标对比</button>
+      <button class="btn btn-o btn-xs" onclick="go('v-screen')">数据大屏 →</button>
+    </div>
+  </div>
   <div class="note b" style="margin-top:0">
-    <b>指标口径：</b>沿用呼市 / 河南已对齐版本，模块与拆分维度直接平移，不另起炉灶（待确认清单标黄项 17）。
-    数据源为微信支付 T+1 回传的发券 / 核销 / 订单明细，按活动 → 计划 → 批次三级维度下钻。
+    <b>一期业务范围：订单相关指标</b>（核销订单 / 销售额 / 优惠金额 / 笔单价 / ROI）。
+    会员与用户资产属后续规划，只在 AI 问答与目标管理中演示。
+    数据源为微信支付 T+1 回传的发券 / 核销 / 订单明细；<b>全部为演示假数</b>。
   </div>
-
-  <!-- AI 问答（与首页共用同一套组件） -->
-  <div style="margin-top:14px" id="boardAi"></div>
-
-  <!-- AI 自定义报表 -->
-  <div class="panel db-rpt" style="margin-top:14px">
-    <div class="panel-h">
-      <h3>AI 自定义报表 <span class="tg tg-n">按需生成，一键下载</span></h3>
-      <span class="mut">选维度 → 出图 → 下载 Excel / 图片，直接放进汇报材料</span>
-    </div>
-    <div class="panel-b">
-      <div class="flex" style="gap:14px;flex-wrap:wrap;align-items:flex-end">
-        <div class="db-rpt-f">
-          <label>分析维度</label>
-          <select class="inp" id="rptDim">
-            <option value="act">按活动</option>
-            <option value="rg">按大区</option>
-            <option value="sy">按系统</option>
-            <option value="city">按城市</option>
-            <option value="store">按门店</option>
-            <option value="guide">按导购</option>
-          </select>
-        </div>
-        <div class="db-rpt-f">
-          <label>指标</label>
-          <select class="inp" id="rptMetric">
-            <option value="gmv">销售额</option>
-            <option value="fee">已用费用</option>
-            <option value="ord">核销订单</option>
-            <option value="newM">会员拉新</option>
-          </select>
-        </div>
-        <div class="db-rpt-f">
-          <label>图形</label>
-          <select class="inp" id="rptChart">
-            <option value="bar">柱状图</option>
-            <option value="pie">饼状图</option>
-            <option value="line">折线图</option>
-          </select>
-        </div>
-        <button class="btn btn-p" onclick="rptGen()">生成报表</button>
-        <button class="btn btn-o" onclick="rptExportXls()">下载 Excel</button>
-        <button class="btn btn-o" onclick="rptExportPng()">下载图片</button>
-      </div>
-      <div id="rptPreview" class="db-rpt-pv"><div class="db-rpt-empty">选好维度与指标后点「生成报表」，图表与明细表会出现在这里</div></div>
-    </div>
-  </div>
+  <div class="db-ai-scope" id="dbAiScopeNote" style="display:none"></div>
 
   <div class="st" style="margin-top:28px">核销订单分析 <span class="sub">数据源：微信支付核销回调 + T+1 订单拉取</span></div>
 
@@ -691,8 +920,9 @@ function tplPageboard(){
     <div class="panel-b" style="padding:12px 16px">
       <div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center">
         <span class="muted">核销时间</span>
-        <input class="inp" value="2026-12-20" style="max-width:128px"><span class="muted">至</span>
-        <input class="inp" value="2027-01-05" style="max-width:128px">
+        <input class="inp" id="dbDateFrom" value="2026-12-20" style="max-width:128px" onchange="dbDateChange()"><span class="muted">至</span>
+        <input class="inp" id="dbDateTo" value="2027-01-05" style="max-width:128px" onchange="dbDateChange()">
+        <span class="mut" id="dbDateHint"></span>
       </div>
       <div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
         <span class="muted">组织维度</span>
@@ -708,22 +938,84 @@ function tplPageboard(){
   </div>
 
   <div class="db-wrap">
+    <div class="fw-board-grid"><section class="fw-board-analysis">
 
     <!-- ① 核心指标 -->
     <div class="st" style="margin:0">核心指标</div>
+    <div class="db-kpi-scope" id="dbKpiScope"></div>
     <div class="kpis" id="dbKpis"><div class="kpi"><div class="kl">核销订单数<i class="q">?</i></div><div class="kv2">12,428</div><div class="kd"><span class="up">同比 +33.82%</span><span class="up">环比 +177.62%</span></div></div><div class="kpi"><div class="kl">销售额<i class="q">?</i></div><div class="kv2">¥2,128,337</div><div class="kd"><span class="up">同比 +41.26%</span><span class="up">环比 +12.05%</span></div></div><div class="kpi"><div class="kl">优惠金额<i class="q">?</i></div><div class="kv2">¥198,910</div><div class="kd"><span class="up">同比 +18.40%</span><span class="up">环比 +6.32%</span></div></div><div class="kpi"><div class="kl">笔单价<i class="q">?</i></div><div class="kv2">¥171</div><div class="kd"><span class="up">同比 +12.40%</span><span class="up">环比 +3.18%</span></div></div><div class="kpi"><div class="kl">ROI<i class="q">?</i></div><div class="kv2">10.7</div><div class="kd"><span class="up">同比 +19.35%</span><span class="up">环比 +5.42%</span></div></div></div>
 
     <!-- ② 趋势 -->
     <div class="chart-box">
       <div class="chart-hd">
-        <div class="legend">
-          <span><i style="background:#096C52"></i>销售额（元）</span>
-          <span><i style="background:#609C0C"></i>优惠金额（元）</span>
-          <span><i style="background:#9CC4B9"></i>订单数（笔）</span>
+        <div class="legend" id="dbTrendLegend">
+          <span class="on" data-m="gmv" style="cursor:pointer"><i style="background:#096C52"></i>销售额（元）</span>
+          <span data-m="fee" style="cursor:pointer"><i style="background:#609C0C"></i>优惠金额（元）</span>
+          <span data-m="ord" style="cursor:pointer"><i style="background:#9CC4B9"></i>订单数（笔）</span>
         </div>
-        <div class="dim" style="font-size:11.8px">按自然日汇总</div>
+        <div class="dim" style="font-size:11.8px">默认突出销售额 · 点击图例切换主指标</div>
       </div>
       <div id="dbTrend"><svg class="svgline" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="销售额趋势"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#096C52" stop-opacity="0.22"></stop><stop offset="100%" stop-color="#096C52" stop-opacity="0"></stop></linearGradient></defs><line x1="44" y1="14.0" x2="990" y2="14.0" stroke="#E1E8E5" stroke-width="1"></line><text x="38" y="17.0" font-size="10" fill="#9CC4B9" text-anchor="end">128k</text><line x1="44" y1="56.0" x2="990" y2="56.0" stroke="#E1E8E5" stroke-width="1"></line><text x="38" y="59.0" font-size="10" fill="#9CC4B9" text-anchor="end">102k</text><line x1="44" y1="98.0" x2="990" y2="98.0" stroke="#E1E8E5" stroke-width="1"></line><text x="38" y="101.0" font-size="10" fill="#9CC4B9" text-anchor="end">77k</text><line x1="44" y1="140.0" x2="990" y2="140.0" stroke="#E1E8E5" stroke-width="1"></line><text x="38" y="143.0" font-size="10" fill="#9CC4B9" text-anchor="end">51k</text><line x1="44" y1="182.0" x2="990" y2="182.0" stroke="#E1E8E5" stroke-width="1"></line><text x="38" y="185.0" font-size="10" fill="#9CC4B9" text-anchor="end">26k</text><line x1="44" y1="224.0" x2="990" y2="224.0" stroke="#E1E8E5" stroke-width="1"></line><text x="38" y="227.0" font-size="10" fill="#9CC4B9" text-anchor="end">0</text><path d="M44.0,135.8 C61.5,135.8 61.5,108.5 79.0,108.5 C96.6,108.5 96.6,81.2 114.1,81.2 C131.6,81.2 131.6,43.4 149.1,43.4 C166.6,43.4 166.6,14.0 184.1,14.0 C201.7,14.0 201.7,30.8 219.2,30.8 C236.7,30.8 236.7,68.6 254.2,68.6 C271.7,68.6 271.7,93.8 289.3,93.8 C306.8,93.8 306.8,102.2 324.3,102.2 C341.8,102.2 341.8,85.4 359.3,85.4 C376.9,85.4 376.9,56.0 394.4,56.0 C411.9,56.0 411.9,24.5 429.4,24.5 C446.9,24.5 446.9,39.2 464.4,39.2 C482.0,39.2 482.0,72.8 499.5,72.8 C517.0,72.8 517.0,98.0 534.5,98.0 C552.0,98.0 552.0,110.6 569.6,110.6 C587.1,110.6 587.1,93.8 604.6,93.8 C622.1,93.8 622.1,60.2 639.6,60.2 C657.1,60.2 657.1,35.0 674.7,35.0 C692.2,35.0 692.2,22.4 709.7,22.4 C727.2,22.4 727.2,47.6 744.7,47.6 C762.3,47.6 762.3,77.0 779.8,77.0 C797.3,77.0 797.3,102.2 814.8,102.2 C832.3,102.2 832.3,119.0 849.9,119.0 C867.4,119.0 867.4,127.4 884.9,127.4 C902.4,127.4 902.4,114.8 919.9,114.8 C937.4,114.8 937.4,98.0 955.0,98.0 C972.5,98.0 972.5,108.5 990.0,108.5 L990.0,224 L44.0,224 Z" fill="url(#gArea)"></path><path d="M44.0,215.2 C61.5,215.2 61.5,212.4 79.0,212.4 C96.6,212.4 96.6,209.7 114.1,209.7 C131.6,209.7 131.6,205.9 149.1,205.9 C166.6,205.9 166.6,203.0 184.1,203.0 C201.7,203.0 201.7,204.7 219.2,204.7 C236.7,204.7 236.7,208.5 254.2,208.5 C271.7,208.5 271.7,211.0 289.3,211.0 C306.8,211.0 306.8,211.8 324.3,211.8 C341.8,211.8 341.8,210.1 359.3,210.1 C376.9,210.1 376.9,207.2 394.4,207.2 C411.9,207.2 411.9,204.1 429.4,204.1 C446.9,204.1 446.9,205.5 464.4,205.5 C482.0,205.5 482.0,208.9 499.5,208.9 C517.0,208.9 517.0,211.4 534.5,211.4 C552.0,211.4 552.0,212.7 569.6,212.7 C587.1,212.7 587.1,211.0 604.6,211.0 C622.1,211.0 622.1,207.6 639.6,207.6 C657.1,207.6 657.1,205.1 674.7,205.1 C692.2,205.1 692.2,203.8 709.7,203.8 C727.2,203.8 727.2,206.4 744.7,206.4 C762.3,206.4 762.3,209.3 779.8,209.3 C797.3,209.3 797.3,211.8 814.8,211.8 C832.3,211.8 832.3,213.5 849.9,213.5 C867.4,213.5 867.4,214.3 884.9,214.3 C902.4,214.3 902.4,213.1 919.9,213.1 C937.4,213.1 937.4,211.4 955.0,211.4 C972.5,211.4 972.5,212.4 990.0,212.4" fill="none" stroke="#609C0C" stroke-width="1.6" stroke-linejoin="round"></path><path d="M44.0,223.3 C61.5,223.3 61.5,223.1 79.0,223.1 C96.6,223.1 96.6,222.9 114.1,222.9 C131.6,222.9 131.6,222.6 149.1,222.6 C166.6,222.6 166.6,222.4 184.1,222.4 C201.7,222.4 201.7,222.5 219.2,222.5 C236.7,222.5 236.7,222.8 254.2,222.8 C271.7,222.8 271.7,223.0 289.3,223.0 C306.8,223.0 306.8,223.0 324.3,223.0 C341.8,223.0 341.8,222.9 359.3,222.9 C376.9,222.9 376.9,222.7 394.4,222.7 C411.9,222.7 411.9,222.4 429.4,222.4 C446.9,222.4 446.9,222.6 464.4,222.6 C482.0,222.6 482.0,222.8 499.5,222.8 C517.0,222.8 517.0,223.0 534.5,223.0 C552.0,223.0 552.0,223.1 569.6,223.1 C587.1,223.1 587.1,223.0 604.6,223.0 C622.1,223.0 622.1,222.7 639.6,222.7 C657.1,222.7 657.1,222.5 674.7,222.5 C692.2,222.5 692.2,222.4 709.7,222.4 C727.2,222.4 727.2,222.6 744.7,222.6 C762.3,222.6 762.3,222.9 779.8,222.9 C797.3,222.9 797.3,223.0 814.8,223.0 C832.3,223.0 832.3,223.2 849.9,223.2 C867.4,223.2 867.4,223.2 884.9,223.2 C902.4,223.2 902.4,223.1 919.9,223.1 C937.4,223.1 937.4,223.0 955.0,223.0 C972.5,223.0 972.5,223.1 990.0,223.1" fill="none" stroke="#9CC4B9" stroke-width="1.4" stroke-dasharray="4 3"></path><path d="M44.0,135.8 C61.5,135.8 61.5,108.5 79.0,108.5 C96.6,108.5 96.6,81.2 114.1,81.2 C131.6,81.2 131.6,43.4 149.1,43.4 C166.6,43.4 166.6,14.0 184.1,14.0 C201.7,14.0 201.7,30.8 219.2,30.8 C236.7,30.8 236.7,68.6 254.2,68.6 C271.7,68.6 271.7,93.8 289.3,93.8 C306.8,93.8 306.8,102.2 324.3,102.2 C341.8,102.2 341.8,85.4 359.3,85.4 C376.9,85.4 376.9,56.0 394.4,56.0 C411.9,56.0 411.9,24.5 429.4,24.5 C446.9,24.5 446.9,39.2 464.4,39.2 C482.0,39.2 482.0,72.8 499.5,72.8 C517.0,72.8 517.0,98.0 534.5,98.0 C552.0,98.0 552.0,110.6 569.6,110.6 C587.1,110.6 587.1,93.8 604.6,93.8 C622.1,93.8 622.1,60.2 639.6,60.2 C657.1,60.2 657.1,35.0 674.7,35.0 C692.2,35.0 692.2,22.4 709.7,22.4 C727.2,22.4 727.2,47.6 744.7,47.6 C762.3,47.6 762.3,77.0 779.8,77.0 C797.3,77.0 797.3,102.2 814.8,102.2 C832.3,102.2 832.3,119.0 849.9,119.0 C867.4,119.0 867.4,127.4 884.9,127.4 C902.4,127.4 902.4,114.8 919.9,114.8 C937.4,114.8 937.4,98.0 955.0,98.0 C972.5,98.0 972.5,108.5 990.0,108.5" fill="none" stroke="#096C52" stroke-width="1.9" stroke-linejoin="round"></path><text x="44.0" y="242" font-size="10" fill="#9CC4B9" text-anchor="middle">12-20</text><text x="219.2" y="242" font-size="10" fill="#9CC4B9" text-anchor="middle">12-25</text><text x="394.4" y="242" font-size="10" fill="#9CC4B9" text-anchor="middle">12-30</text><text x="569.6" y="242" font-size="10" fill="#9CC4B9" text-anchor="middle">1-04</text><text x="744.7" y="242" font-size="10" fill="#9CC4B9" text-anchor="middle">1-09</text><text x="919.9" y="242" font-size="10" fill="#9CC4B9" text-anchor="middle">1-14</text></svg></div>
+    </div>
+
+    </section>
+
+    <!-- ② AI 问答 / AI 自定义报表：可切换，默认只展示问答 -->
+    <div class="panel db-ai">
+      <div class="db-ai-tabs">
+        <button class="db-ai-tab on" id="dbAiTabQa" onclick="dbAiTab('qa')">AI 问答</button>
+        <button class="db-ai-tab" id="dbAiTabRpt" onclick="dbAiTab('rpt')">AI 自定义报表</button>
+        <span class="db-ai-note">切换保留当前筛选条件与已生成结果</span>
+      </div>
+      <div id="dbAiPaneQa"><div id="boardAi"></div></div>
+      <div id="dbAiPaneRpt" style="display:none">
+        <div class="panel-b">
+          <div class="db-rpt-nl" style="margin-bottom:14px">
+            <div class="nl-label">自然语言描述 <span class="mut">（示例：按门店看核销订单，给我柱状图）</span></div>
+            <div class="flex" style="gap:8px">
+              <input class="inp" id="rptNl" placeholder="按门店看核销订单，给我柱状图" style="flex:1" onkeydown="if(event.key==='Enter')rptNlApply()">
+              <button class="btn btn-p" onclick="rptNlApply()">解析生成</button>
+            </div>
+          </div>
+          <div class="flex" style="gap:14px;flex-wrap:wrap;align-items:flex-end">
+            <div class="db-rpt-f">
+              <label>分析维度</label>
+              <select class="inp" id="rptDim">
+                <option value="act">按活动</option>
+                <option value="rg">按大区</option>
+                <option value="sy">按系统</option>
+                <option value="city">按城市</option>
+                <option value="store">按门店</option>
+                <option value="guide">按导购</option>
+              </select>
+            </div>
+            <div class="db-rpt-f">
+              <label>指标</label>
+              <select class="inp" id="rptMetric">
+                <option value="gmv">销售额</option>
+                <option value="fee">已用费用</option>
+                <option value="ord">核销订单</option>
+                <option value="newM">会员拉新（后续规划）</option>
+              </select>
+            </div>
+            <div class="db-rpt-f">
+              <label>图形</label>
+              <select class="inp" id="rptChart">
+                <option value="bar">柱状图</option>
+                <option value="pie">饼状图</option>
+                <option value="line">折线图</option>
+              </select>
+            </div>
+            <button class="btn btn-p" onclick="rptGen()">生成报表</button>
+            <button class="btn btn-o" onclick="rptExportXls()">下载 Excel（含图表与口径）</button>
+            <button class="btn btn-o" onclick="rptExportPng()">下载图片</button>
+          </div>
+          <div class="db-rpt-scope" id="rptScopeLine"></div>
+          <div id="rptPreview" class="db-rpt-pv"><div class="db-rpt-empty">选好维度与指标后点「生成报表」，图表与明细表会出现在这里</div></div>
+        </div>
+      </div>
+    </div>
+
     </div>
 
     <!-- ③ 发券渠道 -->

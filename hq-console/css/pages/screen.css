@@ -466,3 +466,11 @@
   padding:40px 16px; text-align:center;
   color:var(--ink-40); font-size:13px;
 }
+
+.scr-rec-exit{
+  position:fixed; right:18px; bottom:18px; z-index:901;
+  padding:8px 16px; border:0; border-radius:999px;
+  background:var(--brand-d); color:#fff; font-size:12.5px; font-weight:600;
+  cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.18);
+}
+.scr-rec-exit:hover{ background:var(--brand); }

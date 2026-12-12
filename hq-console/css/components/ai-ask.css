@@ -161,3 +161,25 @@
   flex:0 0 auto;
 }
 @keyframes aiaSpin{ to{ transform:rotate(360deg); } }
+
+/* ---------- 会话式问答（范围标签 / 历史 / 状态） ---------- */
+.aia-demo{font-size:11px;color:var(--ink-40);letter-spacing:.2px}
+.aia-demo-inline{font-size:11px;color:var(--ink-40);margin-left:8px}
+.aia-scope{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.aia-scope .aia-lb{font-size:11.6px;color:var(--ink-40)}
+.aia-sc{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:100px;
+  background:var(--brand-l);border:1px solid var(--brand-20);color:var(--brand-d);
+  font-size:11.6px;font-weight:600}
+.aia-clear{font-size:11.6px;color:var(--ink-40);cursor:pointer;text-decoration:underline}
+.aia-clear:hover{color:var(--brand)}
+.aia-log{display:grid;gap:12px;margin-top:12px;max-height:520px;overflow-y:auto;padding-right:4px}
+.aia-u{display:flex;justify-content:flex-end}
+.aia-u span{max-width:82%;padding:8px 14px;border-radius:14px 14px 4px 14px;
+  background:var(--brand);color:#fff;font-size:13px;line-height:1.6}
+.aia-a{background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;
+  padding:14px 16px}
+.aia-a .aia-t{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:8px;letter-spacing:-.2px}
+.aia-meta{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:12px;color:var(--ink-60);line-height:1.8}
+.aia-meta-t{font-size:11.4px;color:var(--ink-40);letter-spacing:.3px;margin-bottom:2px}
+.aia-empty{color:var(--ink-60)}
