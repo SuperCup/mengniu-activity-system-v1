@@ -77,8 +77,25 @@ def build_zip(src: Path, out: Path) -> str:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(root.rglob("*")):
             if p.is_file():
-                z.write(p, p.relative_to(root).as_posix())
+                arc = p.relative_to(root).as_posix()
+                # 必须显式调用 ZipInfo 并设 UTF-8 标志位（bit 0x800）：
+                # 直接用 z.write() 时 Python 会按 cp437 写文件名，中文名在解压端
+                # 变成乱码路径，表现为线上资源 404。这里统一改为 UTF-8。
+                zi = zipfile.ZipInfo(arc, date_time=_mtime(p))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = (0o644 & 0xFFFF) << 16
+                if any(ord(ch) > 127 for ch in arc):
+                    zi.flag_bits |= 0x800
+                with open(p, "rb") as fh:
+                    z.writestr(zi, fh.read())
     return index_rel
+
+
+def _mtime(p: Path):
+    """取文件 mtime 作为 ZIP 时间戳（zip 只支持 1980 起）。"""
+    import time
+    t = time.localtime(p.stat().st_mtime)
+    return (max(t.tm_year, 1980), t.tm_mon, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec)
 
 
 def upload(zpath: Path, package: str, title: str, token: str) -> str:
