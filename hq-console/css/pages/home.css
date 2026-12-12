@@ -155,5 +155,5 @@
 #v-home .home-page-head .st{margin-bottom:0}
 #v-home .home-period{display:grid;gap:3px;text-align:right;color:var(--ink,#141e35);font-size:13px;font-variant-numeric:tabular-nums}
 #v-home .home-period span{font-weight:650}
-#v-home .home-period small{font-size:12px;color:#53655e}
+#v-home .home-period small{font-size:12px;color:#53655e;font-weight:400}
 @media(max-width:760px){#v-home .home-period{text-align:left}}

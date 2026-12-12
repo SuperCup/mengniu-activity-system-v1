@@ -157,8 +157,7 @@ function tplPagehome(){
       <span class="sub">你好，<span id="homeGreet">张明</span> · 经营概览</span>
     </div>
     <div class="home-period" aria-label="经营概览数据口径">
-      <span id="homePeriod"></span>
-      <small id="homeSnapshotNote">演示数据 · 执行中项目和我的待办按当前状态统计</small>
+      <small id="homePeriod"></small>
     </div>
   </header>
 
