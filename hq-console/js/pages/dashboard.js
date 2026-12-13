@@ -667,7 +667,7 @@ function tplPageboard(){
         <span id="mnArea"></span><span class="muted">核销时间</span>
         <input class="inp" type="date" min="2026-12-01" max="2027-01-16" id="dbDateFrom" value="2026-12-01" style="max-width:152px" onchange="dbDateChange()"><span class="muted">至</span>
         <input class="inp" type="date" min="2026-12-01" max="2027-01-16" id="dbDateTo" value="2027-01-16" style="max-width:152px" onchange="dbDateChange()">
-        <span class="muted">零售商</span>
+        <span class="muted">零售商与项目</span>
         <select class="inp" style="max-width:150px" id="dbSy" onchange="dbOrgChange('sy',this.value)"></select>
         <select class="inp" style="max-width:190px" id="dbAct" onchange="dbOrgChange('act',this.value)"></select>
         <button class="btn btn-g btn-xs" onclick="dbOrgChange('reset','')">重置</button>

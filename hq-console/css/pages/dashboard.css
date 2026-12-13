@@ -337,3 +337,15 @@ html:has(#v-board.mnPhone.on),body:has(#v-board.mnPhone.on),body:has(#v-board.mn
 .mnCompare div{flex:1;font-size:12px}
 .mnCompare b{display:block;font-size:22px}
 #mnAnswer :is(p,h3,h4){margin-block:10px}
+#v-board #dbKpis .kpi:first-child .kd{color:#e4fff6}
+body:has(#v-board.on) .drawer:not(.on){box-shadow:none}
+#v-board .db-normal>.flex:first-child{align-items:center!important}
+#mnPreview{margin-left:auto}
+#v-board.mnPhone .db-normal>.panel .panel-b>.flex{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:8px!important}
+#v-board.mnPhone .db-normal>.panel .inp{width:100%;min-width:0;max-width:100%!important;padding-inline:6px}
+#v-board.mnPhone .db-normal>.panel :is(#mnArea,#dbOrgHint,.muted:not(:has(+ #dbDateTo))){grid-column:1/-1}
+#v-board.mnPhone .db-normal>.panel #dbAct{grid-column:2/-1}
+#v-board.mnPhone .db-normal>.panel #dbOrgHint{grid-row:auto;grid-column:1/3;font-size:11px;margin-left:0!important}
+#v-board.mnPhone .db-normal>.panel .btn{grid-column:3;grid-row:5;justify-self:end}
+#v-board.mnPhone .db-normal[data-view=region]>.panel .btn{grid-row:6}
+#v-board.mnPhone .mnAskEntry.btn{left:auto;right:max(14px,calc(50vw - 206px));transform:none;padding:10px 17px}
