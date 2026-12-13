@@ -217,7 +217,7 @@ function cdpEstimate(){
 }
 function cdpProfile(){
   const m=CDP.estimate,busy=CDP.calculating;
-  return `<div class="reach-profile" aria-live="polite"><div class="cdp-orb"><span>预估命中人数</span><strong ${m?'id="reachNumber"':''}>${busy?'<i class="route-spin"></i>':m?m.count.toLocaleString():'—'}</strong><span>${busy?'正在合并人群并去重':m?m.count?pnEsc(CDP.scene):'暂无命中，请调整条件':'选好条件后点击计算'}</span></div>
+  return `<div class="reach-profile" aria-live="polite"><div class="cdp-orb"><span>预估命中人数</span><strong ${m?'id="reachNumber"':''}>${busy?'<i class="route-spin"></i>':m?m.count.toLocaleString():'0'}</strong><span>${busy?'正在合并人群并去重':m?m.count?pnEsc(CDP.scene):'暂无命中，请调整条件':'待计算 · 请点击下方计算'}</span></div>
     <button class="btn calc-btn" onclick="cdpEstimate()" ${busy||!CDP.scenes.length?'disabled':''}>${busy?'计算中…':m?'重新计算':'计算'}</button>
     <div class="aud-stats"><span>历史笔单价<b>${m?.count?'¥'+m.aov:'—'}</b></span><span>周末消费占比<b>${m?.count?m.weekend+'%':'—'}</b></span></div>
     <div class="aud-sales">预计 GMV<strong>${m?'¥ '+m.gmv.toLocaleString():'—'}</strong></div></div>`;

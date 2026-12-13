@@ -106,7 +106,7 @@ function renderTodos(){
     '<div class="msg"><span class="dot"></span><span class="t"><b>【'+projDisplay(p).label+'】</b>'+pnEsc(p.name)+' · '+pnEsc(p.vendor)+'</span><span class="tm">'+pnEsc(p.saved)+'</span></div>').join('');
 }
 
-/** 执行中项目：直接给出目标、挂券、CDP、触达入口 */
+/** 执行中项目：直接给出目标、挂券、人群触达入口 */
 function renderHomeRunning(){
   var box = document.getElementById('homeRunningBody'); if(!box) return;
   var running = PROJECTS.filter(function(p){ return p.state === 'running' && (typeof projVisible !== 'function' || projVisible(p)); });
@@ -128,7 +128,6 @@ function renderHomeRunning(){
       +   '<button class="btn btn-o btn-xs" onclick="homeOpenGoal(' + q + ')">调整目标</button> '
       +   '<button class="btn btn-o btn-xs" onclick="projectCoupon(' + q + ')">挂券与配置</button> '
       +   '<button class="btn btn-o btn-xs" onclick="homeOpenCdp(' + q + ')">人群触达</button> '
-      +   '<button class="btn btn-touch btn-xs" onclick="openTouch(' + q + ')">触达</button>'
       + '</td></tr>';
   }).join('');
 }
