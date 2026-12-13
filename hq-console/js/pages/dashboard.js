@@ -6,36 +6,18 @@
 /* ---------- 逻辑 ---------- */
 function renderDbKpis(){
   var box=document.getElementById('dbKpis'); if(!box) return;
-  /* 核心 KPI 与 AI 问答 / 自定义报表 / 数据大屏同源：组织演示数据，
-     随当前筛选范围重算。一期业务范围限订单相关指标。
-     同比 / 环比为演示基期固定值，不参与筛选重算。 */
-  var scope = (typeof DB_ORG !== 'undefined') ? DB_ORG : {};
-  var r = orgRoll(dbRows());
-  var ord=r.ord, disc=r.fee, gmv=r.gmv, roi=r.roi, avg=r.aov;
-
-  var cards=[
-    {l:'GMV', q:'订单实付金额合计', v:dbMoney(gmv), d:[['同比','+41.26%','up'],['环比','+12.05%','up']]},
-    {l:'核销订单数', q:'核销回调去重后的订单笔数', v:Math.round(ord).toLocaleString('en-US'), d:[['同比','+33.82%','up'],['环比','+17.62%','up']]},
-    {l:'优惠金额', q:'券成本合计', v:dbMoney(disc), d:[['同比','+18.40%','up'],['环比','+6.32%','up']]},
-    {l:'笔单价', q:'GMV / 订单数', v:dbMoney(avg||0), d:[['同比','+12.40%','up'],['环比','+3.18%','up']]},
-    {l:'ROI', q:'GMV / 优惠金额', v:(roi||0).toFixed(1), d:[['同比','+19.35%','up'],['环比','+5.42%','up']]}
+  const rows=dbRows(),r=orgRoll(rows),n=v=>v.toLocaleString('zh-CN');
+  const cards=[
+    ['PV',n(r.pv),'领券页浏览次数'],['UV',n(r.uv),'参与用户 · 按项目汇总'],
+    ['新增可运营用户数',n(dbNewUsers(rows)),'期间首次可触达'],['可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重'],
+    ['GMV',dbMoney(r.gmv),'核销订单实付金额'],['费用花费',dbMoney(r.fee),'已核销券优惠金额'],
+    ['客单价',r.ord?dbMoney(r.aov):'暂无','GMV ÷ 核销订单量'],['ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费']
   ];
-
-  var h='';
-  cards.forEach(function(c){
-    h+='<div class="kpi">'
-      +'<div class="kl">'+c.l+'<i class="q">?</i></div>'
-      +'<div class="kv2">'+c.v+'</div>'
-      +'<div class="kd">';
-    c.d.forEach(function(x){ h+='<span class="'+x[2]+'">'+x[0]+' '+x[1]+'</span>'; });
-    h+='</div></div>';
-  });
-  box.innerHTML=h;
-
-
+  box.innerHTML=cards.map(([label,value,note])=>`<div class="kpi"><div class="kl">${label}</div><div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${note}</div></div>`).join('');
 }
+// 原型独立模拟首次可运营人数，不直接等同于新会员
+function dbNewUsers(rows){return rows.reduce((n,r)=>n+Math.round(Math.min(r.user,r.uv)*.16),0)}
 
-/* ---------- ② 趋势折线 ---------- */
 var DB_TREND_METRIC = 'gmv';   /* 趋势主指标：gmv / fee / ord */
 
 function dbTrendSwitch(m){
@@ -656,7 +638,7 @@ function renderDbAll(){
 function tplPageboard(){
   return `<div class="view" id="v-board"><section class="db-normal">
   <div class="flex" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-    <div class="st" style="margin:0">数据看板 <span class="sub">核销订单与费用分析 · 微信支付 T+1 回传</span></div>
+    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div>
   </div>
   <div class="panel" style="margin-bottom:14px">
     <div class="panel-b" style="padding:12px 16px">
@@ -686,7 +668,7 @@ function tplPageboard(){
       <div class="chart-hd">
         <div class="legend" id="dbTrendLegend">
           <span class="on" data-m="gmv" style="cursor:pointer"><i style="background:#096C52"></i>GMV（元）</span>
-          <span data-m="fee" style="cursor:pointer"><i style="background:#609C0C"></i>优惠金额（元）</span>
+          <span data-m="fee" style="cursor:pointer"><i style="background:#609C0C"></i>费用花费（元）</span>
           <span data-m="ord" style="cursor:pointer"><i style="background:#9CC4B9"></i>订单数（笔）</span>
         </div>
         <div class="dim" style="font-size:11.8px">点击图例切换指标</div>
@@ -704,7 +686,7 @@ function tplPageboard(){
       <section class="panel"><h3>零售商</h3><div id="dist-sy"></div></section>
     </div>
     <div class="st">项目明细排行</div>
-    <div class="tw"><table class="bt"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>优惠金额</th><th>笔单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div>
+    <div class="tw"><table class="bt"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div>
     <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/idleB_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
   </div></section>
   <section class="ai-desk">

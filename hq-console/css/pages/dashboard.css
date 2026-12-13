@@ -270,3 +270,4 @@
 #v-board .rpt-pie .lg{flex:1 1 180px;min-width:0}
 #v-board .db-ai .tw{overflow:auto}
 #v-board .kpi .up{color:var(--brand)}
+#v-board #dbKpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#dbKpis .kd{font-size:12px;line-height:1.5}
