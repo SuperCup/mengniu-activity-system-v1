@@ -45,7 +45,7 @@ function dbSplit(value,weights){
 function renderDbTrend(){
   var box=document.getElementById('dbTrend'); if(!box) return;
 
-  const raw=orgRowsOf(DB_ORG),d0=new Date(DB_DATE.from+'T00:00:00');
+  const raw=mnRows(DB_ORG),d0=new Date(DB_DATE.from+'T00:00:00');
   let datesInScope=ORG_DAYS.filter(d=>d>=DB_DATE.from&&d<=DB_DATE.to);
   let daily=datesInScope.map(day=>orgRoll(orgPeriod(raw,{from:day,to:day})));
   if(dbHourly){
@@ -129,7 +129,7 @@ function renderDbTrend(){
   }
 }
 
-function dbRows(){return orgPeriod(orgRowsOf(DB_ORG),DB_DATE)}
+function dbRows(){return orgPeriod(mnRows(DB_ORG),DB_DATE)}
 function projectBoard(id){
   const p=projAll().find(x=>x.id===id);
   if(!p||!orgActs().includes(p.name))return MT.toast('当前项目暂无核销数据');
@@ -155,6 +155,7 @@ function reportGraphic(list,kind){
 function dbBreakdown(){
   const rows=dbRows();
   for(const [dim,kind] of [['channel','ring'],['sy','bar'],['rg','bar']]){
+    if(dim==='rg'&&mnView==='region'){document.getElementById('dist-rg').innerHTML=mnAreaSummary(rows);continue}
     const data=orgGroups(rows,dim,'gmv');
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
@@ -201,8 +202,8 @@ function dbOrgRenderUn(){
 function dbOrgRenderSy(){
   var el = document.getElementById('dbSy'); if(!el) return;
   var used = {};
-  orgRowsOf({...DB_ORG,sy:"",act:""}).forEach(function(r){ used[r.sy] = 1; });
-  var list = ORG_SYS.filter(function(s){ return used[s.id]; });
+  mnRows({...DB_ORG,sy:"",act:""}).forEach(function(r){ used[r.sy] = 1; });
+  var list=Object.keys(used).map(mnSys);
 
   el.innerHTML = '<option value="">全部系统</option>'
     + list.map(function(s){ return '<option value="' + s.id + '"' + (s.id === DB_ORG.sy ? ' selected' : '') + '>' + pnEsc(s.name) + '</option>'; }).join('');
@@ -211,7 +212,7 @@ function dbOrgRenderSy(){
 function dbOrgRenderAct(){
   var el = document.getElementById('dbAct'); if(!el) return;
   var seen = {}, list = [];
-  orgRowsOf({...DB_ORG,act:""}).forEach(function(r){
+  mnRows({...DB_ORG,act:""}).forEach(function(r){
     if(!seen[r.act]){ seen[r.act] = 1; list.push(r.act); }
   });
 
@@ -243,7 +244,7 @@ function dbOrgChange(level, v){
     if(level === 'bu'){ DB_ORG.rg = ''; DB_ORG.un = ''; if(document.getElementById('dbRg')) document.getElementById('dbRg').value = ''; if(document.getElementById('dbUn')) document.getElementById('dbUn').value = ''; }
     if(level === 'rg'){ DB_ORG.un = ''; if(document.getElementById('dbUn')) document.getElementById('dbUn').value = ''; }
   }
-  dbOrgRenderRg(); dbOrgRenderUn(); dbOrgRenderSy(); dbOrgRenderAct();
+  mnViewInit();dbOrgRenderRg(); dbOrgRenderUn(); dbOrgRenderSy(); dbOrgRenderAct();
   dbOrgHint();
   dbRefreshFiltered();
   MT.toast('筛选已应用');
@@ -647,7 +648,7 @@ function renderDbAll(){
   bindInsightDrag();
   document.getElementById('dbDateFrom').value=DB_DATE.from;
   document.getElementById('dbDateTo').value=DB_DATE.to;
-  dbOrgInit();dbRefreshFiltered();
+  mnViewInit();dbOrgInit();dbRefreshFiltered();
 }
 
 /* 批次列表：由 PLANS 派生，保证与计划严格 1:1、全站只有一份批次数据 */
@@ -656,12 +657,12 @@ function renderDbAll(){
 function tplPageboard(){
   return `<div class="view" id="v-board"><section class="db-normal">
   <div class="flex" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div>
+    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div><div id="mnViews" class="mnSwitch"></div>
   </div>
   <div class="panel" style="margin-bottom:14px">
     <div class="panel-b" style="padding:12px 16px">
       <div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center">
-        <span class="muted">核销时间</span>
+        <span id="mnArea"></span><span class="muted">核销时间</span>
         <input class="inp" type="date" min="2026-12-01" max="2027-01-16" id="dbDateFrom" value="2026-12-01" style="max-width:152px" onchange="dbDateChange()"><span class="muted">至</span>
         <input class="inp" type="date" min="2026-12-01" max="2027-01-16" id="dbDateTo" value="2027-01-16" style="max-width:152px" onchange="dbDateChange()">
         <span class="muted">零售商</span>
@@ -861,6 +862,40 @@ function mnBudget(){
   });
   document.getElementById('mnBudget').innerHTML=`<div class="mnHead"><strong>费用使用进度 · 截至 ${DB_DATE.to}</strong><span>累计花费 / 项目预算　偏离计划超过 5 个百分点预警</span></div><div class="mnBudgetGrid">${cards.join('')||'暂无预算数据'}</div>`;
 }
-function mnSourceForBudget(){return orgRowsOf(DB_ORG)}
+function mnSourceForBudget(){return mnRows(DB_ORG)}
 // 样例排期按项目设置截止日计划使用比例
 function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'华东新品派样':.22}[name]||.25}
+
+// 视角只在数据看板内生效，不修改其他模块的组织主数据
+var mnViews={hq:'总部',region:'大区'};
+var mnView=new URLSearchParams(location.search).get('view')||'hq';
+function mnRows(filter){
+  return orgRowsOf(filter);
+}
+function mnSys(id){return orgSys(id)}
+function mnViewInit(){
+  if(!Object.hasOwn(mnViews,mnView))mnView='hq';
+  const root=document.querySelector('#v-board .db-normal');
+  root.dataset.view=mnView;
+  const regions=ORG_REGION.filter(g=>orgRowsOf({rg:g.id}).length);
+  if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
+  document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
+  document.getElementById('mnArea').innerHTML=mnView==='region'?`<select class="inp" aria-label="选择大区" onchange="dbOrgChange('rg',this.value)">${regions.map(g=>`<option value="${g.id}" ${g.id===DB_ORG.rg?'selected':''}>${g.name}</option>`).join('')}</select>`:'';
+  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?'组织贡献 · GMV':'大区';
+}
+function mnSwitchView(view){
+  mnView=view;mnRankType=0;mnSort='gmv';
+  const url=new URL(location.href);
+  url.searchParams.set('view',view);
+  for(const k of Object.keys(DB_ORG))url.searchParams.delete(k);
+  history.replaceState(null,'',url);
+  dbOrgChange('reset','');
+}
+function mnAreaSummary(rows){
+  const units=[...new Set(rows.map(r=>r.un))];
+  return units.map(id=>{
+    const u=orgUnit(id),total=orgRoll(rows.filter(r=>r.un===id)).gmv;
+    const city=u.city;
+    return `<div class="mnUnit"><b>${city} RBU</b><strong>${dbMoney(total)}</strong><p>${u.name} · ${city}子公司</p>${dbSplit(total,[58,42]).map((v,i)=>`<div>${city}${i?'南':'北'}服务所 <strong>${dbMoney(v)}</strong></div>`).join('')}</div>`;
+  }).join('')||'暂无数据';
+}
