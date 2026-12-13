@@ -158,7 +158,7 @@ function dbBreakdown(){
     const data=orgGroups(rows,dim,'gmv');
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
-  mnLinkRanks(rows);
+  mnLinkRanks(rows);mnBudget();
   const groups=orgGroups(rows,'act','gmv');
   document.getElementById('orderRanks').innerHTML=groups.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+pnEsc(r.name)+'</td><td>'+dbMoney(r.gmv)+'</td><td>'+r.ord.toLocaleString()+'</td><td>'+dbMoney(r.fee)+'</td><td>'+dbMoney(r.aov)+'</td><td>'+r.roi.toFixed(2)+'</td></tr>').join('')||'<tr><td colspan="7">暂无核销订单</td></tr>';
 }
@@ -704,7 +704,7 @@ function tplPageboard(){
       <section class="panel"><h3>零售商 <small class="mut">点击联动下方排名</small></h3><div id="dist-sy"></div></section>
     </div>
     <div class="st">终端表现</div><div id="mnRanks"></div>
-    <div class="st">项目明细排行</div>
+    <section id="mnBudget" class="panel"></section><div class="st">项目明细排行</div>
     <div class="tw"><table class="bt"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div>
     <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/idleB_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
   </div></section>
@@ -846,3 +846,21 @@ function mnLinkRanks(rows){
   });
   mnRankRender();
 }
+
+function mnBudget(){
+  // 全期预算固定，按所选截止日计算累计执行与计划偏差
+  const base=mnSourceForBudget(),through=orgPeriod(base,{from:ORG_DAYS[0],to:DB_DATE.to});
+  const expected=(ORG_DAYS.indexOf(DB_DATE.to)+1)/ORG_DAYS.length;
+  const cards=orgGroups(through,'act','fee').map(r=>{
+    const target=orgRoll(base.filter(x=>x.act===r.name)).feeT;
+    if(!target)return '';
+    const pct=100*r.fee/target;
+    const planned=100*expected*mnTargetPace(r.name);
+    const [state,color]=pct>planned+5?['过快','#be3e38']:pct<planned-5?['过慢','#e3ae20']:['正常','#098258'];
+    return `<article><strong>${pnEsc(r.name)}</strong><b style="--tone:${color}">${state} · ${pct.toFixed(1)}%</b><div><i style="background:${color};width:${Math.min(100,pct)}%"></i></div><small>${dbMoney(r.fee)} / ${dbMoney(target)}　计划 ${planned.toFixed(1)}%</small></article>`;
+  });
+  document.getElementById('mnBudget').innerHTML=`<div class="mnHead"><strong>费用使用进度 · 截至 ${DB_DATE.to}</strong><span>累计花费 / 项目预算　偏离计划超过 5 个百分点预警</span></div><div class="mnBudgetGrid">${cards.join('')||'暂无预算数据'}</div>`;
+}
+function mnSourceForBudget(){return orgRowsOf(DB_ORG)}
+// 样例排期按项目设置截止日计划使用比例
+function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'华东新品派样':.22}[name]||.25}

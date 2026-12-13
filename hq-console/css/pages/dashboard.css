@@ -283,3 +283,10 @@
 .mnTable .bt :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 .mnTable .mnLink{padding:0;font-weight:600}
 .mnTable tbody tr:nth-child(-n+3) b{color:#096c52}
+#mnBudget{margin:20px 0;padding:20px}
+.mnBudgetGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;max-height:228px;overflow:auto}
+.mnBudgetGrid article{border:1px solid #dde9e4;border-radius:10px;padding:14px;font-size:13px;background:white}
+.mnBudgetGrid b{float:right;border-left:4px solid var(--tone);padding-left:6px}
+.mnBudgetGrid article div{background:#e9f1ee;border-radius:8px;margin:12px 0 7px}
+.mnBudgetGrid i{display:block;height:7px;border-radius:8px}
+.mnBudgetGrid small{font-size:12px;color:#546961}
