@@ -709,6 +709,12 @@ function tplPageboard(){
     <div class="st">终端表现</div><div id="mnRanks"></div>
     <section id="mnBudget" class="panel"></section><div class="st">项目明细排行</div>
     <div class="tw"><table class="bt"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div>
+    <button class="mnAskEntry btn btn-p" onclick="document.getElementById('mnChat').showModal()">✦　AI 问答</button>
+    <dialog id="mnChat"><div class="mnHead"><b>AI 数据参谋</b><button class="mnLink" onclick="this.closest('dialog').close()">关闭 ×</button></div>
+      <button class="mnPrompt" onclick="const f=this.parentElement.querySelector('form');f.elements.question.value=this.textContent;f.requestSubmit()">帮我看看特仑苏推广活动上线至今的活动效果</button>
+      <div id="mnAnswer" aria-live="polite"></div>
+      <form onsubmit="mnAskPhone(event)"><input class="inp" name="question" placeholder="询问特仑苏项目表现…" required maxlength="120"><button class="btn btn-p">发送</button></form>
+    </dialog>
     <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/idleB_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
   </div></section>
   <section class="ai-desk">
@@ -936,4 +942,25 @@ function mnMobileInit(){
   const small=new URLSearchParams(location.search).get('mobile')==='1';
   document.getElementById('v-board').classList.toggle('mnPhone',small);
   document.getElementById('mnPreview').textContent=small?'返回电脑端':'手机预览';
+}
+
+// 手机端限定场景原型，独立于当前组织汇总
+function mnAskPhone(e){
+  e.preventDefault();
+  const q=e.target.elements.question.value.trim(),box=document.getElementById('mnAnswer');
+  if(!q)return;
+  box.innerHTML='<p class="mnQuestion">'+pnEsc(q)+'</p><p role="status">正在汇总特仑苏项目表现…</p>';
+  clearTimeout(mnAskPhone.timer);
+  mnAskPhone.timer=setTimeout(()=>{
+    box.lastElementChild.remove();
+    const supported=/特仑苏|亮点|建议|同比|环比/.test(q);
+    box.insertAdjacentHTML('beforeend',supported?`<h3>特仑苏推广 · 上线至今</h3>
+    <small>2027.01.03 — 01.16 · 共 14 天</small>
+    <p>累计 GMV 126 万元，核销 7,000 笔，客单价 180 元。费用花费 9 万元，ROI 为 14。</p>
+    <div class="mnCompare"><div>GMV 同比<b>+26.0%</b>去年同期 100 万</div><div>GMV 环比<b>+12.5%</b>前 14 天 112 万</div></div>
+    <h4>项目亮点</h4><p>周末 4 天贡献 50.4 万元，占总 GMV 的 40%。周末日均 12.6 万元，比工作日高 66.7%。</p>
+    <h4>建议关注</h4><p>优先检查周五晚间的库存与周末导购排班。下轮选取同规模门店对照，跟踪核销成本与 14 天复购率。</p>
+    <small>同比、环比采用同品同渠道等长周期。</small>`:'<p>目前支持特仑苏推广项目。点击上方推荐问题查看完整分析。</p>');
+    box.scrollIntoView({block:'nearest'});
+  },700);
 }

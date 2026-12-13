@@ -324,3 +324,16 @@ html:has(#v-board.mnPhone.on),body:has(#v-board.mnPhone.on),body:has(#v-board.mn
 #v-board.mnPhone .db-normal>.panel .inp{flex:1;min-width:112px;font-size:12px;width:118px}
 #v-board.mnPhone .db-normal>.panel .muted{width:100%}
 #v-board.mnPhone .mix-head{flex-wrap:wrap}
+#v-board .mnAskEntry{display:none}
+#v-board.mnPhone [data-view=hq] .mnAskEntry{display:block;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border-radius:26px;padding:12px 28px;box-shadow:0 6px 20px #08493642;z-index:12}
+#mnChat{border:none;padding:20px;border-radius:22px;width:min(408px,94vw);margin:auto;max-height:88dvh;color:#172a33;line-height:1.7;font-size:14px}
+#mnChat::backdrop{background:#09291f66}
+#mnChat form,.mnCompare{display:flex;gap:10px;margin-top:18px}
+#mnChat form{position:sticky;bottom:0;background:white;padding-block:8px}
+#mnChat input{min-width:0}
+.mnPrompt,.mnQuestion,.mnCompare div{background:#ecf7f2;color:#096c52;border:0;padding:12px;text-align:left;font:inherit;border-radius:12px;overflow-wrap:anywhere}
+.mnPrompt{cursor:pointer;width:100%}
+.mnQuestion{background:#096c52;color:white;margin-left:22px}
+.mnCompare div{flex:1;font-size:12px}
+.mnCompare b{display:block;font-size:22px}
+#mnAnswer :is(p,h3,h4){margin-block:10px}
