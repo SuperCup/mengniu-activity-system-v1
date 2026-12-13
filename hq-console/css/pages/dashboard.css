@@ -298,3 +298,29 @@
 [data-view=direct] .breakdowns section:nth-child(2),[data-view=direct] .cow-launch{display:none!important}
 #v-board [data-view=field] .db-wrap>:is(.fw-board-grid,.breakdowns,.tw,.cow-launch,#mnBudget,.st:not(:has(+ #mnRanks))){display:none!important}
 #v-board [data-view=field] .mnTable{max-height:65vh}
+body:has(#v-board.mnPhone.on):not(.insight-mode) :is(.mn-top,#sider,#crumb){display:none!important}
+html:has(#v-board.mnPhone.on),body:has(#v-board.mnPhone.on),body:has(#v-board.mnPhone.on) :is(.mn-body,.main,#viewRoot){
+ min-width:0!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;display:block
+}
+#v-board.mnPhone{max-width:440px;margin:auto;min-width:0;background:#f2f6f4;box-shadow:0 12px 50px #10332b18;overflow-x:clip}
+#v-board.mnPhone .db-normal{padding:0 12px 85px}
+#v-board.mnPhone .db-normal>.flex:first-child{margin:0 -12px 12px;padding:20px 14px 16px;background:#096c52;color:white;border-radius:0 0 20px 20px}
+#v-board.mnPhone .st .sub,#v-board.mnPhone .cow-launch{display:none!important}
+#v-board.mnPhone .db-normal>.flex .st{color:white;border-color:#96dfad}
+#v-board.mnPhone #mnViews{width:100%;display:flex;flex-wrap:nowrap}
+#v-board.mnPhone .mnSwitch button{padding:8px 5px;flex:1;white-space:nowrap;font-size:12px}
+#v-board.mnPhone #mnPreview{margin-left:auto}
+#v-board.mnPhone :is(.fw-board-grid,.breakdowns,.mnBudgetGrid){grid-template-columns:minmax(0,1fr)!important}
+#v-board.mnPhone :is(.db-wrap,.fw-board-analysis,.chart-box,.breakdowns,.tw,.panel){min-width:0;max-width:100%;margin-inline:0}
+#v-board.mnPhone #dbKpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#v-board.mnPhone #dbKpis .kpi{padding:12px;min-width:0}
+#v-board.mnPhone #dbKpis .kv2{font-size:clamp(15px,4.4vw,21px)}
+#v-board.mnPhone #dbKpis .kd{font-size:11px}
+#v-board.mnPhone .chart-hd{flex-wrap:wrap;gap:10px}
+#v-board.mnPhone .legend{flex-wrap:wrap;gap:6px;font-size:11px}
+#v-board.mnPhone :is(.tw,#dbTrend){overflow-x:auto}
+#v-board.mnPhone #dbTrend svg{min-width:650px}
+#v-board.mnPhone .bt{white-space:nowrap}
+#v-board.mnPhone .db-normal>.panel .inp{flex:1;min-width:112px;font-size:12px;width:118px}
+#v-board.mnPhone .db-normal>.panel .muted{width:100%}
+#v-board.mnPhone .mix-head{flex-wrap:wrap}

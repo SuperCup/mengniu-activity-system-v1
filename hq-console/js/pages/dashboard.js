@@ -650,7 +650,7 @@ function renderDbAll(){
   bindInsightDrag();
   document.getElementById('dbDateFrom').value=DB_DATE.from;
   document.getElementById('dbDateTo').value=DB_DATE.to;
-  mnViewInit();dbOrgInit();dbRefreshFiltered();
+  mnMobileInit();mnViewInit();dbOrgInit();dbRefreshFiltered();
 }
 
 /* 批次列表：由 PLANS 派生，保证与计划严格 1:1、全站只有一份批次数据 */
@@ -659,7 +659,7 @@ function renderDbAll(){
 function tplPageboard(){
   return `<div class="view" id="v-board"><section class="db-normal">
   <div class="flex" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div><div id="mnViews" class="mnSwitch"></div>
+    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div><button id="mnPreview" class="btn btn-o btn-xs" onclick="mnMobileToggle()">手机预览</button><div id="mnViews" class="mnSwitch"></div>
   </div>
   <div class="panel" style="margin-bottom:14px">
     <div class="panel-b" style="padding:12px 16px">
@@ -923,4 +923,17 @@ function mnAreaSummary(rows){
     const city=u.city;
     return `<div class="mnUnit"><b>${city} RBU</b><strong>${dbMoney(total)}</strong><p>${u.name} · ${city}子公司</p>${dbSplit(total,[58,42]).map((v,i)=>`<div>${city}${i?'南':'北'}服务所 <strong>${dbMoney(v)}</strong></div>`).join('')}</div>`;
   }).join('')||'暂无数据';
+}
+
+function mnMobileToggle(){
+  const url=new URL(location.href);
+  if(url.searchParams.has('mobile'))url.searchParams.delete('mobile');
+  else url.searchParams.set('mobile','1');
+  history.replaceState(null,'',url);
+  mnMobileInit();window.scrollTo(0,0);
+}
+function mnMobileInit(){
+  const small=new URLSearchParams(location.search).get('mobile')==='1';
+  document.getElementById('v-board').classList.toggle('mnPhone',small);
+  document.getElementById('mnPreview').textContent=small?'返回电脑端':'手机预览';
 }
