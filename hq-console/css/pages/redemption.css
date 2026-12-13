@@ -95,6 +95,11 @@ body.rd-mode #crumb{
   z-index:1;
 }
 .rd-loading.is-hidden{display:none}
+.rd-loading-tip{
+  font-size:var(--fs-sm);
+  color:var(--ink-40);
+  letter-spacing:.2px;
+}
 .rd-spin{
   width:26px;height:26px;border-radius:50%;
   border:2px solid var(--brand-20);
