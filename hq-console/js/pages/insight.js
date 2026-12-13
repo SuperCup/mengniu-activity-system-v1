@@ -119,7 +119,7 @@ function insightCard(id){
   return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${d.kind==='sampling'?'':metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
   ${d.kind==='sampling'?mnSamplingCard(d):`<p>${copy}</p>${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
   `}<details><summary>汇总数据 · 自定义表头</summary>${Object.entries(insightFields).map(([k,v])=>`<label><input type="checkbox" ${k==='act'?'disabled':''} ${!d.fields||d.fields.includes(k)?'checked':''} onchange="insightColumns(${id})" value="${k}">${v}</label>`).join('')}<div class="tw"><table class="bt">${insightRows(d)}</table></div></details>
-  <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告 · Excel</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
+  <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
 }
 function insightRows(d){
   return insightTable(d).map(row=>'<tr>'+row.map(v=>'<td>'+pnEsc(v)+'</td>').join('')+'</tr>').join('');
