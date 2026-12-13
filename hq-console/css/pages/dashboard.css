@@ -271,3 +271,7 @@
 #v-board .db-ai .tw{overflow:auto}
 #v-board .kpi .up{color:var(--brand)}
 #v-board #dbKpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#dbKpis .kd{font-size:12px;line-height:1.5}
+.mnSwitch{display:inline-flex;gap:3px;padding:4px;border-radius:9px;background:#edf4f1;flex-wrap:wrap}
+.mnSwitch button,.mnLink{font:inherit;font-size:13px;cursor:pointer;background:none;border:0;color:#38534c;padding:7px 14px;border-radius:6px}
+.mnSwitch button[aria-pressed=true]{background:#096c52;color:white}
+.mnSwitch button:hover:not([aria-pressed=true]),.mnLink:hover{background:#dcece6}

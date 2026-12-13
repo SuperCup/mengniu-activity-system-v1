@@ -31,12 +31,29 @@ function dbTrendSwitch(m){
   renderDbTrend();
 }
 
+var dbHourly=false;
+function dbTimeMode(hourly){
+  dbHourly=hourly;
+  document.querySelectorAll('#dbPeriod button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+hourly));
+  renderDbTrend();
+}
+// 按累计客流权重切分，舍入后仍与汇总一致
+function dbSplit(value,weights){
+  let last=0,sum=0,total=weights.reduce((a,b)=>a+b,0);
+  return weights.map(w=>{sum+=w;const next=Math.round(value*sum/total),n=next-last;last=next;return n});
+}
 function renderDbTrend(){
   var box=document.getElementById('dbTrend'); if(!box) return;
 
   const raw=orgRowsOf(DB_ORG),d0=new Date(DB_DATE.from+'T00:00:00');
-  const datesInScope=ORG_DAYS.filter(d=>d>=DB_DATE.from&&d<=DB_DATE.to);
-  const daily=datesInScope.map(day=>orgRoll(orgPeriod(raw,{from:day,to:day})));
+  let datesInScope=ORG_DAYS.filter(d=>d>=DB_DATE.from&&d<=DB_DATE.to);
+  let daily=datesInScope.map(day=>orgRoll(orgPeriod(raw,{from:day,to:day})));
+  if(dbHourly){
+    const weights=[2,1,1,1,2,4,11,24,36,32,30,42,56,46,32,35,48,69,83,76,63,41,20,8];
+    const r=orgRoll(dbRows()),parts=['gmv','fee','ord'].map(k=>dbSplit(r[k],weights));
+    datesInScope=weights.map((_,i)=>String(i).padStart(2,'0')+':00');
+    daily=weights.map((_,i)=>({gmv:parts[0][i],fee:parts[1][i],ord:parts[2][i]}));
+  }
   const N=daily.length,sales=daily.map(x=>x.gmv),disc=daily.map(x=>x.fee),ord=daily.map(x=>x.ord);
   if(!raw.length||N<=1){box.textContent=raw.length?'单日数据见上方核心指标':'该范围暂无核销订单';return;}
 
@@ -80,7 +97,7 @@ function renderDbTrend(){
 
   for(var q=0;q<N;q++){
     var dd=new Date(d0.getTime()+q*86400000);
-    dates.push((dd.getMonth()+1)+'-'+('0'+dd.getDate()).slice(-2));
+    dates.push(dbHourly?datesInScope[q]:(dd.getMonth()+1)+'-'+('0'+dd.getDate()).slice(-2));
   }
   for(var r=0;r<N;r+=Math.max(1,Math.ceil(N/10))){
     var xx=PL+iw*(r/(N-1));
@@ -88,7 +105,7 @@ function renderDbTrend(){
   }
 
   const stroke={gmv:'#096C52',fee:'#609C0C',ord:'#3A8975'}[DB_TREND_METRIC];
-  var svg='<svg class="svgline" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="GMV趋势">'
+  var svg='<svg class="svgline" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+({gmv:'GMV',fee:'费用花费',ord:'核销订单'}[DB_TREND_METRIC])+'趋势">'
     +'<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">'
     +'<stop offset="0%" stop-color="#096C52" stop-opacity="0.22"/>'
     +'<stop offset="100%" stop-color="#096C52" stop-opacity="0"/>'
@@ -671,7 +688,7 @@ function tplPageboard(){
           <span data-m="fee" style="cursor:pointer"><i style="background:#609C0C"></i>费用花费（元）</span>
           <span data-m="ord" style="cursor:pointer"><i style="background:#9CC4B9"></i>订单数（笔）</span>
         </div>
-        <div class="dim" style="font-size:11.8px">点击图例切换指标</div>
+        <div class="dim" style="font-size:11.8px"><div id="dbPeriod" class="mnSwitch"><button aria-pressed="true" onclick="dbTimeMode(false)">分天</button><button aria-pressed="false" onclick="dbTimeMode(true)">分时</button></div></div>
       </div>
       <div id="dbTrend"></div>
     </div>
