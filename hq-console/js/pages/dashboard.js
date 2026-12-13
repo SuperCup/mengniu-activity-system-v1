@@ -156,7 +156,8 @@ function dbBreakdown(){
   const rows=dbRows();
   for(const [dim,kind] of [['channel','ring'],['sy','bar'],['rg','bar']]){
     if(dim==='rg'&&mnView==='region'){document.getElementById('dist-rg').innerHTML=mnAreaSummary(rows);continue}
-    const data=orgGroups(rows,dim,'gmv');
+    if(dim==='rg'&&mnView==='direct')continue;
+    const data=mnDistribution(rows,dim);
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
   mnLinkRanks(rows);mnBudget();
@@ -799,7 +800,7 @@ function mnTerminal(rows,type){
   const stores=['中心广场店','万象城店','人民路店','大学路店','新城店','滨江店'];
   const names=['刘敏','王芳','陈强','李静','马丽','张伟','孙楠','郑欣','吴倩','徐杰','周芸','杨洋'];
   rows.forEach(r=>{
-    const sy=orgSys(r.sy).name,city=orgUnit(r.un).city,seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
+    const sy=mnSys(r.sy).name,city=orgUnit(r.un).city,seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
     const w=stores.map((_,i)=>[29,23,18,13,10,7][(i+seed)%6]);
     const cols={};
     for(const k of ['pv','uv','ord','gmv','added','qty']){
@@ -827,7 +828,7 @@ function mnRankRender(){
   const labels={qty:'核销件数',gmv:'GMV（元）',pv:'PV',uv:'UV',added:'新增可运营用户数',ord:'核销订单量'};
   const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(1)+'%'):'暂无';
   box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankRender()">${t}</button>`).join('')}</div>
-  <span>${mnSystem?pnEsc(orgSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
+  <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
   <div class="tw mnTable"><table class="bt"><thead><tr><th>排名</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 名次变化</th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
   <tbody>${list.map((x,i)=>{const delta=x.prev-list.filter(y=>y.gmv>x.gmv).length;return `<tr><td><b>${i+1}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,x.year)}</td><td>${growth(x.gmv,x.last)}</td>`:''}</tr>`}).join('')||'<tr><td colspan="8">该范围暂无终端数据</td></tr>'}</tbody></table></div>`;
 }
@@ -839,7 +840,7 @@ function mnPick(id=''){
 function mnLinkRanks(rows){
   mnSystem='';
   document.querySelectorAll('#dist-sy .plot-row').forEach(x=>{
-    const row=rows.find(r=>orgSys(r.sy).name===x.querySelector('span').textContent);
+    const row=rows.find(r=>mnSys(r.sy).name===x.querySelector('span').textContent);
     if(!row)return;
     x.dataset.sy=row.sy;x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-pressed','false');
     x.onclick=()=>mnPick(row.sy);
@@ -867,12 +868,34 @@ function mnSourceForBudget(){return mnRows(DB_ORG)}
 function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'华东新品派样':.22}[name]||.25}
 
 // 视角只在数据看板内生效，不修改其他模块的组织主数据
-var mnViews={hq:'总部',region:'大区'};
+var mnViews={hq:'总部',region:'大区',direct:'直营'};
 var mnView=new URLSearchParams(location.search).get('view')||'hq';
 function mnRows(filter){
-  return orgRowsOf(filter);
+  if(mnView!=='direct')return orgRowsOf(filter);
+  // 将直营样例的三组来源拆到六个零售商，限制账号不派生其他系统。
+  const split={SY01:'DR3',SY02:'DR4',SY09:'DR5'};
+  return orgRowsOf({...filter,sy:''}).filter(r=>split[r.sy]).flatMap(r=>{
+    if(accountScope().sy)return [r];
+    const parts=[{...r},{...r,sy:split[r.sy]}];
+    for(const k of ['fee','feeT','gmv','ord','pv','uv','user','newM','mem']){
+      [parts[0][k],parts[1][k]]=dbSplit(r[k],[64,36]);
+    }
+    return parts;
+  }).filter(r=>!filter.sy||r.sy===filter.sy);
 }
-function mnSys(id){return orgSys(id)}
+function mnSys(id){
+  const name={DR3:'万德隆',DR4:'百姓',DR5:'711',SY01:'大张'}[id];
+  return mnView==='direct'&&name?{id,name,type:id==='DR5'?'便利':'商超'}:orgSys(id);
+}
+function mnDistribution(rows,dim){
+  if(mnView!=='direct')return orgGroups(rows,dim,'gmv');
+  const totals=new Map();
+  for(const r of rows){
+    const s=mnSys(r.sy),name=dim==='sy'?s.name:s.type;
+    if(!totals.has(name))totals.set(name,[]);totals.get(name).push(r);
+  }
+  return [...totals].map(([name,items])=>{const r=orgRoll(items);return {...r,name,v:r.gmv}}).sort((a,b)=>b.v-a.v);
+}
 function mnViewInit(){
   if(!Object.hasOwn(mnViews,mnView))mnView='hq';
   const root=document.querySelector('#v-board .db-normal');
