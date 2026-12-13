@@ -224,6 +224,7 @@ function dbOrgRenderAct(){
 function dbOrgHint(){
   var el = document.getElementById('dbOrgHint'); if(!el) return;
   var r = orgRoll(dbRows());
+  if(mnView==='field'){el.textContent='';return}
   el.innerHTML = '当前范围：<b>' + r.n + '</b> 条组合 · GMV <b>'
     + (r.gmv / 10000).toFixed(1) + ' 万</b>';
 }
@@ -827,7 +828,7 @@ function mnRankRender(){
   const keys=mnRankType?['qty','gmv']:['pv','uv','added','ord','gmv'];
   const labels={qty:'核销件数',gmv:'GMV（元）',pv:'PV',uv:'UV',added:'新增可运营用户数',ord:'核销订单量'};
   const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(1)+'%'):'暂无';
-  box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankRender()">${t}</button>`).join('')}</div>
+  box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>mnView==='field'&&i===1?'':`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankRender()">${t}</button>`).join('')}</div>
   <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
   <div class="tw mnTable"><table class="bt"><thead><tr><th>排名</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 名次变化</th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
   <tbody>${list.map((x,i)=>{const delta=x.prev-list.filter(y=>y.gmv>x.gmv).length;return `<tr><td><b>${i+1}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,x.year)}</td><td>${growth(x.gmv,x.last)}</td>`:''}</tr>`}).join('')||'<tr><td colspan="8">该范围暂无终端数据</td></tr>'}</tbody></table></div>`;
@@ -868,7 +869,7 @@ function mnSourceForBudget(){return mnRows(DB_ORG)}
 function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'华东新品派样':.22}[name]||.25}
 
 // 视角只在数据看板内生效，不修改其他模块的组织主数据
-var mnViews={hq:'总部',region:'大区',direct:'直营'};
+var mnViews={hq:'总部',region:'大区',direct:'直营',field:'督导与导购'};
 var mnView=new URLSearchParams(location.search).get('view')||'hq';
 function mnRows(filter){
   if(mnView!=='direct')return orgRowsOf(filter);
@@ -900,6 +901,7 @@ function mnViewInit(){
   if(!Object.hasOwn(mnViews,mnView))mnView='hq';
   const root=document.querySelector('#v-board .db-normal');
   root.dataset.view=mnView;
+  root.querySelector('.st .sub').textContent=mnView==='field'?'门店与导购表现':'流量、用户与核销表现';
   const regions=ORG_REGION.filter(g=>orgRowsOf({rg:g.id}).length);
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
