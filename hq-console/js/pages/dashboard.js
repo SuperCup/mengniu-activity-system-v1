@@ -158,6 +158,7 @@ function dbBreakdown(){
     const data=orgGroups(rows,dim,'gmv');
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
+  mnLinkRanks(rows);
   const groups=orgGroups(rows,'act','gmv');
   document.getElementById('orderRanks').innerHTML=groups.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+pnEsc(r.name)+'</td><td>'+dbMoney(r.gmv)+'</td><td>'+r.ord.toLocaleString()+'</td><td>'+dbMoney(r.fee)+'</td><td>'+dbMoney(r.aov)+'</td><td>'+r.roi.toFixed(2)+'</td></tr>').join('')||'<tr><td colspan="7">暂无核销订单</td></tr>';
 }
@@ -700,8 +701,9 @@ function tplPageboard(){
     <div class="breakdowns">
       <section class="panel"><h3>渠道分布</h3><div id="dist-channel"></div></section>
       <section class="panel"><h3>大区</h3><div id="dist-rg"></div></section>
-      <section class="panel"><h3>零售商</h3><div id="dist-sy"></div></section>
+      <section class="panel"><h3>零售商 <small class="mut">点击联动下方排名</small></h3><div id="dist-sy"></div></section>
     </div>
+    <div class="st">终端表现</div><div id="mnRanks"></div>
     <div class="st">项目明细排行</div>
     <div class="tw"><table class="bt"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div>
     <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/idleB_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
@@ -787,4 +789,60 @@ function channelSummary(data){
   <div>${pnEsc(shares[0].name)}占比<strong>${shares[0].pct.toFixed(1)}%</strong>${shares[0].ord.toLocaleString()} 笔核销</div></div>
   <div class="mix-row"><span>渠道</span><span>GMV（元）</span><span>占比</span><span>ROI</span></div>
   ${shares.map(r=>`<div class="mix-row"><span><i style="background:${r.color}"></i>${pnEsc(r.name)}</span><b>${r.gmv.toLocaleString()}</b><span>${r.pct.toFixed(1)}%</span><span>${r.fee?r.roi.toFixed(2):'—'}</span></div>`).join('')}`;
+}
+
+// 终端演示明细按筛选后的项目拆分，各指标分配前后总量守恒。
+var mnRankType=0,mnSystem='',mnSort='gmv';
+function mnTerminal(rows,type){
+  const grouped=new Map(),products=['特仑苏纯牛奶','纯甄风味酸奶','蒙牛纯牛奶','每日鲜语鲜牛奶','真果粒草莓味','冠益乳原味'];
+  const stores=['中心广场店','万象城店','人民路店','大学路店','新城店','滨江店'];
+  const names=['刘敏','王芳','陈强','李静','马丽','张伟','孙楠','郑欣','吴倩','徐杰','周芸','杨洋'];
+  rows.forEach(r=>{
+    const sy=orgSys(r.sy).name,city=orgUnit(r.un).city,seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
+    const w=stores.map((_,i)=>[29,23,18,13,10,7][(i+seed)%6]);
+    const cols={};
+    for(const k of ['pv','uv','ord','gmv','added','qty']){
+      const v=k==='added'?dbNewUsers([r]):k==='qty'?Math.round(r.gmv/64):r[k];
+      cols[k]=dbSplit(v,w);
+    }
+    stores.forEach((store,i)=>{
+      const branch=sy+' · '+city+store;
+      const name=type===1?products[(i+2*seed)%6]:type===2?names[(seed+i)%names.length]+' · '+branch:branch;
+      const item=grouped.get(name)||{name};
+      for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
+      grouped.set(name,item);
+    });
+  });
+  const items=[...grouped.values()];
+  items.forEach((x,i)=>{x.last=Math.round(x.gmv*[.74,1.16,.95,1.42,.83,.9][i%6]);x.year=Math.round(x.gmv*[.81,.92,1.04,.76][i%4])});
+  items.sort((a,b)=>b.last-a.last).forEach((x,i)=>x.prev=i);
+  return items.sort((a,b)=>b[mnSort]-a[mnSort]);
+}
+function mnRankRender(){
+  const box=document.getElementById('mnRanks');if(!box)return;
+  const rows=dbRows().filter(r=>!mnSystem||r.sy===mnSystem);
+  const list=mnTerminal(rows,mnRankType),guide=mnRankType===2;
+  const keys=mnRankType?['qty','gmv']:['pv','uv','added','ord','gmv'];
+  const labels={qty:'核销件数',gmv:'GMV（元）',pv:'PV',uv:'UV',added:'新增可运营用户数',ord:'核销订单量'};
+  const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(1)+'%'):'暂无';
+  box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankRender()">${t}</button>`).join('')}</div>
+  <span>${mnSystem?pnEsc(orgSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
+  <div class="tw mnTable"><table class="bt"><thead><tr><th>排名</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 名次变化</th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
+  <tbody>${list.map((x,i)=>{const delta=x.prev-list.filter(y=>y.gmv>x.gmv).length;return `<tr><td><b>${i+1}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,x.year)}</td><td>${growth(x.gmv,x.last)}</td>`:''}</tr>`}).join('')||'<tr><td colspan="8">该范围暂无终端数据</td></tr>'}</tbody></table></div>`;
+}
+function mnPick(id=''){
+  mnSystem=mnSystem===id?'':id;
+  document.querySelectorAll('#dist-sy .plot-row').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sy===mnSystem));
+  mnRankRender();
+}
+function mnLinkRanks(rows){
+  mnSystem='';
+  document.querySelectorAll('#dist-sy .plot-row').forEach(x=>{
+    const row=rows.find(r=>orgSys(r.sy).name===x.querySelector('span').textContent);
+    if(!row)return;
+    x.dataset.sy=row.sy;x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-pressed','false');
+    x.onclick=()=>mnPick(row.sy);
+    x.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();x.click()}};
+  });
+  mnRankRender();
 }

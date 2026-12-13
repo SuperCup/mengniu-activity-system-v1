@@ -275,3 +275,11 @@
 .mnSwitch button,.mnLink{font:inherit;font-size:13px;cursor:pointer;background:none;border:0;color:#38534c;padding:7px 14px;border-radius:6px}
 .mnSwitch button[aria-pressed=true]{background:#096c52;color:white}
 .mnSwitch button:hover:not([aria-pressed=true]),.mnLink:hover{background:#dcece6}
+.mnHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:#49635c}
+#dist-sy .plot-row{cursor:pointer;border-radius:5px;padding:3px 5px}
+#dist-sy .plot-row:hover,#dist-sy .plot-row[aria-pressed=true]{background:#dff3eb;box-shadow:0 0 0 1px #37927a}
+#mnRanks .mnTable{max-height:370px;overflow:auto}
+.mnTable thead th{position:sticky;top:0;background:#edf5f2;z-index:1}
+.mnTable .bt :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.mnTable .mnLink{padding:0;font-weight:600}
+.mnTable tbody tr:nth-child(-n+3) b{color:#096c52}
