@@ -1,0 +1,101 @@
+/* =============================================================================
+ * pages/redemption.css — 核销数据看板（独立看板内嵌页）
+ *
+ * 该看板是独立的完整页面（自带 ECharts + 内联数据 + 自己的 :root 变量），
+ * 其变量名与主站 tokens 同名（--ink/--bg/--card/--line）但色值不同，
+ * 直接内联会污染全站样式。因此用 iframe 做样式与脚本隔离，
+ * 本文件只负责「宿主侧」的外框自适应。
+ *
+ * 高度策略（踩过的坑）：
+ *   主站 .mn-body / .wrap / .main 都带 min-height:896px（--min-h）。
+ *   看板内部有 position:fixed 的抽屉/遮罩，iframe 必须是「视口高 + 内部滚动」，
+ *   否则抽屉会被拉成 8000 多像素。于是本页把 min-height 归零、让 .mn-body
+ *   按 100vh 收口，iframe 精确填满剩余高度 —— 避免外层滚动条与内部滚动条
+ *   叠成「双层滚动」。
+ *
+ * 作用域用 body.rd-mode（由 router 在进入/离开本页时增删），
+ * 不用 :has()，兼容性更稳、也不依赖选择器支持度。
+ * ========================================================================== */
+
+/* ---------- 外框：满宽满高 ---------- */
+body.rd-mode .mn-body{
+  min-height:calc(100vh - var(--top));
+  height:calc(100vh - var(--top));
+  overflow:hidden;
+}
+body.rd-mode .main{
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+}
+body.rd-mode #viewRoot{
+  padding:0;
+  min-height:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+body.rd-mode .crumb{padding-left:24px}
+
+#v-redemption.on{
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+}
+
+.rd-shell{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+}
+
+/* 看板自带深红金头部；顶部贴一条细的品牌色分隔，视觉上完成与主站的过渡 */
+.rd-shell::before{
+  content:"";
+  position:absolute;inset:0 0 auto;height:3px;z-index:2;
+  background:linear-gradient(90deg,var(--brand) 0%,var(--brand-60) 38%,transparent 100%);
+  pointer-events:none;
+}
+
+.rd-frame{
+  display:block;
+  flex:1 1 auto;
+  width:100%;
+  height:100%;
+  min-height:0;
+  border:0;
+  background:var(--bg);
+  color-scheme:normal;
+}
+
+/* ---------- 加载态 ---------- */
+.rd-loading{
+  position:absolute;inset:0;
+  display:grid;place-content:center;justify-items:center;gap:12px;
+  background:var(--bg);
+  color:var(--ink-60);
+  font-size:var(--fs-base);
+  z-index:1;
+}
+.rd-loading.is-hidden{display:none}
+.rd-spin{
+  width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--brand-20);
+  border-top-color:var(--brand);
+  animation:rd-spin .8s linear infinite;
+}
+@keyframes rd-spin{to{transform:rotate(360deg)}}
+
+/* ---------- 窄屏：主站侧栏折叠，看板照常填满 ---------- */
+@media (max-width:960px){
+  body.rd-mode .crumb{padding-left:14px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .rd-spin{animation-duration:2.4s}
+}

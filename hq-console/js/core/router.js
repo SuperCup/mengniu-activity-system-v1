@@ -129,6 +129,11 @@ function go(id, el, keepEdit){
   if(id === 'v-home' && typeof renderTodos === 'function'){ try{ renderTodos(); }catch(e){} }
   if(id === 'v-board' && typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
   if(id === 'v-screen' && typeof renderScrAll === 'function'){ try{ renderScrAll(); }catch(e){} }
+  /* 核销数据看板：iframe 内是独立页面，重进时让内部图表按当前宽度重算 */
+  if(id === 'v-redemption' && typeof rdBindFrame === 'function'){ try{ rdBindFrame(); rdResize(); }catch(e){} }
+  /* 该页需满宽满高（主站 --min-h 896px 会撑出双层滚动），
+     用 body.rd-mode 开关，离开时必须摘掉，否则会污染其它页面的高度 */
+  document.body.classList.toggle('rd-mode', id === 'v-redemption');
   if(id === 'v-goal')renderGoalPage();
   if(id==='v-cdp'){
     cdpInit(!!el);
@@ -235,6 +240,7 @@ MT.ICONS = {
   'v-sku': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 1.9 5.4 2.6L8 7.1 2.6 4.5z"/><path d="m2.6 8 5.4 2.6L13.4 8"/><path d="m2.6 11.4 5.4 2.6 5.4-2.6"/></svg>',
   'v-vendor': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3" width="12.4" height="8.2" rx="1.2"/><path d="M5.6 13.6h4.8"/><path d="M8 11.2v2.4"/></svg>',
   'v-screen': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.6" width="12.4" height="8" rx="1.2"/><path d="M5.4 13.4h5.2"/><path d="M8 10.6v2.8"/><path d="M4.4 7.8l2.2-2.2 1.8 1.6 2.4-2.8"/></svg>',
+  'v-redemption': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.9" y="2.4" width="12.2" height="11.2" rx="1.4"/><path d="M1.9 6.1h12.2"/><path d="M5.4 2.4v3.7M10.6 2.4v3.7"/><path d="M4.6 9.1h2.2M4.6 11.4h4.6"/></svg>',
   'v-goal': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r="0.9" fill="currentColor" stroke="none"/></svg>',
   'v-cdp': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.4"/><path d="M8 2v2.2M8 11.8V14M2 8h2.2M11.8 8H14"/></svg>',
   'v-vendor-mail': '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.2"/><path d="m2.4 4.2 5.6 4.5 5.6-4.5"/></svg>'

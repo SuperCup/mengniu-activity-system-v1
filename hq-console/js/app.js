@@ -52,6 +52,8 @@
     safe(window.goalLoad,           'goalLoad');
     safe(window.renderScrAll,       'renderScrAll');
     safe(window.renderGoalPage,     'renderGoalPage');
+    /* 核销数据看板：iframe 隔离，装载完成后撤掉遮罩 */
+    safe(window.rdBindFrame,        'rdBindFrame');
 
     /* 默认进入「工作台」；带 #v-xxx 时直达对应模块 */
     go(MT.fromHash('v-home'));
