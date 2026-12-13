@@ -37,6 +37,18 @@ body.rd-mode #viewRoot{
 }
 body.rd-mode .crumb{padding-left:24px}
 
+/* 面包屑还原为普通流式定位。
+   operation.css 里有全局的 #crumb{position:sticky;top:var(--top)}，
+   本页把 .main 设成 overflow:hidden 后，.main 成了 sticky 的滚动容器，
+   面包屑会被顶到距 .main 顶 56px 处（实测 top 从 56 变成 112），
+   于是「压住 iframe 顶部的 h1」+「上方露出 56px 空白」两个症状同时出现。
+   本页外层不滚动（滚动发生在 iframe 内部），sticky 毫无意义，直接取消。 */
+body.rd-mode #crumb{
+  position:static;
+  top:auto;
+  flex:0 0 auto;
+}
+
 #v-redemption.on{
   display:flex;
   flex-direction:column;
