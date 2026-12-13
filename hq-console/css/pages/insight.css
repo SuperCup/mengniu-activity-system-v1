@@ -87,3 +87,11 @@
 @media(max-width:1120px){#v-board .db-normal{padding-right:36px}#v-board .db-normal .kpi .kv2{font-size:15px}#v-board .cow-launch{right:3px}}
 @media(max-height:760px){.ai-examples{margin-top:10px}.ai-examples button{padding:12px;gap:6px}.ai-welcome p{margin:5px 0}}
 
+.mnSamples{padding:6px 0;color:#233d38}
+.mnSamples section{display:grid;grid-template-columns:minmax(85px,25%) 1fr;align-items:center;border-top:1px solid #e5eeea;padding:12px 0;font-size:13px}
+.mnSamples section>div>div{position:relative;padding-right:76px;height:21px;display:flex;align-items:center}
+.mnSamples section i{height:10px;border-radius:3px;background:#096c52}
+.mnSamples section>div>div+div i{background:#76b497}
+.mnSamples section b{position:absolute;right:0;font-variant-numeric:tabular-nums}
+.mnKeys{display:flex;gap:24px;color:#096c52;margin:14px 0}
+.mnKeys span+span{color:#468567}

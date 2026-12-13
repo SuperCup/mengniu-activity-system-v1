@@ -49,6 +49,7 @@ function insightChips(key,st){
     if(names.includes(launchAct))chips.push('对比周年庆与纯甄新品派样的 ROI');
   }
   if(!chips.length)chips.push('按项目看GMV','各系统核销订单','按项目看流量');
+  if(key==='board'&&names.includes(launchAct)&&names.includes('华东新品派样'))chips.push('生成两次派样活动的对比报表');
   return chips;
 }
 function insightWelcome(key){
@@ -69,6 +70,7 @@ function insightWelcome(key){
   return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择下方问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
 }
 function insightAnswer(q,st,key){
+  if(key==='board'&&/派样/.test(q)&&/对比|比较/.test(q))return mnSampling();
   if(!/核销率|新老|两档|费用进度|费用直达|对比.*周年庆|周年庆.*对比/.test(q))return;
   const fail=html=>({html:'<div class="aia-note">'+html+'</div>'});
   const rest=q.replace(/帮我|看下|看一下|河南大区|这档|那档|大张实业|大张系统|大张|周年庆|销量|GMV|核销率|费用进度|流量|费用直达漏斗|能不能在中秋前再冲一波|生成|门店|柱状图|新老会员|新老客|占比|饼状图|饼图|对比|两档|项目|ROI|差异|纯甄新品派样|新品派样|诊断|会员拉新|订单|请|查看|按|拆分|和|与|的|[，、。？?·\s]/gi,'');
@@ -97,7 +99,7 @@ function insightAnswer(q,st,key){
 }
 function insightPlots(d){
   const r=d.rows[0];
-  if(d.kind==='compare')return ['roi','newM'].map((k,i)=>({title:i?'会员拉新':'ROI',dim:'act',sheet:i?'会员拉新':'ROI',chart:'bar',rows:d.rows.map(x=>({name:x.act,v:x[k]})).sort((a,b)=>b.v-a.v)}));
+  if(d.kind==='compare'||d.kind==='sampling')return ['roi','newM'].map((k,i)=>({title:i?'会员拉新':'ROI',dim:'act',sheet:i?'会员拉新':'ROI',chart:'bar',rows:d.rows.map(x=>({name:x.act,v:x[k]})).sort((a,b)=>b.v-a.v)}));
   const pie={title:'新老会员占比',dim:'member',chart:'pie',sheet:'会员',rows:[{name:'新会员',v:r.newM},{name:'老会员',v:r.mem-r.newM}]};
   if(r.act!==festival)return [pie];
   return [{title:'门店核销率（%）',dim:'store',chart:'bar',sheet:'门店',rows:ANNIVERSARY_STORES.map(([name,n,m])=>({name,v:+(100*m/n).toFixed(2)}))},pie];
@@ -114,9 +116,9 @@ function insightCard(id){
   const metrics=compare?d.rows.map(x=>[x.act+' ROI',x.roi]):[['GMV',n(r.gmv)+' 元'],rate?['核销率',rate]:['会员拉新',n(r.newM)],['费用进度',r.progress]];
   const copy=d.kind==='charts'?`${r.act}共领券 ${n(ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0))} 张，核销 ${n(r.ord)} 笔。盛德美店与洛宁店的核销率相差 ${(plots[0].rows[0].v-plots[0].rows.at(-1).v).toFixed(1)} 个百分点。参与会员 ${n(r.mem)} 人，其中新会员占 ${(r.newM/r.mem*100).toFixed(1)}%。`:compare?d.rows.map(x=>`${x.act}费用目标 ${x.target/10000} 万元，已用 ${x.progress}，GMV ${n(x.gmv)} 元，拉新 ${n(x.newM)} 人。`).join('<br>'):
     `领券页 PV ${n(r.pv)}，UV ${n(r.uv)}，核销订单 ${n(r.ord)} 笔。已用费用 ${n(r.fee)} 元，剩余 ${n(r.target-r.fee)} 元，ROI ${r.roi}。${rate?'盛德美店核销率最高，建议优先核对洛宁店领券后的使用情况。':''}`;
-  return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
-  <p>${copy}</p>${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
-  <details><summary>汇总数据 · 自定义表头</summary>${Object.entries(insightFields).map(([k,v])=>`<label><input type="checkbox" ${k==='act'?'disabled':''} ${!d.fields||d.fields.includes(k)?'checked':''} onchange="insightColumns(${id})" value="${k}">${v}</label>`).join('')}<div class="tw"><table class="bt">${insightRows(d)}</table></div></details>
+  return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${d.kind==='sampling'?'':metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
+  ${d.kind==='sampling'?mnSamplingCard(d):`<p>${copy}</p>${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
+  `}<details><summary>汇总数据 · 自定义表头</summary>${Object.entries(insightFields).map(([k,v])=>`<label><input type="checkbox" ${k==='act'?'disabled':''} ${!d.fields||d.fields.includes(k)?'checked':''} onchange="insightColumns(${id})" value="${k}">${v}</label>`).join('')}<div class="tw"><table class="bt">${insightRows(d)}</table></div></details>
   <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告 · Excel</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
 }
 function insightRows(d){
@@ -204,4 +206,27 @@ function bindInsightDrag(){
     if(e.detail&&(el.dataset.dragged||drag?.moved)){e.stopImmediatePropagation();e.preventDefault()}
   },true);
   window.addEventListener('resize',()=>{if(el.style.left&&el.offsetWidth)moveTo(el.offsetLeft,el.offsetTop)});
+}
+
+// 两次派样使用完整周期的项目样本，保留原汇总表及 Excel 生成流程
+function mnSampling(){
+  const names=['纯甄新品派样','华东新品派样'];
+  const rows=names.map(name=>dbRows().find(r=>r.act===name));
+  if(rows.some(r=>!r)||DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1))
+    return {html:'<div class="aia-note">对比需要纯甄新品派样和华东新品派样的完整周期数据。请返回总部看板，重置筛选后再查询。</div>'};
+  const data=rows.map((r,i)=>{
+    const target=goalOf(r.act)?.items.find(x=>x.type==='fee')?.target||r.feeT;
+    return {...r,target,roi:+(r.gmv/r.fee).toFixed(2),progress:(100*r.fee/target).toFixed(1)+'%',added:dbNewUsers([r]),samples:[16200,18400][i],repeat:[18.6,21.4][i]};
+  });
+  const d={kind:'sampling',title:'两次派样活动对比报表',rows:data,scope:names.join(' / '),date:AI_DATE_RANGE.label};
+  const id=AI_REPORTS.push(d)-1;
+  return {id,scope:aiNewScope(),html:insightCard(id)};
+}
+function mnSamplingCard(d){
+  const [a,b]=d.rows;
+  const items=[['pv','PV'],['uv','UV'],['added','新增可运营用户数'],['samples','派样数量（份）'],['repeat','复购率']];
+  return `<div class="mnSamples"><p><b>华东新品派样</b>比纯甄多派样 ${dbFmt(b.samples-a.samples)} 份，复购率高 ${(b.repeat-a.repeat).toFixed(1)} 个百分点。</p>
+  <div class="mnKeys"><span>● ${pnEsc(a.act)}</span><span>● ${pnEsc(b.act)}</span></div>
+  ${items.map(([k,label])=>`<section><strong>${label}</strong><div>${[a,b].map(x=>`<div><i style="width:${100*x[k]/Math.max(a[k],b[k],1)}%"></i><b>${k==='repeat'?x[k]+'%':dbFmt(x[k])}</b></div>`).join('')}</div></section>`).join('')}
+  <small>复购率按派样后 14 天内再次购买的用户占比计算。各指标分别按两次中的较高值绘制。</small></div>`;
 }
