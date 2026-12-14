@@ -295,23 +295,26 @@
 .mnTable .bt :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 .mnTable .mnLink{padding:0;font-weight:600}
 .mnTable .mnTopRank{color:#096c52}
-#mnBudget{margin:20px 0;padding:20px}
-.mnBudgetGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;max-height:228px;overflow:auto}
-.mnBudgetGrid article{border:1px solid #dde9e4;border-radius:10px;padding:14px;font-size:13px;background:white}
-.mnBudgetGrid b{float:right;border-left:4px solid var(--tone);padding-left:6px}
-.mnBudgetGrid article div{background:#e9f1ee;border-radius:8px;margin:12px 0 7px}
-.mnBudgetGrid i{display:block;height:7px;border-radius:8px}
-.mnBudgetGrid small{font-size:12px;color:#546961}
+#mnProjectRanks :is(.mnCostCol,.mnCostCell){min-width:155px}
+.mnCost{--progress:#098258;--tint:#e6f6ee;font-variant-numeric:tabular-nums}
+.mnCost[data-tone=fast]{--progress:#be3e38;--tint:#fbecea}
+.mnCost[data-tone=slow]{--progress:#a6750b;--tint:#fff4d7}
+.mnCostTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mnCostState{border-radius:100px;padding:2px 7px;color:var(--progress);background:var(--tint);font-size:11px;font-weight:650;white-space:nowrap}
+.mnCostBar{height:5px;margin:5px 0;background:#e9f0ed;border-radius:8px;overflow:hidden}
+.mnCostBar i{display:block;height:100%;background:var(--progress);border-radius:8px}
+.mnCost small{display:block;color:#52675f;font-size:11px;white-space:nowrap}
 #mnArea:empty{display:none}
 #v-board [data-view=region] #dist-rg{display:block}
 .mnUnit{width:100%;background:#f2f8f5;border-radius:10px;padding:13px 15px;margin:8px 0;line-height:1.6;font-size:13px}
-.mnUnit :is(header,p,div){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mnUnit :is(header,p,[data-org-level=office]){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .mnUnit strong{color:#096c52;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mnUnit p{margin:8px 0 3px;border-top:1px solid #dce8e1;padding:6px 0 0;font-weight:600}
-.mnUnit div{padding:3px 0 3px 12px;color:#49635c}
+.mnUnit [data-org-level=office]{padding:3px 0 3px 12px;color:#49635c}
+.mnOrgCaption{font-size:12px;color:#52675f}
 #v-board [data-view=direct] .breakdowns{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-view=direct] .breakdowns section:nth-child(2),[data-view=direct] .cow-launch{display:none!important}
-#v-board [data-view=field] .db-wrap>:is(.fw-board-grid,.breakdowns,.tw,.cow-launch,#mnBudget,#mnProjectRanks,.st:not(:has(+ #mnRanks))){display:none!important}
+#v-board [data-view=field] .db-wrap>:is(.fw-board-grid,.breakdowns,.tw,.cow-launch,#mnProjectRanks,.st:not(:has(+ #mnRanks))){display:none!important}
 #v-board #dbKpis .kpi:first-child .kd{color:#e4fff6}
 body:has(#v-board.on) .drawer:not(.on){box-shadow:none}
 #v-board .db-normal>.flex:first-child{align-items:center!important}
@@ -328,7 +331,7 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #v-board .db-normal>.flex .st{color:white;border-color:#96dfad}
 #v-board #mnViews{width:100%;display:flex;flex-wrap:nowrap}
 #v-board .mnSwitch button{padding:8px 5px;flex:1;white-space:nowrap;font-size:12px}
-#v-board :is(.fw-board-grid,.breakdowns,.mnBudgetGrid){grid-template-columns:minmax(0,1fr)!important}
+#v-board :is(.fw-board-grid,.breakdowns){grid-template-columns:minmax(0,1fr)!important}
 #v-board :is(.db-wrap,.fw-board-analysis,.chart-box,.breakdowns,.tw,.panel){min-width:0;max-width:100%;margin-inline:0}
 #v-board #dbKpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #dbKpis .kpi:nth-child(even) .dbKpiDef{left:auto;right:-8px}

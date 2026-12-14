@@ -201,7 +201,7 @@ function dbBreakdown(){
     const data=mnDistribution(rows,dim);
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
-  mnLinkRanks(rows);mnBudget();
+  mnLinkRanks(rows);
   mnProjectRankPage=1;
   mnProjectRankRender(rows);
 }
@@ -217,7 +217,11 @@ function mnProjectRankRender(rows=dbRows()){
   const pages=Math.max(1,Math.ceil(groups.length/MN_RANK_PAGE_SIZE));
   mnProjectRankPage=Math.max(1,Math.min(mnProjectRankPage,pages));
   const offset=(mnProjectRankPage-1)*MN_RANK_PAGE_SIZE;
-  document.getElementById('orderRanks').innerHTML=groups.slice(offset,offset+MN_RANK_PAGE_SIZE).map((r,i)=>'<tr><td>'+(offset+i+1)+'</td><td>'+pnEsc(r.name)+'</td><td>'+dbMoney(r.gmv)+'</td><td>'+r.ord.toLocaleString()+'</td><td>'+dbMoney(r.fee)+'</td><td>'+dbMoney(r.aov)+'</td><td>'+r.roi.toFixed(2)+'</td></tr>').join('')||'<tr><td colspan="7">暂无核销订单</td></tr>';
+  const budgets=mnProjectBudgets();
+  document.getElementById('orderRanks').innerHTML=groups.slice(offset,offset+MN_RANK_PAGE_SIZE).map((r,i)=>
+    `<tr><td>${offset+i+1}</td><td>${pnEsc(r.name)}</td><td>${dbMoney(r.gmv)}</td><td>${r.ord.toLocaleString()}</td>
+    <td>${dbMoney(r.fee)}</td><td class="mnCostCell">${mnCostCell(budgets.get(r.name))}</td><td>${dbMoney(r.aov)}</td><td>${r.roi.toFixed(2)}</td></tr>`
+  ).join('')||'<tr><td colspan="8">暂无核销订单</td></tr>';
   document.getElementById('mnProjectRankNav').innerHTML=mnPager('项目明细排行分页',mnProjectRankPage,pages,'mnProjectRankTurn');
 }
 
@@ -763,8 +767,8 @@ function tplPageboard(){
       <section class="panel"><h3>零售商 <small class="mut">点击联动下方排名</small></h3><div id="dist-sy"></div></section>
     </div>
     <div class="st">终端表现</div><div id="mnRanks"></div>
-    <section id="mnBudget" class="panel"></section><div class="st" id="mnProjectRankTitle">项目明细排行</div>
-    <div id="mnProjectRanks"><div class="tw"><table class="bt" aria-labelledby="mnProjectRankTitle"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div><div id="mnProjectRankNav"></div></div>
+    <div class="st" id="mnProjectRankTitle">项目明细排行</div>
+    <div id="mnProjectRanks"><div class="tw"><table class="bt" aria-labelledby="mnProjectRankTitle"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th class="mnCostCol" title="从统计起点累计至筛选截止日，累计费用除以项目预算；与计划偏差超过 5 个百分点标记过快或过慢。">费用进度／状态</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div><div id="mnProjectRankNav"></div></div>
     <button class="mnAskEntry btn btn-p" onclick="openInsight(true,true)">✦　AI 问答</button>
     <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/niu-mengmeng-idle_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
   </div></section>
@@ -932,21 +936,26 @@ function mnLinkRanks(rows){
   mnRankRender();
 }
 
-function mnBudget(){
-  // 全期预算固定，按所选截止日计算累计执行与计划偏差
-  const base=mnSourceForBudget(),through=orgPeriod(base,{from:ORG_DAYS[0],to:DB_DATE.to});
-  const expected=(ORG_DAYS.indexOf(DB_DATE.to)+1)/ORG_DAYS.length;
-  const cards=orgGroups(through,'act','fee').map(r=>{
-    const target=orgRoll(base.filter(x=>x.act===r.name)).feeT;
-    if(!target)return '';
-    const pct=100*r.fee/target;
-    const planned=100*expected*mnTargetPace(r.name);
-    const [state,color]=pct>planned+5?['过快','#be3e38']:pct<planned-5?['过慢','#e3ae20']:['正常','#098258'];
-    return `<article><strong>${pnEsc(r.name)}</strong><b style="--tone:${color}">${state} · ${pct.toFixed(1)}%</b><div><i style="background:${color};width:${Math.min(100,pct)}%"></i></div><small>${dbMoney(r.fee)} / ${dbMoney(target)}　计划 ${planned.toFixed(1)}%</small></article>`;
-  });
-  document.getElementById('mnBudget').innerHTML=`<div class="mnHead"><strong>费用使用进度 · 截至 ${DB_DATE.to}</strong><span>累计花费 / 项目预算　偏离计划超过 5 个百分点预警</span></div><div class="mnBudgetGrid">${cards.join('')||'暂无预算数据'}</div>`;
+function mnProjectBudgets(){
+  // 当前范围的全期预算固定，费用进度按起点到筛选截止日的累计费用计算。
+  const base=mnRows(DB_ORG),from=ORG_DAYS[0],to=DB_DATE.to;
+  const through=new Map(orgGroups(orgPeriod(base,{from,to}),'act','fee').map(r=>[r.name,r.fee]));
+  const expected=(ORG_DAYS.indexOf(to)+1)/ORG_DAYS.length;
+  return new Map(orgGroups(base,'act','fee').map(r=>{
+    const target=r.feeT;if(!target)return [r.name,null];
+    const fee=through.get(r.name)||0,pct=100*fee/target,planned=100*expected*mnTargetPace(r.name);
+    const [state,tone]=pct>planned+5?['过快','fast']:pct<planned-5?['过慢','slow']:['正常','normal'];
+    return [r.name,{fee,target,pct,planned,state,tone}];
+  }));
 }
-function mnSourceForBudget(){return mnRows(DB_ORG)}
+function mnCostCell(b){
+  if(!b)return '<span class="mut">暂无预算</span>';
+  const pct=b.pct.toFixed(1)+'%',planned=b.planned.toFixed(1)+'%',width=Math.max(0,Math.min(100,b.pct));
+  const help=`截至 ${DB_DATE.to}：累计 ${dbMoney(b.fee)} / 预算 ${dbMoney(b.target)}，计划进度 ${planned}`;
+  return `<div class="mnCost" data-tone="${b.tone}" title="${help}"><div class="mnCostTop"><b>${pct}</b><span class="mnCostState">${b.state}</span></div>
+    <div class="mnCostBar" role="progressbar" aria-label="累计费用使用率" aria-valuetext="${pct}，${b.state}，计划 ${planned}" aria-valuenow="${width}"><i style="width:${width}%"></i></div>
+    <small>${dbMoney(b.fee)} / ${dbMoney(b.target)}</small></div>`;
+}
 // 样例排期按项目设置截止日计划使用比例
 function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'华东新品派样':.22}[name]||.25}
 
@@ -984,7 +993,7 @@ function mnViewInit(){
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
   document.getElementById('mnArea').innerHTML=mnView==='region'?`<select class="inp" aria-label="选择大区" onchange="dbOrgChange('rg',this.value)">${regions.map(g=>`<option value="${g.id}" ${g.id===DB_ORG.rg?'selected':''}>${g.name}</option>`).join('')}</select>`:'';
-  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?'组织贡献 · GMV':'大区';
+  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?'RBU / UBA 组织贡献':'大区';
 }
 function mnSwitchView(view){
   mnView=view;mnRankType=0;mnSort='gmv';
@@ -1015,6 +1024,14 @@ function mnAreaSummary(rows){
     if(!companies.has(p.company))companies.set(p.company,[]);
     companies.get(p.company).push(p);
   }
-  return [...rb].map(([rbu,companies])=>`<div class="mnUnit"><header><b>${pnEsc(rbu)}</b><strong>${dbMoney([...companies.values()].flat().reduce((n,p)=>n+p.gmv,0))}</strong></header>
-    ${[...companies].map(([company,offices])=>`<p>${pnEsc(company)}<strong>${dbMoney(offices.reduce((n,p)=>n+p.gmv,0))}</strong></p>${offices.map(p=>`<div>${pnEsc(p.name)} <strong>${dbMoney(p.gmv)}</strong></div>`).join('')}`).join('')}</div>`).join('')||'暂无数据';
+  if(!rb.size)return '暂无组织数据';
+  const total=parts=>dbMoney(parts.reduce((n,p)=>n+p.gmv,0));
+  return `<div class="mnOrgCaption">按 RBU、UBA（含子公司）及服务所查看 GMV</div>`+
+    [...rb].map(([rbu,companies])=>`<article class="mnUnit" data-org-level="rbu">
+      <header><b>${pnEsc(rbu)}</b><strong>${total([...companies.values()].flat())}</strong></header>
+      ${[...companies].map(([company,offices])=>`<div data-org-level="uba" class="mnUba">
+        <p><b>${pnEsc(company)}</b><strong>${total(offices)}</strong></p>
+        ${offices.map(p=>`<div data-org-level="office"><span>${pnEsc(p.name)}</span><strong>${dbMoney(p.gmv)}</strong></div>`).join('')}
+      </div>`).join('')}
+    </article>`).join('');
 }
