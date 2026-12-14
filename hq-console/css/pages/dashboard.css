@@ -394,3 +394,20 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
   font-variant-numeric:tabular-nums;text-align:right
 }
 #mnRanks .mnTable .bt .mnGuideStore{text-align:left;min-width:150px;white-space:nowrap}
+
+#v-board .retail-more{display:none}
+#v-board .db-normal[data-view="hq"] .retail-more{display:inline-flex;float:right;color:#096c52;font-size:13px;font-weight:600;line-height:22px;border:0;background:none;cursor:pointer;padding:0}
+#v-board .retail-more:hover{text-decoration:underline}
+#v-retail-detail .retail-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+#v-retail-detail .st{margin:0}
+#retailSearch{max-width:240px}
+#retailScope{font-size:13px;color:#536b63}
+.retail-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 22px}
+.retail-metrics div{border-radius:10px;background:#f1f8f5;padding:16px;color:#49685d;font-size:13px}
+.retail-metrics strong{display:block;color:#075e47;font-size:clamp(16px,1.3vw,22px);margin-top:7px}
+#retailResults{font-variant-numeric:tabular-nums}
+#retailResults .tw{overflow:auto}
+#retailResults :is(th,td){text-align:right;white-space:nowrap;padding:16px 12px}
+#retailResults :is(th,td):nth-child(-n+2){text-align:left}
+#retailResults td:nth-child(8){font-weight:650;color:#08664d}
+#retailResults .mnRankPager{margin-top:20px}

@@ -771,7 +771,7 @@ function tplPageboard(){
     <div class="breakdowns">
       <section class="panel"><h3>渠道分布</h3><div id="dist-channel"></div></section>
       <section class="panel"><h3>大区</h3><div id="dist-rg"></div></section>
-      <section class="panel"><h3>零售商 <small class="mut">点击联动下方排名</small></h3><div id="dist-sy"></div></section>
+      <section class="panel"><h3>零售商 <small class="mut">点击联动下方排名</small><button class="retail-more" onclick="mnRetailOpen()">查看更多 ›</button></h3><div id="dist-sy"></div></section>
     </div>
     <div class="st">终端表现</div><div id="mnRanks"></div>
     <div class="st" id="mnProjectRankTitle">项目明细排行</div>
@@ -1069,4 +1069,60 @@ function mnRbuDistribution(rows){
     }
   }
   return [...totals].map(([name,v])=>({name,v})).sort((a,b)=>b.v-a.v);
+}
+
+/* 总部零售商核销明细，沿用看板数据范围和终端拆分口径。 */
+MT.definePage({
+  id:'v-retail-detail',parent:'v-board',nav:false,group:'数据分析',
+  title:'零售商核销明细',crumb:'数据分析 / 数据看板 / 零售商核销明细',
+  template:()=>`<div class="view" id="v-retail-detail">
+    <div class="retail-head"><div class="st">零售商核销明细</div>
+      <button class="btn btn-o" onclick="mnRetailBack()">返回数据看板</button></div>
+    <section class="panel"><div class="retail-head"><span id="retailScope"></span>
+      <input class="inp" id="retailSearch" type="search" placeholder="搜索零售商" aria-label="搜索零售商" oninput="mnRetailPage=1;mnRetailRender()"></div>
+      <div id="retailResults" aria-live="polite"></div>
+    </section></div>`
+});
+var mnRetailPage=1,mnRetailScroll=null;
+function mnRetailOpen(){
+  if(mnView!=='hq')return;
+  mnRetailScroll=window.scrollY;
+  const url=new URL(location.href);
+  for(const [k,v] of Object.entries({...DB_ORG,...DB_DATE,view:'hq'}))
+    v?url.searchParams.set(k,v):url.searchParams.delete(k);
+  url.hash='v-board';
+  if(url.protocol!=='file:')history.replaceState(history.state,'',url);
+  location.hash='v-retail-detail';
+}
+function mnRetailBack(){
+  if(mnRetailScroll!==null)history.back();
+  else go('v-board');
+}
+function mnRetailInit(){
+  mnRetailPage=1;
+  document.getElementById('retailSearch').value='';
+  document.getElementById('retailScope').textContent=['核销时间 '+DB_DATE.from+' 至 '+DB_DATE.to,
+    mnSys(DB_ORG.sy)?.name||'全部零售商',DB_ORG.act||'全部项目'].join('　·　');
+  mnRetailRender();
+}
+function mnRetailTurn(delta){mnRetailPage+=delta;mnRetailRender()}
+function mnRetailRender(){
+  const term=document.getElementById('retailSearch').value.trim().toLowerCase();
+  const rows=dbRows().filter(r=>mnSys(r.sy).name.toLowerCase().includes(term));
+  const list=mnGroupRows(rows,'sy','gmv'),total=orgRoll(rows);
+  const size=5,pages=Math.max(1,Math.ceil(list.length/size));
+  mnRetailPage=Math.max(1,Math.min(pages,mnRetailPage));
+  const start=(mnRetailPage-1)*size;
+  const qty=items=>items.reduce((sum,r)=>sum+(r.qty||0),0);
+  const metrics=[['零售商（家）',list.length],['核销订单（笔）',dbFmt(total.ord)],['核销件数（件）',dbFmt(qty(rows))],
+    ['GMV（元）',mnDecimal(total.gmv)],['费用花费（元）',mnDecimal(total.fee)]];
+  document.getElementById('retailResults').innerHTML=`<div class="retail-metrics">${metrics.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')}</div>
+    <div class="tw"><table class="bt"><thead><tr>${['排名','零售商','门店数（家）','SKU 数（个）','核销订单（笔）','订单占比','核销件数（件）','GMV（元）','费用花费（元）','客单价（元）'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
+    <tbody>${list.slice(start,start+size).map((r,i)=>{
+      const items=rows.filter(x=>mnSys(x.sy).name===r.name);
+      const cells=[start+i+1,pnEsc(r.name),mnTerminal(items,0).filter(t=>t.ord>0).length,mnTerminal(items,1).filter(t=>t.qty>0).length,
+        dbFmt(r.ord),total.ord?(100*r.ord/total.ord).toFixed(2)+'%':'—',dbFmt(qty(items)),mnDecimal(r.gmv),mnDecimal(r.fee),r.ord?mnDecimal(r.aov):'—'];
+      return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+    }).join('')||'<tr><td colspan="10" style="text-align:center">暂无匹配的零售商核销记录</td></tr>'}</tbody></table></div>
+    ${mnPager('零售商核销明细',mnRetailPage,pages,'mnRetailTurn')}`;
 }

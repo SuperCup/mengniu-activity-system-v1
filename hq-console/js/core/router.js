@@ -81,6 +81,10 @@ function setCrumb(crumb){
 
 /** 视图切换（keepEdit：从「编辑」进入创建页时保留回填数据） */
 function go(id, el, keepEdit){
+  if(id==='v-retail-detail' && mnView!=='hq')id='v-board';
+  const returning=MT.currentView==='v-retail-detail' && id==='v-board' && mnRetailScroll!==null;
+  const scrollY=returning?mnRetailScroll:0;
+  if(MT.currentView==='v-retail-detail')mnRetailScroll=null;
   var target = document.getElementById(id);
   if(!target) return;
   /* 离开大屏就退出录屏态，避免 fixed 定位的录屏层残留挡住其它页面 */
@@ -127,7 +131,8 @@ function go(id, el, keepEdit){
   /* 工作台 / 看板每次进入重算，保证与计划/批次数据同源 */
   if(id === 'v-manage'){target.classList.remove('comparing');renderProjCards();}
   if(id === 'v-home' && typeof renderTodos === 'function'){ try{ renderTodos(); }catch(e){} }
-  if(id === 'v-board' && typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
+  if(id==='v-retail-detail')mnRetailInit();
+  if(id === 'v-board' && !returning && typeof renderDbAll === 'function'){ try{ renderDbAll(); }catch(e){} }
   if(id === 'v-screen' && typeof renderScrAll === 'function'){ try{ renderScrAll(); }catch(e){} }
   /* 核销数据看板：iframe 内是独立页面，重进时让内部图表按当前宽度重算 */
   if(id === 'v-redemption' && typeof rdBindFrame === 'function'){ try{ rdBindFrame(); rdResize(); }catch(e){} }
@@ -152,9 +157,11 @@ function go(id, el, keepEdit){
   if(MT.parseHash().page !== id) MT.setHash(id, {});
 
   /* 切换视图后高度变化，平滑滚动会被打断，改为即时回顶 */
-  window.scrollTo(0,0);
+  window.scrollTo(0,scrollY);
   requestAnimationFrame(function(){
-    window.scrollTo(0,0);
+    if(MT.currentView!==id)return;
+    window.scrollTo(0,scrollY);
+    if(returning)return;
     if(document.documentElement) document.documentElement.scrollTop = 0;
     if(document.body) document.body.scrollTop = 0;
   });
