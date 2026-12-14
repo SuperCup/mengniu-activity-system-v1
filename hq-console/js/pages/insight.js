@@ -257,7 +257,7 @@ function mnSampling(){
     const target=goalOf(r.act)?.items.find(x=>x.type==='fee')?.target||r.feeT;
     const sampled=project.reduce((n,x)=>n+(x.sampled||0),0),repurchased=project.reduce((n,x)=>n+(x.repurchased||0),0);
     return {...r,target,roi:+r.roi.toFixed(2),progress:(100*r.fee/target).toFixed(1)+'%',
-      added:dbNewUsers(project),samples:sampled,sampled,repurchased,repeat:sampled?+(100*repurchased/sampled).toFixed(1):0};
+      added:dbNewUsers(project),samples:sampled,sampled,repurchased,repeat:sampled?100*repurchased/sampled:0};
   });
   const d={kind:'sampling',title:'两次派样活动对比报表',rows:data,scope:names.join(' / '),date:AI_DATE_RANGE.label};
   const id=AI_REPORTS.push(d)-1;
@@ -267,7 +267,16 @@ function mnSamplingCard(d){
   const [a,b]=d.rows;
   const ceiling=Math.max(1,...[a,b].flatMap(x=>[x.pv,x.uv,x.added,x.samples]));
   const items=[['pv','PV（次）'],['uv','UV（人）'],['added','新增可运营用户数（人）'],['samples','派样数量（份）'],['repeat','复购率']];
-  return `<div class="mnSamples"><p><b>特仑苏新品派样</b>比纯甄多派样 ${dbFmt(b.samples-a.samples)} 份，复购率高 ${(b.repeat-a.repeat).toFixed(1)} 个百分点。</p>
+  const pct=(v,n)=>n?(100*v/n).toFixed(2)+'%':'暂无';
+  const growth=k=>pct(b[k]-a[k],a[k]);
+  const ratio=(x,k)=>pct(x[k],x.uv);
+  const repeat=x=>pct(x.repurchased,x.samples);
+  return `<div class="mnSamples">
+  <p><b>特仑苏的派样和复购表现更好。</b>相比纯甄，多派出 ${dbFmt(b.samples-a.samples)} 份，14 天内多 ${dbFmt(b.repurchased-a.repurchased)} 人复购，复购率从 ${repeat(a)} 升至 ${repeat(b)}。</p>
+  <p><b>流量来源</b>　PV 增长 ${growth('pv')}，UV 增长 ${growth('uv')}，人均浏览从 ${(a.pv/a.uv).toFixed(2)} 次升至 ${(b.pv/b.uv).toFixed(2)} 次。浏览量的增长主要来自重复访问。</p>
+  <p><b>用户沉淀</b>　新增可运营用户从 ${dbFmt(a.added)} 人增至 ${dbFmt(b.added)} 人，占 UV 的比例分别为 ${ratio(a,'added')} 和 ${ratio(b,'added')}。特仑苏覆盖了更多人，但新增用户占比没有明显提升。</p>
+  <p><b>派样效率</b>　每百名访客对应的派样量从 ${(100*a.samples/a.uv).toFixed(2)} 份提高到 ${(100*b.samples/b.uv).toFixed(2)} 份。两项目覆盖的零售商不同，不能仅凭结果判断产品偏好。</p>
+  <p><b>下一步</b>　在同一零售商选取客流相近的门店，分别测试首次访问领样提醒和第七天复购提醒，对比新增用户占比、14 天复购率及单个复购用户成本。</p>
   <div class="mnKeys"><span>● ${pnEsc(a.act)}</span><span>● ${pnEsc(b.act)}</span></div>
   ${items.map(([k,label])=>`<section><strong>${label}</strong><div>${[a,b].map(x=>`<div><i style="width:${100*x[k]/(k==='repeat'?100:ceiling)}%"></i><b>${k==='repeat'?Number(x[k]).toFixed(2)+'%':dbFmt(x[k])}</b></div>`).join('')}</div></section>`).join('')}
   <small>复购率按派样后 14 天内再次购买的用户占比计算。数量共用 0–${dbFmt(ceiling)} 刻度，复购率按 0–100% 绘制。</small></div>`;
