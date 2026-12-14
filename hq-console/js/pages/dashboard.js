@@ -731,7 +731,7 @@ function tplPageboard(){
         <span id="mnArea"></span><span class="muted">核销时间</span>
         <input class="inp" type="date" min="2026-12-01" max="2027-01-16" id="dbDateFrom" value="2026-12-01" style="max-width:152px" onchange="dbDateChange()"><span class="muted">至</span>
         <input class="inp" type="date" min="2026-12-01" max="2027-01-16" id="dbDateTo" value="2027-01-16" style="max-width:152px" onchange="dbDateChange()">
-        <span class="muted">零售商与项目</span>
+        <span class="muted mnRetailLabel">零售商与项目</span><span class="mnFieldLabel">大张 · 项目</span>
         <select class="inp" style="max-width:150px" id="dbSy" onchange="dbOrgChange('sy',this.value)"></select>
         <select class="inp" style="max-width:190px" id="dbAct" onchange="dbOrgChange('act',this.value)"></select>
         <button class="btn btn-g btn-xs" onclick="dbOrgChange('reset','')">重置</button>
@@ -877,7 +877,7 @@ function mnTerminal(rows,type,shift=0){
       cols[k]=dbSplit(v,w);
     }
     places.forEach((store,i)=>{
-      const branch=sy+' · '+store;
+      const branch=mnView==='field'?store:sy+' · '+store;
       const name=type===1?products[(i+2*seed)%6]:type===2?names[(seed+i)%names.length]+' · '+branch:branch;
       const item=grouped.get(name)||{name};
       for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
@@ -975,6 +975,7 @@ function mnSyncDirectUrl(){
   history.replaceState(null,'',url);
 }
 function mnRows(filter){
+  if(mnView==='field')filter={...filter,sy:'SY01'};
   const bound=accountScope(),direct=mnView==='direct';
   const source=direct?MN_DIRECT_ROWS:MN_REGION_RETAIL_ROWS;
   const extra=source.filter(r=>{
@@ -1005,7 +1006,8 @@ function mnViewInit(){
   if(!Object.hasOwn(mnViews,mnView))mnView='hq';
   const root=document.querySelector('#v-board .db-normal');
   root.dataset.view=mnView;
-  root.querySelector('.st .sub').textContent=mnView==='field'?'门店与导购表现':mnView==='direct'?'直营 RBU':'流量、用户与核销表现';
+  if(mnView==='field')DB_ORG.sy='SY01';
+  root.querySelector('.st .sub').textContent=mnView==='field'?'大张 · 门店与导购表现':mnView==='direct'?'直营 RBU':'流量、用户与核销表现';
   const regions=ORG_REGION.filter(g=>orgRowsOf({rg:g.id}).length);
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');

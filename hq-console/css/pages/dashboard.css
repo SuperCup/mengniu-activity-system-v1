@@ -352,3 +352,6 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #v-board .db-normal[data-view=region]>.panel .btn{grid-row:6}
 #v-board .mnAskEntry.btn{left:auto;right:max(14px,env(safe-area-inset-right,0px));transform:none;padding:10px 17px}
 }
+
+#v-board .mnFieldLabel,#v-board [data-view=field] :is(.mnRetailLabel,#dbSy){display:none!important}
+#v-board [data-view=field] .mnFieldLabel{display:inline!important;color:var(--brand);font-weight:600}
