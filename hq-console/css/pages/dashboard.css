@@ -270,8 +270,8 @@
 #v-board .rpt-pie .lg{flex:1 1 180px;min-width:0}
 #v-board .db-ai .tw{overflow:auto}
 #v-board .kpi .up{color:var(--brand)}
-#v-board #dbKpis{display:flex;flex-wrap:wrap;gap:12px}
-#v-board #dbKpis .kpi{flex:1 1 18%;display:flex;flex-direction:column}
+#v-board #dbKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#v-board #dbKpis .kpi{min-width:0;display:flex;flex-direction:column}
 #v-board #dbKpis .kl{margin-bottom:9px}
 #v-board #dbKpis .kd{font-size:12px;line-height:1.5;margin-top:auto;padding-top:8px}
 #v-board #dbKpis .kpi:first-child .q{color:#e4fff6;border-color:currentColor}
@@ -279,7 +279,7 @@
 #dbKpis .q{list-style:none;cursor:pointer;display:block}
 #dbKpis .q::-webkit-details-marker{display:none}
 #dbKpis .dbKpiDef{position:absolute;z-index:10;top:20px;left:-24px;min-width:153px;max-width:200px;width:max-content;padding:10px 11px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0a3d2b22;font-weight:600}
-#dbKpis .kpi:nth-child(5n) .dbKpiDef,#dbKpis .kpi:last-child .dbKpiDef{left:auto;right:0}
+#dbKpis .kpi:nth-child(4n) .dbKpiDef,#dbKpis .kpi:last-child .dbKpiDef{left:auto;right:0}
 #dbKpis .dbKpiDef small{display:block;margin-top:5px;color:var(--ink3);font-size:11px;line-height:1.5;font-weight:400}
 .mnSwitch{display:inline-flex;gap:3px;padding:4px;border-radius:9px;background:#edf4f1;flex-wrap:wrap}
 .mnSwitch button,.mnLink{font:inherit;font-size:13px;cursor:pointer;background:none;border:0;color:#38534c;padding:7px 14px;border-radius:6px}

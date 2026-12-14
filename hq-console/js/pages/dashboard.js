@@ -9,15 +9,14 @@ function renderDbKpis(){
   const rows=dbRows(),r=dbKpiTotals(rows),n=v=>v.toLocaleString('zh-CN');
   const raw=mnRows(DB_ORG),[year,previous]=dbKpiComparison(raw);
   const cards=[
-    ['gmv','GMV',dbMoney(r.gmv),'核销订单实付金额'],
-    ['ord','核销订单数',n(r.ord),'核销回调去重后的订单笔数'],
-    ['fee','费用花费',dbMoney(r.fee),'已核销券优惠金额'],
-    ['aov','客单价',r.ord?dbMoney(r.aov):'暂无','GMV ÷ 核销订单数'],
-    ['roi','ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费'],
     ['pv','PV',n(r.pv),'领券页浏览次数'],
     ['uv','UV',n(r.uv),'参与用户 · 按项目汇总'],
     ['added','新增可运营用户数',n(r.added),'期间首次可触达'],
-    ['user','可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重']
+    ['user','可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重'],
+    ['gmv','GMV',dbMoney(r.gmv),'核销订单实付金额'],
+    ['fee','费用花费',dbMoney(r.fee),'已核销券优惠金额'],
+    ['aov','客单价',r.ord?dbMoney(r.aov):'暂无','GMV ÷ 核销订单数'],
+    ['roi','ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费']
   ];
   const change=(key,label,base)=>{
     const denominator=key==='aov'?'ord':key==='roi'?'fee':null;
