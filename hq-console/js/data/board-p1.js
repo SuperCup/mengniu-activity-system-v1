@@ -50,16 +50,6 @@ function mnMakeBoardRow(r){
   return {...r,added,qty,...(sampled===undefined?{}:{sampled,repurchased})};
 }
 
-/* 直营 UBA 归属用于交互验收。编号、归属和数据不是客户正式组织映射。 */
-const MN_DIRECT_UBA_LABELS=Object.fromEntries(Array.from({length:8},(_,i)=>{
-  const n=String(i+1).padStart(2,'0');return ['UBA'+n,'UBA '+n];
-}));
-const MN_DIRECT_STORE_UBA={
-  SY01:['UBA01','UBA02','UBA02'],SY02:['UBA01','UBA03','UBA03'],
-  DR3:['UBA04','UBA04','UBA04'],DR4:['UBA05','UBA05','UBA05'],
-  DR5:['UBA06','UBA07','UBA07'],SY09:['UBA06','UBA07','UBA08']
-};
-
 /* 大区展示样例：零售商品牌名真实，以下项目覆盖、指标及金额均不代表实际合作或交易。 */
 const MN_REGION_RETAIL_ROWS=[
   ['UN01','DR3','河南联合促销样例',386000,2850,39200],
