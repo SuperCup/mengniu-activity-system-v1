@@ -349,7 +349,7 @@ function aiDimName(k){return {act:'项目',rg:'大区',sy:'系统'}[k]}
 function aiEffective(s,key){
   const b=key==='board'?DB_ORG:{},range=key==='board'?DB_DATE:AI_DATE_RANGE;
   return {...s,bu:s.bu||orgBu(b.bu)?.name,un:s.un||orgUnit(b.un)?.name,act:s.act||b.act||'全部',
-    sy:s.sy||orgSys(b.sy)?.name||'全部',rg:s.rg||orgRegion(b.rg)?.name||'全部',
+    sy:s.sy||mnSys(b.sy)?.name||'全部',rg:s.rg||orgRegion(b.rg)?.name||'全部',
     date:s.date||range.from+' ~ '+range.to};
 }
 function aiScopeText(s){
@@ -357,6 +357,7 @@ function aiScopeText(s){
 }
 function aiAskAnswer(q,st,key,hostId){
   q=q.replace(/带动销售额|销售额|gmv/gi,'GMV').replace(/活动/g,'项目').replace(/零售商/g,'系统');
+  if(key==='board')q=q.replace(/大张实业/g,'大张');
   const special=insightAnswer(q,st,key);
   if(special)return special;
   const fail=msg=>({html:'<div class="aia-t">'+pnEsc(msg)+'</div><div class="aia-note">请确认项目、大区、零售商或日期，再试一次。可查询 '+AI_DATE_RANGE.label+'。</div>'});
@@ -367,7 +368,10 @@ function aiAskAnswer(q,st,key,hostId){
   if(/各大区|全部大区/.test(q))s.rg='';
   if(/各系统|全部系统/.test(q))s.sy='';
   let rest=q;
-  for(const [k,list] of [['act',orgActs().map(name=>({name}))],['rg',ORG_REGION],['sy',ORG_SYS],['bu',ORG_BU],['un',ORG_UNIT]]){
+  const board=key==='board';
+  const retailers=board?mnRetailPriority([...new Set([...Object.keys(MN_DIRECT_RETAILERS),...ORG_SYS.map(x=>x.id)])]).map(mnSys):ORG_SYS;
+  const acts=board?[...new Set([...orgActs(),...mnRows({}).map(r=>r.act)])]:orgActs();
+  for(const [k,list] of [['act',acts.map(name=>({name}))],['rg',ORG_REGION],['sy',retailers],['bu',ORG_BU],['un',ORG_UNIT]]){
     const hits=list.filter(x=>rest.includes(x.name));
     if(hits.length>1)return fail('请一次选择一个范围，或按维度查看排名。');
     const hit=hits[0];
@@ -392,7 +396,7 @@ function aiAskAnswer(q,st,key,hostId){
   if(date.date)s.date=date.date;
   const days=ORG_DAYS.filter(d=>d>=range.from&&d<=range.to&&(!s.date||d.startsWith(s.date.replace(/\s/g,'').replace(/年(\d+)月/,(_,m)=>'-'+m.padStart(2,'0')).replace('年',''))));
   if(!days.length)return fail('该日期超出当前范围。');
-  const rows=orgPeriod(orgRowsOf(filter),{from:days[0],to:days.at(-1)});
+  const rows=orgPeriod(board?mnRows(filter):orgRowsOf(filter),{from:days[0],to:days.at(-1)});
   if(!rows.length)return fail('当前条件没有匹配的核销数据。');
   s.metric=metric||s.metric||'gmv';s.dim=dim||s.dim||(s.act||b.act?'sy':'act');
   const m=s.metric==='flow'?'pv':s.metric,summary=orgRoll(rows);
@@ -400,7 +404,7 @@ function aiAskAnswer(q,st,key,hostId){
   effective.bu=s.bu||effective.bu;effective.un=s.un||effective.un;
   effective.date=days[0]+' ~ '+days.at(-1);
   const chart=/饼|占比/.test(q)&&!['roi','aov'].includes(m)?'pie':'bar';
-  const report={effective,filter,metric:m,dim:s.dim,rows:orgGroups(rows,s.dim,m),chart,scope:aiScopeText(effective),date:effective.date,summary};
+  const report={effective,filter,metric:m,dim:s.dim,rows:board?mnGroupRows(rows,s.dim,m):orgGroups(rows,s.dim,m),chart,scope:aiScopeText(effective),date:effective.date,summary};
   const id=AI_REPORTS.push(report)-1;
   return {scope:s,html:aiReportHtml(id,key),id};
 }

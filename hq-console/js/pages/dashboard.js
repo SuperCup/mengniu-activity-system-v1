@@ -197,7 +197,7 @@ function dbBreakdown(){
   const rows=dbRows();
   for(const [dim,kind] of [['channel','ring'],['sy','bar'],['rg','bar']]){
     if(dim==='rg'&&mnView==='direct')continue;
-    const data=dim==='rg'&&mnView==='region'?mnRbuDistribution(rows):mnDistribution(rows,dim);
+    const data=dim==='rg'&&mnView==='region'?mnRbuDistribution(rows):mnGroupRows(rows,dim,'gmv');
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
   mnLinkRanks(rows);
@@ -263,7 +263,7 @@ function dbOrgRenderSy(){
   var el = document.getElementById('dbSy'); if(!el) return;
   var used = {};
   mnRows({...DB_ORG,sy:"",act:""}).forEach(function(r){ used[r.sy] = 1; });
-  var list=Object.keys(used).map(mnSys);
+  var list=mnRetailPriority(Object.keys(used)).map(mnSys);
 
   el.innerHTML = '<option value="">全部系统</option>'
     + list.map(function(s){ return '<option value="' + s.id + '"' + (s.id === DB_ORG.sy ? ' selected' : '') + '>' + pnEsc(s.name) + '</option>'; }).join('');
@@ -338,7 +338,7 @@ function dbRefreshFiltered(){
 
 function dbOpenReport(id){
   const report=AI_REPORTS[id];
-  if(!report?.filter||!orgRowsOf(report.filter).length)return MT.toast('该范围暂无明细');
+  if(!report?.filter||!mnRows(report.filter).length)return MT.toast('该范围暂无明细');
   DB_ORG={bu:'',rg:'',un:'',sy:'',act:'',...report.filter};
   const [from,to]=report.date.split(' ~ ');
   DB_DATE={from,to};
@@ -370,7 +370,7 @@ var RPT_DATA = null;
 /** 按维度聚合 */
 function dbRptAgg(dim, metric){
   if(dim==='day'){
-    const rows=orgRowsOf(DB_ORG);
+    const rows=mnRows(DB_ORG);
     return ORG_DAYS.filter(day=>day>=DB_DATE.from&&day<=DB_DATE.to).map(day=>({name:day,v:orgRoll(orgPeriod(rows,{from:day,to:day}))[metric]}));
   }
   if(dim==='store'&&DB_ORG.act==='大张系统周年庆'&&dbRows().length&&metric!=='fee'&&DB_DATE.from===ORG_DAYS[0]&&DB_DATE.to===ORG_DAYS.at(-1)){
@@ -397,7 +397,7 @@ function dbRptAgg(dim, metric){
     });
   } else if(dim === 'sy'){
     dbRows().forEach(function(r){
-      var sy = orgSys(r.sy);
+      var sy = mnSys(r.sy);
       put(sy ? sy.name : r.sy, sy ? sy.type : '', r[metric] || 0, r);
     });
   } else if(dim === 'city'){
@@ -415,7 +415,7 @@ function dbRptAgg(dim, metric){
     ORG_STORE.forEach(function(x){
       if(!unSet2[x.un]||accountScope().sy&&orgSys(accountScope().sy).name!==x.sys) return;
       var v = metric === 'gmv' ? x.gmv : (metric === 'ord' ? x.ord : (metric === 'newM' ? Math.round(x.ord * 0.18) : Math.round(x.gmv / 9)));
-      put(x.name, x.sys, v, {});
+      put(x.name, x.sys==='大张实业'?mnSys('SY01').name:x.sys, v, {});
     });
   } else if(dim === 'guide'){
     var unSet3 = {};
@@ -513,7 +513,7 @@ function rptGen(silent){
     var who=[];
     if(DB_ORG.act) who.push('项目「' + DB_ORG.act + '」');
     if(DB_ORG.rg){ var g = orgRegion(DB_ORG.rg); if(g) who.push('大区「' + g.name + '」'); }
-    if(DB_ORG.sy){ var y = orgSys(DB_ORG.sy); if(y) who.push('系统「' + y.name + '」'); }
+    if(DB_ORG.sy){ var y = mnSys(DB_ORG.sy); if(y) who.push('系统「' + y.name + '」'); }
     scopeLine.innerHTML = '<span class="rpt-scope-badge">本次报表范围</span>'
       + (who.length ? pnEsc(who.join(' · ')) : '全部项目')
       + ' · 核销日期 ' + (DB_DATE.from || '—') + ' ~ ' + (DB_DATE.to || '—')
@@ -988,26 +988,31 @@ function mnSyncDirectUrl(){
   history.replaceState(null,'',url);
 }
 function mnRows(filter){
-  if(mnView!=='direct')return orgRowsOf(filter).map(mnMakeBoardRow);
-  const bound=accountScope();
-  return mnDirectRows().filter(r=>{
+  const bound=accountScope(),direct=mnView==='direct';
+  const source=direct?mnDirectRows():MN_REGION_RETAIL_ROWS;
+  const extra=source.filter(r=>{
     const rg=orgUnit(r.un).rg,bu=orgRegion(rg).bu;
     return (!bound.un||r.un===bound.un)&&(!bound.rg||rg===bound.rg)&&(!bound.sy||r.sy===bound.sy)&&
       Object.entries({un:r.un,rg,bu,uba:r.uba,sy:r.sy,act:r.act}).every(([k,v])=>!filter[k]||filter[k]===v);
   });
+  return direct?extra:orgRowsOf(filter).map(mnMakeBoardRow).concat(extra);
 }
 function mnSys(id){
   const retailer=MN_DIRECT_RETAILERS[id];
-  return mnView==='direct'&&retailer?{id,...retailer}:orgSys(id);
+  return retailer?{id,...retailer}:orgSys(id);
 }
-function mnDistribution(rows,dim){
-  if(mnView!=='direct')return orgGroups(rows,dim,'gmv');
+function mnRetailPriority(ids){
+  const primary=Object.keys(MN_DIRECT_RETAILERS),all=new Set(ids);
+  return [...primary.filter(id=>all.has(id)),...ids.filter(id=>!primary.includes(id))];
+}
+function mnGroupRows(rows,dim,metric){
+  if(dim!=='sy'&&dim!=='channel')return orgGroups(rows,dim,metric);
   const totals=new Map();
   for(const r of rows){
     const s=mnSys(r.sy),name=dim==='sy'?s.name:s.type;
     if(!totals.has(name))totals.set(name,[]);totals.get(name).push(r);
   }
-  return [...totals].map(([name,items])=>{const r=orgRoll(items);return {...r,name,v:r.gmv}}).sort((a,b)=>b.v-a.v);
+  return [...totals].map(([name,items])=>{const r=orgRoll(items);return {...r,name,v:r[metric]}}).sort((a,b)=>b.v-a.v);
 }
 function mnViewInit(){
   if(!Object.hasOwn(mnViews,mnView))mnView='hq';

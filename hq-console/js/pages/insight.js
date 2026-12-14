@@ -107,11 +107,11 @@ function insightAnswer(q,st,key){
   if(compare&&!/两档/.test(q)&&!(/周年庆/.test(q)&&/新品派样/.test(q)))return fail('请指定需要对比的两个项目。');
   const targets=compare?[festival,launchAct]:[act||festival];
   const rows=targets.map(a=>available.find(r=>r.act===a));
-  if(rows.some(r=>!r)||st.scope.sy&&st.scope.sy!=='大张实业'||st.scope.rg&&st.scope.rg!=='河南大区'||st.scope.un&&st.scope.un!=='河南分公司'||st.scope.bu&&st.scope.bu!==orgBu('BU01').name)
+  if(rows.some(r=>!r)||st.scope.sy&&st.scope.sy!==(key==='board'?'大张':'大张实业')||st.scope.rg&&st.scope.rg!=='河南大区'||st.scope.un&&st.scope.un!=='河南分公司'||st.scope.bu&&st.scope.bu!==orgBu('BU01').name)
     return fail('当前范围没有对应项目，请确认筛选条件。');
   if(key==='board'&&(DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1)))return fail('当前日期没有完整的项目画像，请选择完整周期或查询区间GMV。');
   if(charts&&targets[0]!==festival)return fail('当前项目暂无门店核销率明细，请指定大张系统周年庆。');
-  const scope={...aiNewScope(),act:compare?'':targets[0],sy:'大张实业',rg:'河南大区'};
+  const scope={...aiNewScope(),act:compare?'':targets[0],sy:key==='board'?'大张':'大张实业',rg:'河南大区'};
   const data=rows.map(r=>{
     const target=goalOf(r.act)?.items.find(i=>i.type==='fee')?.target||r.feeT;
     return {...r,target,progress:(r.fee/target*100).toFixed(1)+'%',roi:+(r.gmv/r.fee).toFixed(2)};
