@@ -1105,7 +1105,9 @@ function mnRetailBack(){
   if(mnRetailScroll!==null)history.back();
   else go('v-board');
 }
+var mnRetailSortKey='gmv',mnRetailDirection=-1;
 function mnRetailInit(){
+  mnRetailSortKey='gmv';mnRetailDirection=-1;
   mnRetailPage=1;
   document.getElementById('retailSearch').value='';
   document.getElementById('retailScope').textContent=['核销时间 '+DB_DATE.from+' 至 '+DB_DATE.to,
@@ -1114,27 +1116,41 @@ function mnRetailInit(){
 }
 function mnRetailQuery(){mnRetailPage=1;mnRetailRender()}
 function mnRetailTurn(delta){mnRetailPage+=delta;mnRetailRender()}
-function mnRetailShare(value,total){
-  const pct=total>0?100*value/total:0;
-  return `<div class="retail-share"><span aria-hidden="true"><i style="width:${pct}%"></i></span>${total>0?pct.toFixed(2)+'%':'—'}</div>`;
+function mnRetailSort(key){
+  mnRetailDirection=mnRetailSortKey===key?-mnRetailDirection:key==='name'?1:-1;
+  mnRetailSortKey=key;
+  mnRetailQuery();
+}
+function mnRetailShare(value,total,maximum){
+  // 数字展示实际贡献，底色以同一筛选范围内最高贡献为满格。
+  const width=maximum>0?100*value/maximum:0;
+  return `<div class="retail-share"><i aria-hidden="true" style="width:${width}%"></i><span>${total>0?(100*value/total).toFixed(1)+'%':'—'}</span></div>`;
 }
 function mnRetailRender(){
   const term=document.getElementById('retailSearch').value.trim().toLowerCase();
   const rows=dbRows(),total=orgRoll(rows);
-  const list=mnGroupRows(rows,'sy','gmv').map((r,i)=>({...r,rank:i+1}))
-    .filter(r=>r.name.toLowerCase().includes(term));
+  const groups=mnGroupRows(rows,'sy','gmv'),maximum=groups[0]?.gmv||0;
+  const list=groups.filter(r=>r.name.toLowerCase().includes(term)).map(r=>{
+    const items=rows.filter(x=>mnSys(x.sy).name===r.name);
+    return {...r,share:r.gmv,qty:items.reduce((n,x)=>n+(x.qty||0),0),
+      sku:mnTerminal(items,1).filter(t=>t.qty>0).length};
+  });
+  const key=mnRetailSortKey;
+  list.sort((a,b)=>mnRetailDirection*(key==='name'?a.name.localeCompare(b.name,'zh-CN'):a[key]-b[key]));
   const size=10,pages=Math.max(1,Math.ceil(list.length/size));
   mnRetailPage=Math.max(1,Math.min(pages,mnRetailPage));
   const start=(mnRetailPage-1)*size;
-  const headers=['排名','零售商','门店数（家）','SKU 数（个）','核销订单（笔）','订单占比','核销件数（件）','GMV（元）','GMV 占比','费用花费（元）','客单价（元）'];
+  const headers=[['name','核销零售商'],['ord','核销张数'],['gmv','GMV（元）'],['fee','优惠（元）'],['aov','客单价（元）'],['qty','件数'],['sku','SKU数'],['share','GMV占比']];
+  const head=headers.map(([id,label])=>{
+    const active=key===id,ascending=mnRetailDirection===1;
+    return `<th scope="col" aria-sort="${active?(ascending?'ascending':'descending'):'none'}"><button onclick="mnRetailSort('${id}')">${label}<span aria-hidden="true">${active?(ascending?'▲':'▼'):'⇅'}</span></button></th>`;
+  }).join('');
   document.getElementById('retailCount').textContent=list.length+' 家零售商';
   document.getElementById('retailResults').innerHTML=`
-    <div class="retail-scroll" tabindex="0" role="region" aria-label="零售商核销列表"><table class="bt mini"><thead><tr>${headers.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead>
+    <div class="retail-scroll" tabindex="0" role="region" aria-label="零售商核销列表"><table class="bt mini"><thead><tr>${head}</tr></thead>
     <tbody>${list.slice(start,start+size).map(r=>{
-      const items=rows.filter(x=>mnSys(x.sy).name===r.name);
-      const cells=[r.rank,pnEsc(r.name),mnTerminal(items,0).filter(t=>t.ord>0).length,mnTerminal(items,1).filter(t=>t.qty>0).length,
-        dbFmt(r.ord),total.ord?(100*r.ord/total.ord).toFixed(2)+'%':'—',dbFmt(items.reduce((n,x)=>n+(x.qty||0),0)),mnDecimal(r.gmv),
-        mnRetailShare(r.gmv,total.gmv),mnDecimal(r.fee),r.ord?mnDecimal(r.aov):'—'];
+      const cells=[pnEsc(r.name),dbFmt(r.ord),mnDecimal(r.gmv),mnDecimal(r.fee),r.ord?mnDecimal(r.aov):'—',
+        dbFmt(r.qty),dbFmt(r.sku),mnRetailShare(r.gmv,total.gmv,maximum)];
       return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
     }).join('')||`<tr><td colspan="${headers.length}" class="empty-row">暂无匹配的零售商核销记录</td></tr>`}</tbody></table></div>
     <nav class="pager" aria-label="零售商核销明细分页"><div class="pg-info">共 ${list.length} 条，每页 ${size} 条</div><div class="pg-btns">

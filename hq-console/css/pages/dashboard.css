@@ -414,13 +414,18 @@ body:has(#v-retail-detail.on) #crumb{position:static;flex:none}
 #retailResults table{border-collapse:separate;border-spacing:0;width:100%;table-layout:auto}
 #retailResults :is(th,td){text-align:right;white-space:nowrap;padding:12px 10px}
 #retailResults th{position:sticky;top:0;z-index:1;background:var(--bg-soft,#f4f7f6)}
-#retailResults :is(th,td):nth-child(-n+2){text-align:left}
+#retailResults :is(th,td):first-child{text-align:left}
 #retailResults td.empty-row{text-align:center;padding:36px}
 #retailResults .pager{flex:none}
 #retailResults .pg-btns button{min-width:28px;height:28px;padding:0 8px}
-.retail-share{display:grid;grid-template-columns:minmax(76px,1fr) 54px;align-items:center;gap:8px}
-.retail-share span,.retail-share i{display:block;border-radius:6px;height:8px;background:#deede7;overflow:hidden}
-.retail-share i{background:var(--brand)}
+#retailResults th button{border:0;background:none;padding:0;cursor:pointer;color:var(--brand-d);font:inherit}
+#retailResults th button span{margin-left:3px;font-size:10px}
+#retailResults th[aria-sort=none] span{opacity:.45}
+#retailResults th:last-child{width:15%;min-width:115px}
+#retailResults td:last-child:not(.empty-row){padding:3px 0}
+.retail-share{position:relative;line-height:34px;text-align:right;padding-right:12px}
+.retail-share i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#e1f3eb}
+.retail-share span{position:relative;color:var(--brand-d)}
 @media(max-width:760px){
  #v-retail-detail :is(.panel-h,form,.pager){padding:9px 12px;gap:6px}
  #retailSearch{flex:1;width:0}
