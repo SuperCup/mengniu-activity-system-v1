@@ -881,7 +881,11 @@ function mnTerminal(rows,type,shift=0){
   rows.forEach(r=>{
     const sy=mnSys(r.sy).name,city=orgUnit(r.un).city,seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
     const places=r.boardStores||stores.map(name=>city+name);
-    const w=places.map((_,i)=>[29,23,18,13,10,7][(i+seed+shift)%6]);
+    const w=places.map((_,i)=>{
+      const slot=(i+seed)%6;
+      // 上期部分门店互换位置，保留稳定名次。按项目总量拆分，不改变汇总。
+      return [[22,20,18,16,13,11],[18,20,22,13,16,11],[20,18,16,22,11,13]][shift][slot];
+    });
     const cols={};
     for(const k of ['pv','uv','ord','gmv','added','qty']){
       const v=r[k]||0;

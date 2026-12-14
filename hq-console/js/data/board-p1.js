@@ -10,13 +10,13 @@ const MN_BOARD_METRICS = {
 /* 河南大区组织关系按 2026-12-14 补充示意图。权重仅用于分摊原型数据，不代表真实业绩。 */
 const MN_HENAN_ORG = [
   {name:'宋城 RBU',kind:'rbu',area:'商丘',weight:16,child:{name:'洛阳子公司',kind:'company'}},
-  {name:'重点客户部',kind:'department',area:'独立部门',weight:9,child:{name:'开封服务所',kind:'office'}},
-  {name:'都城 RBU',kind:'rbu',area:'郑州',weight:19,child:{name:'机会品 RBU',kind:'rbu',note:'专项业务线'}},
+  {name:'重点客户部',kind:'department',area:'独立部门',weight:11,child:{name:'开封服务所',kind:'office'}},
+  {name:'都城 RBU',kind:'rbu',area:'郑州',weight:16,child:{name:'机会品 RBU',kind:'rbu',note:'专项业务线'}},
   {name:'申城 RBU',kind:'rbu',area:'信阳',weight:11,child:{name:'三门峡服务所',kind:'office'}},
   {name:'崤函 RBU',kind:'rbu',area:'三门峡',weight:10,child:{name:'禹州服务所',kind:'office'}},
   {name:'宛城 RBU',kind:'rbu',area:'南阳',weight:14,child:{name:'安阳服务所',kind:'office'}},
   {name:'颍城 RBU',kind:'rbu',area:'漯河临颍 / 许昌颍川片区',weight:12,child:{name:'长垣服务所',kind:'office'}},
-  {name:'驿城 RBU',kind:'rbu',area:'驻马店',weight:9}
+  {name:'驿城 RBU',kind:'rbu',area:'驻马店',weight:10}
 ];
 /* 其余大区沿用已有演示样例，不从河南示意图推断结构。 */
 const MN_BOARD_AREAS = {
