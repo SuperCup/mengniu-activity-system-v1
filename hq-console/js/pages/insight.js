@@ -265,9 +265,10 @@ function mnSampling(){
 }
 function mnSamplingCard(d){
   const [a,b]=d.rows;
-  const items=[['pv','PV'],['uv','UV'],['added','新增可运营用户数'],['samples','派样数量（份）'],['repeat','复购率']];
+  const ceiling=Math.max(1,...[a,b].flatMap(x=>[x.pv,x.uv,x.added,x.samples]));
+  const items=[['pv','PV（次）'],['uv','UV（人）'],['added','新增可运营用户数（人）'],['samples','派样数量（份）'],['repeat','复购率']];
   return `<div class="mnSamples"><p><b>特仑苏新品派样</b>比纯甄多派样 ${dbFmt(b.samples-a.samples)} 份，复购率高 ${(b.repeat-a.repeat).toFixed(1)} 个百分点。</p>
   <div class="mnKeys"><span>● ${pnEsc(a.act)}</span><span>● ${pnEsc(b.act)}</span></div>
-  ${items.map(([k,label])=>`<section><strong>${label}</strong><div>${[a,b].map(x=>`<div><i style="width:${100*x[k]/Math.max(a[k],b[k],1)}%"></i><b>${k==='repeat'?x[k]+'%':dbFmt(x[k])}</b></div>`).join('')}</div></section>`).join('')}
-  <small>复购率按派样后 14 天内再次购买的用户占比计算。各指标分别按两次中的较高值绘制。</small></div>`;
+  ${items.map(([k,label])=>`<section><strong>${label}</strong><div>${[a,b].map(x=>`<div><i style="width:${100*x[k]/(k==='repeat'?100:ceiling)}%"></i><b>${k==='repeat'?Number(x[k]).toFixed(2)+'%':dbFmt(x[k])}</b></div>`).join('')}</div></section>`).join('')}
+  <small>复购率按派样后 14 天内再次购买的用户占比计算。数量共用 0–${dbFmt(ceiling)} 刻度，复购率按 0–100% 绘制。</small></div>`;
 }
