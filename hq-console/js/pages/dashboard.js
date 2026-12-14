@@ -28,7 +28,7 @@ function renderDbKpis(){
   };
   const units={pv:'次',uv:'人',added:'人',user:'人',gmv:'元',fee:'元',aov:'元',roi:'倍'};
   box.innerHTML=cards.map(([key,label,value,note])=>`<div class="kpi" data-featured="${key===(mnView==='region'?'fee':'pv')}">
-    <div class="kl"><span>${label}（${units[key]}）</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。历史范围外使用模拟基期，基数为零时显示“—”。</small></div></details></div>
+    <div class="kl"><span>${label}（${units[key]}）</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。基数为零时显示“—”。</small></div></details></div>
     <div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${change(key,'同比',year)}${change(key,'环比',previous)}</div></div>`).join('');
 }
 function dbKpiTotals(rows){return {...orgRoll(rows),added:dbNewUsers(rows)}}
@@ -790,7 +790,7 @@ function tplPageboard(){
       <div id="dbAiPaneRpt" style="display:none">
         <div class="panel-b">
           <div class="db-rpt-nl" style="margin-bottom:14px">
-            <div class="nl-label">自然语言描述 <span class="mut">（示例：按门店看核销订单，给我柱状图）</span></div>
+            <div class="nl-label">自然语言描述</div>
             <div class="flex" style="gap:8px">
               <input class="inp" id="rptNl" placeholder="按门店看核销订单，给我柱状图" style="flex:1" onkeydown="if(event.key==='Enter')rptNlApply()">
               <button class="btn btn-p" onclick="rptNlApply()">解析生成</button>

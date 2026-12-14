@@ -8,7 +8,7 @@
  *   ③ 未匹配到组织、或日期超出演示覆盖范围时先澄清，**禁止静默放大到全平台**；
  *   ④ 同一会话保留用户问题与历史回答，不覆盖上一条；
  *   ⑤ 回答结构 = 结论与关键数字 → 统计范围与数据来源 → 明细或继续追问；
- *   ⑥ 规则匹配、模拟等待、假数据都在界面上标为「演示」。
+ *   ⑥ 按宿主区分推荐问题。
  * ========================================================================== */
 
 var AI_STATE = {};
@@ -136,7 +136,7 @@ function aiPaint(hostId){
 
   host.innerHTML = h;
   if(!st.log.length)host.querySelector('.aia-log').innerHTML=insightWelcome(key)+(key==='home'?homeQuestions():'');
-  if(st.log.length&&key==='home')host.querySelector('.aia-hd').insertAdjacentHTML('beforeend',`<button class="btn btn-g btn-xs" onclick="aiExamples()">示例问题</button>`);
+  if(st.log.length&&key==='home')host.querySelector('.aia-hd').insertAdjacentHTML('beforeend',`<button class="btn btn-g btn-xs" onclick="aiExamples()">常用问题</button>`);
   host.querySelectorAll('.aia-a').forEach((node,i)=>{
     const item=st.log.filter(x=>x.role==='ai')[i];
     if(item.reportId==null)return;

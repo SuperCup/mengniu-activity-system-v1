@@ -74,7 +74,7 @@
  #boardAi .cow-chat{height:38px;width:38px}
  #boardAi>.aia .aia-scope{gap:4px}
  #boardAi .aia-sc{padding:3px 7px}
- #boardAi .aia-chips.aia-board-prompts{order:0;display:block;max-height:none;overflow:visible;flex:none;padding:0 0 6px;border-bottom:1px solid #e1ebe6}
+ #boardAi .aia-chips.aia-board-prompts{order:0;display:none!important;max-height:none;overflow:visible;flex:none;padding:0 0 6px;border-bottom:1px solid #e1ebe6}
  #boardAi .aia-board-prompts>.aia-lb{display:none}
  #boardAi .aia-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
  #boardAi .aia-prompt-head button{min-height:34px;padding:4px 6px;background:transparent;color:#096c52;border:0;border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}

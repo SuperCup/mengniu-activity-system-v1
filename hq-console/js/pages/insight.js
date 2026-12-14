@@ -81,7 +81,7 @@ function insightWelcome(key){
       }).join('')}</div></div>`;
   }
   const msg=key==='board'?'想生成哪份项目报表？':'可以问我项目流量、GMV和费用进度。';
-  return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择引导问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
+  return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
 }
 function insightAnswer(q,st,key){
   if(key==='board'&&/派样/.test(q)&&/对比|比较|对照|相比/.test(q)&&!/周年庆/.test(q))return mnSampling(st.scope);
@@ -139,7 +139,7 @@ function deluxeCard(focus){
     next:'<p><b>后续建议</b>　周五晚间检查重点门店库存，周末增加导购排班。下轮选取同规模门店做对照，跟踪单笔核销成本和 14 天复购率。</p>'
   };
   return `<article class="insight-card"><header><strong>特仑苏推广 · 上线至今</strong>
-    <small>2027.01.03 至 01.16 · 14 天 · 独立演示数据，不随看板筛选变化</small>
+    <small>2027.01.03 至 01.16 · 14 天 · 不随看板筛选变化</small>
     <div><span>GMV<b>126 万元</b></span><span>核销订单<b>7,000 笔</b></span><span>ROI<b>14.00 倍</b></span></div></header>
     <p>累计花费 9 万元，客单价 180 元。</p>
     ${focus==='all'?`<p><b>先保障周末供货，再测试扩大投放。</b>日均 GMV 9 万元，日均核销 500 笔，每笔分摊费用 12.86 元。周末贡献四成 GMV，库存和排班应优先向周末倾斜。</p>
@@ -294,7 +294,7 @@ function mnSamplingCard(d){
   const ratio=(x,k)=>pct(x[k],x.uv);
   const repeat=x=>pct(x.repurchased,x.samples);
   return `<div class="mnSamples">
-  <small>跨项目演示 · 纯甄（河南大张）与特仑苏（华东盒马鲜生） · 完整项目周期，不随当前筛选变化</small>
+  <small>纯甄（河南大张）与特仑苏（华东盒马鲜生） · 完整项目周期，不随当前筛选变化</small>
   <p><b>特仑苏的派样和复购表现更好。</b>相比纯甄，多派出 ${dbFmt(b.samples-a.samples)} 份，14 天内多 ${dbFmt(b.repurchased-a.repurchased)} 人复购，复购率从 ${repeat(a)} 升至 ${repeat(b)}。</p>
   <p><b>复购增量从哪里来</b>　复购率提高 ${(b.repeat-a.repeat).toFixed(2)} 个百分点。按纯甄的复购率估算，多发的 ${dbFmt(b.samples-a.samples)} 份约能增加 ${dbFmt((b.samples-a.samples)*a.repeat/100)} 名复购用户，其余约 ${dbFmt(b.repurchased-b.samples*a.repeat/100)} 人来自复购率差异。该拆分假设每人领样一次，不能直接归因于产品。</p>
   <p><b>费用效率</b>　按项目费用除以派样份数，纯甄每份分摊 ${mnAmount(a.fee/a.samples)}，特仑苏为 ${mnAmount(b.fee/b.samples)}。每名复购用户分摊费用从 ${mnAmount(a.fee/a.repurchased)} 降至 ${mnAmount(b.fee/b.repurchased)}。建议先核实两边是否都包含赠品和执行费用，再决定是否追加预算。</p>
