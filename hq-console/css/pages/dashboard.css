@@ -289,7 +289,10 @@
 #dist-sy .plot-row{cursor:pointer;border-radius:5px;padding:3px 5px}
 #dist-sy .plot-row:hover,#dist-sy .plot-row[aria-pressed=true]{background:#dff3eb;box-shadow:0 0 0 1px #37927a}
 #mnRanks .mnTable{overflow-x:auto}
-.mnRankPager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;color:#49635c;font-size:13px;font-variant-numeric:tabular-nums}
+#v-board .mnRankPager{border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+#v-board :is(#mnRanks,#mnProjectRanks)>.tw{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.mnRankPager .pg-btns{flex-wrap:wrap}
+.mnRankPager small{color:var(--ink3)}
 .mnRankPager button:disabled{opacity:.45;cursor:default}
 .mnTable thead th{background:#edf5f2}
 .mnTable .bt :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
@@ -333,7 +336,7 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #v-board #dbKpis .kv2{font-size:clamp(15px,4.4vw,21px)}
 #v-board #dbKpis .kd{font-size:11px;gap:3px 7px}
 .mnRankPager{justify-content:flex-start}
-.mnRankPager button{min-height:36px}
+.mnRankPager .pg-btns{gap:3px}.mnRankPager .pg-btns button{min-height:36px;padding-inline:5px}
 #v-board .chart-hd{flex-wrap:wrap;gap:10px}
 #v-board .legend{flex-wrap:wrap;gap:6px;font-size:11px}
 #v-board :is(.tw,#dbTrend){overflow-x:auto}
@@ -417,7 +420,7 @@ body:has(#v-retail-detail.on) #crumb{position:static;flex:none}
 #retailResults :is(th,td):first-child{text-align:left}
 #retailResults td.empty-row{text-align:center;padding:36px}
 #retailResults .pager{flex:none}
-#retailResults .pg-btns button{min-width:28px;height:28px;padding:0 8px}
+.mnRankPager .pg-btns button{min-width:28px;height:28px;padding:0 8px}
 #retailResults th button{border:0;background:none;padding:0;cursor:pointer;color:var(--brand-d);font:inherit}
 #retailResults th button span{margin-left:3px;font-size:10px}
 #retailResults th[aria-sort=none] span{opacity:.45}
@@ -430,4 +433,12 @@ body:has(#v-retail-detail.on) #crumb{position:static;flex:none}
  #v-retail-detail :is(.panel-h,form,.pager){padding:9px 12px;gap:6px}
  #retailSearch{flex:1;width:0}
  #retailScope{width:100%;font-size:11px}
+}
+/* 为默认靠右的悬浮助手留出操作空间。 */
+@media(min-width:761px){
+ #v-board .db-normal:not([data-view=direct]) .mnRankPager{padding-right:136px}
+}
+@media(max-width:760px){
+ #v-board .mnRankPager{padding:10px;gap:8px}
+ #v-board .mnRankPager .pg-btns button{padding-inline:4px;min-width:24px}
 }

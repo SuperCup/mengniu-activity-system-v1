@@ -210,7 +210,7 @@ var mnProjectRankPage=1;
 function mnProjectRankTurn(step){
   mnProjectRankPage+=step;
   mnProjectRankRender();
-  mnFocusPager('#mnProjectRanks',step);
+  mnFocusPager('#mnProjectRanks');
 }
 function mnProjectRankRender(rows=dbRows()){
   const groups=orgGroups(rows,'act','gmv');
@@ -222,7 +222,7 @@ function mnProjectRankRender(rows=dbRows()){
     `<tr><td>${offset+i+1}</td><td>${pnEsc(r.name)}</td><td>${mnDecimal(r.gmv)}</td><td>${r.ord.toLocaleString()}</td>
     <td>${mnDecimal(r.fee)}</td><td class="mnCostCell">${mnCostCell(budgets.get(r.name))}</td><td>${mnDecimal(r.aov)}</td><td>${r.roi.toFixed(2)}</td></tr>`
   ).join('')||'<tr><td colspan="8">暂无核销订单</td></tr>';
-  document.getElementById('mnProjectRankNav').innerHTML=mnPager('项目明细排行分页',mnProjectRankPage,pages,'mnProjectRankTurn');
+  document.getElementById('mnProjectRankNav').innerHTML=mnPager('项目明细排行分页',mnProjectRankPage,groups.length,'mnProjectRankTurn');
 }
 
 var DB_ORG = { bu:'', rg:'', un:'', sy:'', act:'' };
@@ -905,18 +905,26 @@ function mnTerminal(rows,type,shift=0){
   });
   return [...grouped.values()].sort((a,b)=>b[mnSort]-a[mnSort]);
 }
-function mnPager(label,page,pages,turn){
-  if(pages<=1)return '';
-  return `<nav class="mnRankPager" aria-label="${label}"><button type="button" class="btn btn-o btn-xs" onclick="${turn}(-1)" ${page===1?'disabled':''}>上一页</button><span aria-live="polite">第 ${page} / ${pages} 页</span><button type="button" class="btn btn-o btn-xs" onclick="${turn}(1)" ${page===pages?'disabled':''}>下一页</button></nav>`;
+function mnPager(label,page,total,turn){
+  const pages=Math.max(1,Math.ceil(total/MN_RANK_PAGE_SIZE));
+  const start=Math.max(2,Math.min(page-1,pages-3));
+  const numbers=pages<=7?Array.from({length:pages},(_,i)=>i+1):
+    [1,...(start>2?[null]:[]),start,start+1,start+2,...(start+3<pages?[null]:[]),pages];
+  return `<nav class="pager mnRankPager" aria-label="${label}">
+    <div class="pg-info" aria-live="polite">共 ${total} 条，每页 ${MN_RANK_PAGE_SIZE} 条</div>
+    <div class="pg-btns">
+      <button type="button" class="btn btn-g btn-xs" onclick="${turn}(-1)" ${page===1?'disabled':''}>上一页</button>
+      ${numbers.map(n=>n===null?'<small aria-hidden="true">…</small>':`<button type="button" class="btn btn-xs ${n===page?'btn-p':'btn-g'}" aria-current="${n===page?'page':'false'}" onclick="${turn}(${n-page})">${n}</button>`).join('')}
+      <button type="button" class="btn btn-g btn-xs" onclick="${turn}(1)" ${page===pages?'disabled':''}>下一页</button>
+    </div></nav>`;
 }
 function mnRankTurn(step){
   mnRankPage+=step;
   mnRankRender();
-  mnFocusPager('#mnRanks',step);
+  mnFocusPager('#mnRanks');
 }
-function mnFocusPager(container,step){
-  const controls=document.querySelectorAll(container+' .mnRankPager button:not(:disabled)');
-  (step<0?controls[0]:controls[controls.length-1])?.focus({preventScroll:true});
+function mnFocusPager(container){
+  document.querySelector(container+' .mnRankPager [aria-current="page"]')?.focus?.({preventScroll:true});
 }
 function mnGuideLabel(name,delta){
   const [person,...store]=name.split(' · ');
@@ -944,7 +952,7 @@ function mnRankRender(){
   <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
   <div class="tw mnTable"><table class="bt"><thead><tr><th>${guide?'GMV 排名':'排名'}</th><th>${['门店','产品','导购'][mnRankType]}</th>${guide?'<th class="mnGuideStore">门店</th>':''}${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankPage=1;mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
   <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const before=previous.get(x.name),delta=before?before.i-nowRank.get(x.name):null;const position=guide?nowRank.get(x.name)+1:offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td>${guide?mnGuideLabel(x.name,delta):'<td>'+pnEsc(x.name)+'</td>'}${keys.map(k=>'<td class="mnNumeric">'+(k==='gmv'?mnDecimal(x[k]):dbFmt(x[k]))+'</td>').join('')}${guide?`<td>${growth(x.gmv,yearly.get(x.name))}</td><td>${growth(x.gmv,before?.gmv)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
-  ${mnPager('终端表现分页',mnRankPage,pages,'mnRankTurn')}`;
+  ${mnPager('终端表现分页',mnRankPage,list.length,'mnRankTurn')}`;
 }
 function mnPick(id=''){
   mnSystem=mnSystem===id?'':id;mnRankPage=1;
@@ -1115,7 +1123,7 @@ function mnRetailInit(){
   mnRetailRender();
 }
 function mnRetailQuery(){mnRetailPage=1;mnRetailRender()}
-function mnRetailTurn(delta){mnRetailPage+=delta;mnRetailRender()}
+function mnRetailTurn(delta){mnRetailPage+=delta;mnRetailRender();mnFocusPager('#retailResults')}
 function mnRetailSort(key){
   mnRetailDirection=mnRetailSortKey===key?-mnRetailDirection:key==='name'?1:-1;
   mnRetailSortKey=key;
@@ -1137,7 +1145,7 @@ function mnRetailRender(){
   });
   const key=mnRetailSortKey;
   list.sort((a,b)=>mnRetailDirection*(key==='name'?a.name.localeCompare(b.name,'zh-CN'):a[key]-b[key]));
-  const size=10,pages=Math.max(1,Math.ceil(list.length/size));
+  const size=MN_RANK_PAGE_SIZE,pages=Math.max(1,Math.ceil(list.length/size));
   mnRetailPage=Math.max(1,Math.min(pages,mnRetailPage));
   const start=(mnRetailPage-1)*size;
   const headers=[['name','核销零售商'],['ord','核销张数'],['gmv','GMV（元）'],['fee','优惠（元）'],['aov','客单价（元）'],['qty','件数'],['sku','SKU数'],['share','GMV占比']];
@@ -1153,9 +1161,5 @@ function mnRetailRender(){
         dbFmt(r.qty),dbFmt(r.sku),mnRetailShare(r.gmv,total.gmv,maximum)];
       return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
     }).join('')||`<tr><td colspan="${headers.length}" class="empty-row">暂无匹配的零售商核销记录</td></tr>`}</tbody></table></div>
-    <nav class="pager" aria-label="零售商核销明细分页"><div class="pg-info">共 ${list.length} 条，每页 ${size} 条</div><div class="pg-btns">
-      <button class="btn btn-g btn-xs" onclick="mnRetailTurn(-1)" ${mnRetailPage===1?'disabled':''}>上一页</button>
-      ${Array.from({length:pages},(_,i)=>`<button class="btn btn-xs ${i+1===mnRetailPage?'btn-p':'btn-g'}" aria-current="${i+1===mnRetailPage?'page':'false'}" onclick="mnRetailTurn(${i+1-mnRetailPage})">${i+1}</button>`).join('')}
-      <button class="btn btn-g btn-xs" onclick="mnRetailTurn(1)" ${mnRetailPage===pages?'disabled':''}>下一页</button>
-    </div></nav>`;
+    ${mnPager('零售商核销明细分页',mnRetailPage,list.length,'mnRetailTurn')}`;
 }
