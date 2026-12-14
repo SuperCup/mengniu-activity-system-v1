@@ -77,3 +77,12 @@ const MN_REGION_RETAIL_ROWS=[
   return {un,sy,act,gmv,ord,fee,feeT:fee*4,added,qty:Math.round(ord*(1.21+i%3*.08)),
     pv:ord*(5+i%5),uv:ord*3,user:ord*4,newM:Math.round(added*.6),mem:ord*5,boardOrigin:'region-sample'};
 });
+
+// 业务确认的河南商品清单，销量与金额仅作原型分摊。
+const MN_BOARD_PRODUCTS=[
+  '蒙牛精选牧场纯牛奶 250ml×12','蒙牛新养道零乳糖 250ml×12','蒙牛低脂高钙奶 250ml×12',
+  '蒙牛高钙奶 250ml×24','蒙牛早餐奶 250ml×12','蒙牛未来星妙妙儿童奶 190ml×12',
+  '蒙牛纯牛奶 250ml×24','蒙牛真果粒牛奶饮品 250g×12','蒙牛原味酸奶 1.8kg 家庭装',
+  '蒙牛新鲜工厂鲜牛奶 950ml','蒙牛酸奶工坊原味 180g×6','蒙牛每日鲜语高钙鲜牛奶 450ml',
+  '妙可蓝多奶酪棒原味 500g','妙可蓝多儿童奶酪棒家庭装','蒙牛每日鲜语鲜牛奶 1.5L'
+];

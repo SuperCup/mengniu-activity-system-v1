@@ -864,7 +864,18 @@ function channelSummary(data){
 var mnRankType=0,mnSystem='',mnSort='gmv',mnRankPage=1;
 const MN_RANK_PAGE_SIZE=10;
 function mnTerminal(rows,type,shift=0){
-  const grouped=new Map(),products=['特仑苏纯牛奶','纯甄风味酸奶','蒙牛纯牛奶','每日鲜语鲜牛奶','真果粒草莓味','冠益乳原味'];
+  const grouped=new Map();
+  if(type===1){
+    const items=MN_BOARD_PRODUCTS.map(name=>({name,qty:0,gmv:0}));
+    rows.forEach(r=>{
+      const seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
+      const weights=items.map((_,i)=>36-i+(seed*(i+3))%7);
+      const quantities=dbSplit(r.qty,weights);
+      const amounts=dbSplit(r.gmv,weights.map((w,i)=>w*[1,.95,.9,1.3,.82,.98,1.28,.85,.72,.57,.69,.42,1.1,1.05,.79][i]));
+      items.forEach((item,i)=>{item.qty+=quantities[i];item.gmv+=amounts[i]});
+    });
+    return items.filter(x=>x.qty||x.gmv).sort((a,b)=>b[mnSort]-a[mnSort]);
+  }
   const stores=['中心广场店','万象城店','人民路店','大学路店','新城店','滨江店'];
   const names=['刘敏','王芳','陈强','李静','马丽','张伟','孙楠','郑欣','吴倩','徐杰','周芸','杨洋'];
   rows.forEach(r=>{
@@ -878,7 +889,7 @@ function mnTerminal(rows,type,shift=0){
     }
     places.forEach((store,i)=>{
       const branch=mnView==='field'?store:sy+' · '+store;
-      const name=type===1?products[(i+2*seed)%6]:type===2?names[(seed+i)%names.length]+' · '+branch:branch;
+      const name=type===2?names[(seed+i)%names.length]+' · '+branch:branch;
       const item=grouped.get(name)||{name};
       for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
       grouped.set(name,item);
