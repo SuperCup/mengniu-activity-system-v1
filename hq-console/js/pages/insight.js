@@ -55,6 +55,7 @@ function insightChips(key,st){
   }
   if(!chips.length)chips.push('按项目看GMV','各系统核销订单','按项目看流量');
   if(key==='board'&&names.includes(launchAct)&&names.includes('华东新品派样'))chips.push('生成两次派样活动的对比报表');
+  if(key==='board')chips.unshift('帮我看看特仑苏推广活动上线至今的活动效果');
   return chips;
 }
 function insightWelcome(key){
@@ -75,6 +76,15 @@ function insightWelcome(key){
   return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择下方问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
 }
 function insightAnswer(q,st,key){
+  if(key==='board'){
+    const last=st.log?.filter(item=>item.role==='ai'&&item.reportId!=null).at(-1);
+    const follow=AI_REPORTS[last?.reportId]?.kind==='deluxe' && /^(再|看看|说说|那|有什么|有哪些|未来|重点|项目|帮我看下|的|请|和|与|[，、 ]|同比|环比|亮点|建议|关注方向|呢|如何|怎么样|[？?])+$/.test(q);
+    if((/特仑苏/.test(q)&&/推广|效果|表现|亮点|建议|同比|环比|上线/.test(q))||follow){
+      const focus=follow?(/建议|关注/.test(q)?'next':/亮点/.test(q)?'peak':'growth'):'all';
+      const id=AI_REPORTS.push({kind:'deluxe',title:'特仑苏推广',focus})-1;
+      return {id,html:insightCard(id),scope:{...st.scope}};
+    }
+  }
   if(key==='board'&&/派样/.test(q)&&/对比|比较/.test(q))return mnSampling();
   if(!/核销率|新老|两档|费用进度|费用直达|对比.*周年庆|周年庆.*对比/.test(q))return;
   const fail=html=>({html:'<div class="aia-note">'+html+'</div>'});
@@ -114,7 +124,21 @@ function insightTable(d){
   const fields=d.fields||Object.keys(insightFields);
   return [fields.map(k=>insightFields[k]),...d.rows.map(r=>fields.map(k=>r[k]))];
 }
+function deluxeCard(focus){
+  const sections={
+    growth:'<p><b>GMV 同比增长 26.0%，环比增长 12.5%。</b>同品同渠道去年同期为 100 万元，前 14 天为 112 万元。</p>',
+    peak:'<p><b>项目亮点</b>　4 个周末日贡献 50.4 万元，占 GMV 的 40%。周末日均 12.6 万元，比工作日的 7.56 万元高 66.7%。</p>',
+    next:'<p><b>后续建议</b>　周五晚间检查重点门店库存，周末增加导购排班。下轮选取同规模门店做对照，跟踪单笔核销成本和 14 天复购率。</p>'
+  };
+  return `<article class="insight-card"><header><strong>特仑苏推广 · 上线至今</strong>
+    <small>2027.01.03 至 01.16 · 14 天 · 独立演示数据，不随看板筛选变化</small>
+    <div><span>GMV<b>126 万元</b></span><span>核销订单<b>7,000 笔</b></span><span>ROI<b>14</b></span></div></header>
+    <p>累计花费 9 万元，客单价 180 元。</p>
+    ${Object.hasOwn(sections,focus)?sections[focus]:Object.values(sections).join('')}
+    <div class="aia-acts">${['同比和环比','项目亮点','未来建议'].map(q=>`<button class="btn btn-o btn-xs" onclick="aiAskFollow('board','boardAi','${q}')">${q}</button>`).join('')}</div></article>`;
+}
 function insightCard(id){
+  if(AI_REPORTS[id].kind==='deluxe')return deluxeCard(AI_REPORTS[id].focus);
   const d=AI_REPORTS[id],r=d.rows[0],n=x=>x.toLocaleString('zh-CN');
   const compare=d.kind==='compare',plots=insightPlots(d);
   const rate=r.act===festival?(100*r.ord/ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0)).toFixed(1)+'%':'';
