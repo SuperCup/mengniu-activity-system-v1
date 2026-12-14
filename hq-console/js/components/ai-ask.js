@@ -12,6 +12,22 @@
  * ========================================================================== */
 
 var AI_STATE = {};
+// 完成素材只播一轮（1350ms），留一帧余量，再回待机。
+const AI_MASCOT_DONE_MS = 1400;
+function aiMascotSrc(state){
+  return 'assets/niu-mengmeng-'+state+'_192.webp'+(state==='done'?'?v=once':'');
+}
+function aiMascotSuccess(st,key,hostId){
+  const until=Date.now()+AI_MASCOT_DONE_MS;
+  st.mascotDoneUntil=until;
+  setTimeout(()=>{
+    if(AI_STATE[key]!==st||st.pending||st.mascotDoneUntil!==until)return;
+    st.mascotDoneUntil=0;
+    const host=document.getElementById(hostId);
+    const image=host?.dataset.aiKey===key?host.querySelector('.cow-chat'):null;
+    if(image)image.src=aiMascotSrc('idle');
+  },AI_MASCOT_DONE_MS);
+}
 
 /* 每个宿主最多 3 条真实业务示例 */
 var AI_CHIPS = {
@@ -86,7 +102,7 @@ function aiPaint(hostId){
 
   var h = '<div class="aia">'
     + '<div class="aia-hd">'
-    + '<div class="aia-t"><img class="cow-chat" src="assets/'+(st.pending?'working':st.log.length?'done':'idleB')+'_192.webp" alt="">'+(key==='board'?'AI报表助手':'AI数据参谋')+'</div>'
+    + '<div class="aia-t"><img class="cow-chat" src="'+aiMascotSrc(st.pending?'working':st.mascotDoneUntil>Date.now()?'done':'idle')+'" alt="">'+(key==='board'?'AI报表助手':'AI数据参谋')+'</div>'
     + '</div>'
     + (scopeChips
         ? '<div class="aia-scope"><span class="aia-lb">当前范围</span>' + scopeChips
@@ -170,6 +186,7 @@ function aiAsk(key, hostId){
   const revision=st.revision;
   st.q = q;
   st.pending = true;
+  st.mascotDoneUntil = 0;
   st.log.push({ role:'user', text:q });
   const turn=Symbol();st.turn=turn;
   const steps=['识别项目与时间范围','汇总指标与明细','生成图表与分析报告'];
@@ -196,7 +213,9 @@ function aiAsk(key, hostId){
     if(!active())return;
     Object.assign(block,{html:res.html,reportId:res.id});
     if(res.scope){st.scope=res.scope;st.q=''}
-    st.pending=false;st.turn=null;aiPaint(hostId);
+    st.pending=false;st.turn=null;
+    if(res.id!=null)aiMascotSuccess(st,key,hostId);
+    aiPaint(hostId);
   }
 }
 function aiCancel(key,hostId){

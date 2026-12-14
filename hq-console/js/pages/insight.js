@@ -10,12 +10,12 @@ for(const k of Object.keys(DB_ORG))DB_ORG[k]=insightParams.get(k)||'';
 if(['from','to'].every(k=>ORG_DAYS.includes(insightParams.get(k)))){
   DB_DATE={from:insightParams.get('from'),to:insightParams.get('to')};
 }
-function openInsight(ai=true){
+function openInsight(ai=true,sameTab=false){
   const u=new URL(location.href);
   u.hash='v-board';
   for(const [k,v] of Object.entries({...DB_ORG,...DB_DATE,ai:ai?'1':''}))
     v?u.searchParams.set(k,v):u.searchParams.delete(k);
-  if(ai)window.open(u.href,'_blank');
+  if(ai&&!sameTab)window.open(u.href,'_blank');
   else location.assign(u.href);
 }
 function insightHistory(){
@@ -35,8 +35,13 @@ function insightHistory(){
     }
   }catch{}
 }
+function toggleInsightHistory(open){
+  const toggle=document.querySelector('.insight-history-toggle');
+  toggle?.setAttribute('aria-expanded',String(open));
+}
 function newInsight(thread='_'+Date.now()){
   if(aiState('board').pending)return MT.toast('请等待本次分析完成');
+  toggleInsightHistory(false);
   insightThread=thread;delete AI_STATE.board;
   dbAiTab('qa');dbRefreshFiltered();document.getElementById('boardAi_q').focus();
 }

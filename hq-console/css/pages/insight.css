@@ -14,7 +14,7 @@
 .insight-mode #v-board.on .ai-desk{position:fixed;inset:0;background:white;z-index:80;display:grid!important;grid-template-columns:clamp(200px,18vw,285px) minmax(0,1fr);color:#141e35}
 .ai-desk aside{display:flex;flex-direction:column;gap:14px;padding:22px 16px;background:#f2f7f5;border-right:1px solid #e1ebe6;min-height:0}
 .ai-desk h2,.aia-hd .aia-t{display:flex;gap:8px;align-items:center;margin:0;font-size:17px}
-.ai-desk h2 img,.cow-chat{width:46px;height:46px;object-fit:contain}
+.cow-chat{width:46px;height:46px;object-fit:contain}
 .ai-desk h4{margin:15px 10px 0;color:#637871;font-size:12px}
 .ai-desk nav{flex:1;overflow:auto}
 .ai-desk nav button{display:block;width:100%;text-align:left;padding:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border:0;border-radius:9px;cursor:pointer;color:#334942}
@@ -56,7 +56,27 @@
 .insight-card label{display:inline-block;margin:8px}
 .insight-card .tw{overflow:auto}
 @media(max-width:1120px){#v-board .fw-board-grid .kpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}#v-board .breakdowns{grid-template-columns:1fr 1fr}#v-board .breakdowns section:first-child{grid-column:1/-1}}
-@media(max-width:760px){.insight-mode #v-board.on .ai-desk{grid-template-columns:1fr}.ai-desk aside{flex-direction:row;padding:6px}.ai-desk aside :is(h2,h4,nav){display:none}#boardAi{padding:6px 12px}.insight-card header small{display:block;float:none}}
+.ai-desk .insight-history-toggle{display:none}
+@media(max-width:760px){
+ .insight-mode #v-board.on .ai-desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .ai-desk aside{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top,0px)) 10px 8px;border-right:0;border-bottom:1px solid #e1ebe6}
+ .ai-desk aside :is(h2,h4,nav){display:none}
+ .ai-desk .insight-history-toggle{display:inline-flex}
+ .ai-desk aside>.btn{min-height:38px;max-width:100%;padding:5px 10px;font-size:12px;white-space:nowrap}
+ .ai-desk aside>.btn:last-child{margin-left:auto}
+ .ai-desk aside:has(.insight-history-toggle[aria-expanded=true]) nav{display:block;order:4;flex:1 0 100%;max-height:25dvh}
+ .ai-desk nav:empty::after{content:'暂无历史对话';display:block;padding:8px 10px;color:#637871;font-size:12px}
+ #boardAi{padding:6px 10px max(8px,env(safe-area-inset-bottom,0px))}
+ #boardAi>.aia{gap:6px;min-width:0}
+ #boardAi .aia-inp textarea.inp{font-size:16px}
+ #boardAi .aia-a,#boardAi .aia-u{min-width:0;overflow-wrap:anywhere}
+ #boardAi .ai-result-head{flex-wrap:wrap}
+ #boardAi .ai-examples{flex-direction:column;gap:8px}
+ #boardAi .insight-card header small{display:block;float:none}
+ #boardAi .insight-card header>div{flex-wrap:wrap}
+ #boardAi .insight-card header span{flex:1 1 90px;min-width:0}
+ #boardAi :is(.tw,.table-wrap){max-width:100%;overflow:auto}
+}
 
 #v-board.on{animation:none}
 .insight-mode{overflow:hidden}
@@ -70,7 +90,6 @@
 #v-board .fw-board-grid .kd{display:grid;gap:3px}
 #v-board .fw-board-grid .kd span{font-size:11px}
 }
-@media(max-width:760px){.insight-mode #v-board.on .ai-desk{grid-template-rows:auto minmax(0,1fr)}}
 .ai-budget{padding:10px 14px;background:#eff8f4;border-radius:10px;color:#096c52}.ai-budget progress{display:block;width:100%;height:10px;accent-color:#096c52;margin-top:4px}
 
 .ai-examples{display:flex;gap:14px;justify-content:center;margin:26px auto 0;max-width:650px}

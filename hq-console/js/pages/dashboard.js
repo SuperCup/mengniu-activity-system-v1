@@ -6,14 +6,41 @@
 /* ---------- 逻辑 ---------- */
 function renderDbKpis(){
   var box=document.getElementById('dbKpis'); if(!box) return;
-  const rows=dbRows(),r=orgRoll(rows),n=v=>v.toLocaleString('zh-CN');
+  const rows=dbRows(),r=dbKpiTotals(rows),n=v=>v.toLocaleString('zh-CN');
+  const raw=mnRows(DB_ORG),[year,previous]=dbKpiComparison(raw);
   const cards=[
-    ['PV',n(r.pv),'领券页浏览次数'],['UV',n(r.uv),'参与用户 · 按项目汇总'],
-    ['新增可运营用户数',n(dbNewUsers(rows)),'期间首次可触达'],['可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重'],
-    ['GMV',dbMoney(r.gmv),'核销订单实付金额'],['费用花费',dbMoney(r.fee),'已核销券优惠金额'],
-    ['客单价',r.ord?dbMoney(r.aov):'暂无','GMV ÷ 核销订单量'],['ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费']
+    ['gmv','GMV',dbMoney(r.gmv),'核销订单实付金额'],
+    ['ord','核销订单数',n(r.ord),'核销回调去重后的订单笔数'],
+    ['fee','费用花费',dbMoney(r.fee),'已核销券优惠金额'],
+    ['aov','客单价',r.ord?dbMoney(r.aov):'暂无','GMV ÷ 核销订单数'],
+    ['roi','ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费'],
+    ['pv','PV',n(r.pv),'领券页浏览次数'],
+    ['uv','UV',n(r.uv),'参与用户 · 按项目汇总'],
+    ['added','新增可运营用户数',n(r.added),'期间首次可触达'],
+    ['user','可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重']
   ];
-  box.innerHTML=cards.map(([label,value,note])=>`<div class="kpi"><div class="kl">${label}</div><div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${note}</div></div>`).join('');
+  const change=(key,label,base)=>{
+    const denominator=key==='aov'?'ord':key==='roi'?'fee':null;
+    const available=r.n&&base?.[key]>0&&(!denominator||r[denominator]>0);
+    const delta=available?((r[key]/base[key]-1)*100).toFixed(2):null;
+    const amount=delta===null?'—':(Number(delta)>0?'+':'')+(Number(delta)===0?'0.00':delta)+'%';
+    const color=delta===null||Number(delta)===0?'mut2':Number(delta)>0?'up':'dn';
+    return `<span class="${color}">${label} ${amount}</span>`;
+  };
+  box.innerHTML=cards.map(([key,label,value,note])=>`<div class="kpi">
+    <div class="kl"><span>${label}</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。缺少可比基期时显示“—”。</small></div></details></div>
+    <div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${change(key,'同比',year)}${change(key,'环比',previous)}</div></div>`).join('');
+}
+function dbKpiTotals(rows){return {...orgRoll(rows),added:dbNewUsers(rows)}}
+function dbKpiComparison(rows){
+  const a=ORG_DAYS.indexOf(DB_DATE.from),b=ORG_DAYS.indexOf(DB_DATE.to);
+  if(a<0||b<a||!rows.length)return [null,null];
+  const asOf=(day)=>{
+    const date=new Date(day+'T00:00:00Z');date.setUTCFullYear(date.getUTCFullYear()-1);
+    return date.toISOString().slice(0,10);
+  };
+  const period=(from,to)=>ORG_DAYS.includes(from)&&ORG_DAYS.includes(to)?dbKpiTotals(orgPeriod(rows,{from,to})):null;
+  return [period(asOf(DB_DATE.from),asOf(DB_DATE.to)),period(ORG_DAYS[a-(b-a+1)],ORG_DAYS[a-1])];
 }
 // 原型独立模拟首次可运营人数，不直接等同于新会员
 function dbNewUsers(rows){return rows.reduce((n,r)=>n+Math.round(Math.min(r.user,r.uv)*.16),0)}
@@ -650,7 +677,7 @@ function renderDbAll(){
   bindInsightDrag();
   document.getElementById('dbDateFrom').value=DB_DATE.from;
   document.getElementById('dbDateTo').value=DB_DATE.to;
-  mnMobileInit();mnViewInit();dbOrgInit();dbRefreshFiltered();
+  mnViewInit();dbOrgInit();dbRefreshFiltered();
 }
 
 /* 批次列表：由 PLANS 派生，保证与计划严格 1:1、全站只有一份批次数据 */
@@ -659,7 +686,7 @@ function renderDbAll(){
 function tplPageboard(){
   return `<div class="view" id="v-board"><section class="db-normal">
   <div class="flex" style="justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div><button id="mnPreview" class="btn btn-o btn-xs" onclick="mnMobileToggle()">手机预览</button><div id="mnViews" class="mnSwitch"></div>
+    <div class="st" style="margin:0">数据看板 <span class="sub">流量、用户与核销表现</span></div><div id="mnViews" class="mnSwitch"></div>
   </div>
   <div class="panel" style="margin-bottom:14px">
     <div class="panel-b" style="padding:12px 16px">
@@ -709,18 +736,14 @@ function tplPageboard(){
     <div class="st">终端表现</div><div id="mnRanks"></div>
     <section id="mnBudget" class="panel"></section><div class="st">项目明细排行</div>
     <div class="tw"><table class="bt"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div>
-    <button class="mnAskEntry btn btn-p" onclick="document.getElementById('mnChat').showModal()">✦　AI 问答</button>
-    <dialog id="mnChat"><div class="mnHead"><b>AI 数据参谋</b><button class="mnLink" onclick="this.closest('dialog').close()">关闭 ×</button></div>
-      <button class="mnPrompt" onclick="const f=this.parentElement.querySelector('form');f.elements.question.value=this.textContent;f.requestSubmit()">帮我看看特仑苏推广活动上线至今的活动效果</button>
-      <div id="mnAnswer" aria-live="polite"></div>
-      <form onsubmit="mnAskPhone(event)"><input class="inp" name="question" placeholder="询问特仑苏项目表现…" required maxlength="120"><button class="btn btn-p">发送</button></form>
-    </dialog>
-    <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/idleB_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
+    <button class="mnAskEntry btn btn-p" onclick="openInsight(true,true)">✦　AI 问答</button>
+    <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/niu-mengmeng-idle_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
   </div></section>
   <section class="ai-desk">
-    <aside><h2><img src="assets/idleB_192.webp" alt="">AI报表助手</h2>
+    <aside><h2>AI报表助手</h2>
     <button class="btn btn-p" onclick="newInsight()">＋ 新对话</button>
-    <h4>历史对话</h4><nav id="insightList"></nav>
+    <button class="btn btn-o insight-history-toggle" type="button" aria-expanded="false" aria-controls="insightList" onclick="toggleInsightHistory(this.getAttribute('aria-expanded')!=='true')">历史对话</button>
+    <h4>历史对话</h4><nav id="insightList" aria-label="历史对话"></nav>
     <button class="btn btn-o" onclick="openInsight(false)">返回数据看板</button></aside>
     <div class="panel db-ai">
       <div id="dbAiPaneQa"><div id="boardAi"></div></div>
@@ -801,7 +824,8 @@ function channelSummary(data){
 }
 
 // 终端演示明细按筛选后的项目拆分，各指标分配前后总量守恒。
-var mnRankType=0,mnSystem='',mnSort='gmv';
+var mnRankType=0,mnSystem='',mnSort='gmv',mnRankPage=1;
+const MN_RANK_PAGE_SIZE=10;
 function mnTerminal(rows,type){
   const grouped=new Map(),products=['特仑苏纯牛奶','纯甄风味酸奶','蒙牛纯牛奶','每日鲜语鲜牛奶','真果粒草莓味','冠益乳原味'];
   const stores=['中心广场店','万象城店','人民路店','大学路店','新城店','滨江店'];
@@ -827,25 +851,35 @@ function mnTerminal(rows,type){
   items.sort((a,b)=>b.last-a.last).forEach((x,i)=>x.prev=i);
   return items.sort((a,b)=>b[mnSort]-a[mnSort]);
 }
+function mnRankTurn(step){
+  mnRankPage+=step;
+  mnRankRender();
+  const controls=document.querySelectorAll('#mnRanks .mnRankPager button:not(:disabled)');
+  (step<0?controls[0]:controls[controls.length-1])?.focus({preventScroll:true});
+}
 function mnRankRender(){
   const box=document.getElementById('mnRanks');if(!box)return;
   const rows=dbRows().filter(r=>!mnSystem||r.sy===mnSystem);
   const list=mnTerminal(rows,mnRankType),guide=mnRankType===2;
+  const pages=Math.max(1,Math.ceil(list.length/MN_RANK_PAGE_SIZE));
+  mnRankPage=Math.max(1,Math.min(mnRankPage,pages));
+  const offset=(mnRankPage-1)*MN_RANK_PAGE_SIZE;
   const keys=mnRankType?['qty','gmv']:['pv','uv','added','ord','gmv'];
   const labels={qty:'核销件数',gmv:'GMV（元）',pv:'PV',uv:'UV',added:'新增可运营用户数',ord:'核销订单量'};
   const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(1)+'%'):'暂无';
-  box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>mnView==='field'&&i===1?'':`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankRender()">${t}</button>`).join('')}</div>
+  box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>mnView==='field'&&i===1?'':`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankPage=1;mnRankRender()">${t}</button>`).join('')}</div>
   <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
-  <div class="tw mnTable"><table class="bt"><thead><tr><th>排名</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 名次变化</th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
-  <tbody>${list.map((x,i)=>{const delta=x.prev-list.filter(y=>y.gmv>x.gmv).length;return `<tr><td><b>${i+1}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,x.year)}</td><td>${growth(x.gmv,x.last)}</td>`:''}</tr>`}).join('')||'<tr><td colspan="8">该范围暂无终端数据</td></tr>'}</tbody></table></div>`;
+  <div class="tw mnTable"><table class="bt"><thead><tr><th>排名</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankPage=1;mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 名次变化</th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
+  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const delta=guide?x.prev-list.filter(y=>y.gmv>x.gmv).length:0;const position=offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,x.year)}</td><td>${growth(x.gmv,x.last)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
+  ${pages>1?`<nav class="mnRankPager" aria-label="终端表现分页"><button type="button" class="btn btn-o btn-xs" onclick="mnRankTurn(-1)" ${mnRankPage===1?'disabled':''}>上一页</button><span aria-live="polite">第 ${mnRankPage} / ${pages} 页</span><button type="button" class="btn btn-o btn-xs" onclick="mnRankTurn(1)" ${mnRankPage===pages?'disabled':''}>下一页</button></nav>`:''}`;
 }
 function mnPick(id=''){
-  mnSystem=mnSystem===id?'':id;
+  mnSystem=mnSystem===id?'':id;mnRankPage=1;
   document.querySelectorAll('#dist-sy .plot-row').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sy===mnSystem));
   mnRankRender();
 }
 function mnLinkRanks(rows){
-  mnSystem='';
+  mnSystem='';mnRankPage=1;
   document.querySelectorAll('#dist-sy .plot-row').forEach(x=>{
     const row=rows.find(r=>mnSys(r.sy).name===x.querySelector('span').textContent);
     if(!row)return;
@@ -929,38 +963,4 @@ function mnAreaSummary(rows){
     const city=u.city;
     return `<div class="mnUnit"><b>${city} RBU</b><strong>${dbMoney(total)}</strong><p>${u.name} · ${city}子公司</p>${dbSplit(total,[58,42]).map((v,i)=>`<div>${city}${i?'南':'北'}服务所 <strong>${dbMoney(v)}</strong></div>`).join('')}</div>`;
   }).join('')||'暂无数据';
-}
-
-function mnMobileToggle(){
-  const url=new URL(location.href);
-  if(url.searchParams.has('mobile'))url.searchParams.delete('mobile');
-  else url.searchParams.set('mobile','1');
-  history.replaceState(null,'',url);
-  mnMobileInit();window.scrollTo(0,0);
-}
-function mnMobileInit(){
-  const small=new URLSearchParams(location.search).get('mobile')==='1';
-  document.getElementById('v-board').classList.toggle('mnPhone',small);
-  document.getElementById('mnPreview').textContent=small?'返回电脑端':'手机预览';
-}
-
-// 手机端限定场景原型，独立于当前组织汇总
-function mnAskPhone(e){
-  e.preventDefault();
-  const q=e.target.elements.question.value.trim(),box=document.getElementById('mnAnswer');
-  if(!q)return;
-  box.innerHTML='<p class="mnQuestion">'+pnEsc(q)+'</p><p role="status">正在汇总特仑苏项目表现…</p>';
-  clearTimeout(mnAskPhone.timer);
-  mnAskPhone.timer=setTimeout(()=>{
-    box.lastElementChild.remove();
-    const supported=/特仑苏|亮点|建议|同比|环比/.test(q);
-    box.insertAdjacentHTML('beforeend',supported?`<h3>特仑苏推广 · 上线至今</h3>
-    <small>2027.01.03 — 01.16 · 共 14 天</small>
-    <p>累计 GMV 126 万元，核销 7,000 笔，客单价 180 元。费用花费 9 万元，ROI 为 14。</p>
-    <div class="mnCompare"><div>GMV 同比<b>+26.0%</b>去年同期 100 万</div><div>GMV 环比<b>+12.5%</b>前 14 天 112 万</div></div>
-    <h4>项目亮点</h4><p>周末 4 天贡献 50.4 万元，占总 GMV 的 40%。周末日均 12.6 万元，比工作日高 66.7%。</p>
-    <h4>建议关注</h4><p>优先检查周五晚间的库存与周末导购排班。下轮选取同规模门店对照，跟踪核销成本与 14 天复购率。</p>
-    <small>同比、环比采用同品同渠道等长周期。</small>`:'<p>目前支持特仑苏推广项目。点击上方推荐问题查看完整分析。</p>');
-    box.scrollIntoView({block:'nearest'});
-  },700);
 }
