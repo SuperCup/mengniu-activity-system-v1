@@ -921,10 +921,8 @@ function mnRankRender(){
   const orderByGmv=entries=>entries.slice().sort((a,b)=>b.gmv-a.gmv||a.name.localeCompare(b.name,'zh-CN'));
   const nowRank=new Map(orderByGmv(list).map((x,i)=>[x.name,i]));
   const [yearRows,lastRows]=guide?mnComparisonRows(raw):[null,null];
-  // The year model and out-of-range preceding model have distinct store allocations,
-  // but their GMV uses the same period totals as the KPI cards.
-  const first=ORG_DAYS.indexOf(DB_DATE.from),days=ORG_DAYS.indexOf(DB_DATE.to)-first+1;
-  const previous=new Map(orderByGmv(lastRows?mnTerminal(lastRows,2,first>=days?0:1):[]).map((x,i)=>[x.name,{gmv:x.gmv,i}]));
+  // 各基期采用不同的门店模拟权重，汇总仍取同一周期指标。
+  const previous=new Map(orderByGmv(lastRows?mnTerminal(lastRows,2,1):[]).map((x,i)=>[x.name,{gmv:x.gmv,i}]));
   const yearly=new Map((yearRows?mnTerminal(yearRows,2,2):[]).map(x=>[x.name,x.gmv]));
   const pages=Math.max(1,Math.ceil(list.length/MN_RANK_PAGE_SIZE));
   mnRankPage=Math.max(1,Math.min(mnRankPage,pages));
