@@ -142,8 +142,21 @@ function deluxeCard(focus){
     <small>2027.01.03 至 01.16 · 14 天 · 独立演示数据，不随看板筛选变化</small>
     <div><span>GMV<b>126 万元</b></span><span>核销订单<b>7,000 笔</b></span><span>ROI<b>14.00 倍</b></span></div></header>
     <p>累计花费 9 万元，客单价 180 元。</p>
+    ${focus==='all'?`<p><b>先保障周末供货，再测试扩大投放。</b>日均 GMV 9 万元，日均核销 500 笔，每笔分摊费用 12.86 元。周末贡献四成 GMV，库存和排班应优先向周末倾斜。</p>
+    <p><b>增长来自订单还是客单价？</b>与前 14 天相比多出 14 万元。若客单价保持 180 元，约相当于多核销 778 笔。还需核对上期订单数和套餐占比，才能区分成交量与价格的影响。</p>
+    <p><b>费用回收</b>　每元费用对应 14 元 GMV。若按同品同渠道前期差额估算，每元费用对应约 1.56 元新增 GMV。节假日和自然增长也可能贡献增量，建议用未参与推广的同类门店作对照。</p>`:''}
     ${Object.hasOwn(sections,focus)?sections[focus]:Object.values(sections).join('')}
     <div class="aia-acts">${['同比和环比','项目亮点','未来建议'].map(q=>`<button class="btn btn-o btn-xs" onclick="aiAskFollow('board','boardAi','${q}')">${q}</button>`).join('')}</div></article>`;
+}
+function insightAdvice(d){
+  const [a,b]=d.rows;
+  if(d.kind==='compare'){
+    const cost=x=>x.newM?mnAmount(x.fee/x.newM):'暂无';
+    return `<p><b>投放取舍</b>　${a.roi>=b.roi?a.act:b.act}的单位费用产出较高。按全部费用分摊，每名新会员对应费用分别为 ${cost(a)} 和 ${cost(b)}。若目标是拉新，建议结合 14 天复购再评价，避免把已有会员的消费计作拉新增量。</p>`;
+  }
+  if(a.act!==festival)return '<p><b>跟踪建议</b>　将领样人群按门店和首购日期分组，比较首周转化与第 14 天复购，优先复核高流量、低转化的门店。</p>';
+  return `<p><b>门店差距</b>　五家门店领券量均为 5,000 张，洛宁店核销率为 57.70%，低于整体 76.40%。若追到整体水平，可多核销 935 笔。建议先查缺货时段、可用商品和收银失败记录，再决定是否加大发券量。</p>
+  <p><b>会员与费用</b>　新会员占 ${(100*a.newM/a.mem).toFixed(2)}%，每笔核销分摊 ${mnAmount(a.fee/a.ord)}。下一轮可在洛宁店测试领券后提醒，以同周期未提醒人群为对照，同时跟踪核销率和新增核销成本。</p>`;
 }
 function insightCard(id){
   if(AI_REPORTS[id].kind==='deluxe')return deluxeCard(AI_REPORTS[id].focus);
@@ -154,7 +167,7 @@ function insightCard(id){
   const copy=d.kind==='charts'?`${r.act}共领券 ${n(ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0))} 张，核销 ${n(r.ord)} 笔。盛德美店与洛宁店的核销率相差 ${(plots[0].rows[0].v-plots[0].rows.at(-1).v).toFixed(1)} 个百分点。参与会员 ${n(r.mem)} 人，其中新会员占 ${(r.newM/r.mem*100).toFixed(1)}%。`:compare?d.rows.map(x=>`${x.act}费用目标 ${x.target/10000} 万元，已用 ${x.progress}，GMV ${n(x.gmv)} 元，拉新 ${n(x.newM)} 人。`).join('<br>'):
     `领券页 PV ${n(r.pv)}，UV ${n(r.uv)}，核销订单 ${n(r.ord)} 笔。已用费用 ${n(r.fee)} 元，剩余 ${n(r.target-r.fee)} 元，ROI ${r.roi}。${rate?'盛德美店核销率最高，建议优先核对洛宁店领券后的使用情况。':''}`;
   return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${d.kind==='sampling'?'':metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
-  ${d.kind==='sampling'?mnSamplingCard(d):`<p>${copy}</p>${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
+  ${d.kind==='sampling'?mnSamplingCard(d):`<p>${copy}</p>${insightAdvice(d)}${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
   `}<details><summary>汇总数据 · 自定义表头</summary>${Object.entries(insightFields).map(([k,v])=>`<label><input type="checkbox" ${k==='act'?'disabled':''} ${!d.fields||d.fields.includes(k)?'checked':''} onchange="insightColumns(${id})" value="${k}">${v}</label>`).join('')}<div class="tw"><table class="bt">${insightRows(d)}</table></div></details>
   <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
 }
@@ -283,7 +296,9 @@ function mnSamplingCard(d){
   return `<div class="mnSamples">
   <small>跨项目演示 · 纯甄（河南大张）与特仑苏（华东盒马鲜生） · 完整项目周期，不随当前筛选变化</small>
   <p><b>特仑苏的派样和复购表现更好。</b>相比纯甄，多派出 ${dbFmt(b.samples-a.samples)} 份，14 天内多 ${dbFmt(b.repurchased-a.repurchased)} 人复购，复购率从 ${repeat(a)} 升至 ${repeat(b)}。</p>
-  <p><b>流量来源</b>　PV 增长 ${growth('pv')}，UV 增长 ${growth('uv')}，人均浏览从 ${(a.pv/a.uv).toFixed(2)} 次升至 ${(b.pv/b.uv).toFixed(2)} 次。浏览量的增长主要来自重复访问。</p>
+  <p><b>复购增量从哪里来</b>　复购率提高 ${(b.repeat-a.repeat).toFixed(2)} 个百分点。按纯甄的复购率估算，多发的 ${dbFmt(b.samples-a.samples)} 份约能增加 ${dbFmt((b.samples-a.samples)*a.repeat/100)} 名复购用户，其余约 ${dbFmt(b.repurchased-b.samples*a.repeat/100)} 人来自复购率差异。该拆分假设每人领样一次，不能直接归因于产品。</p>
+  <p><b>费用效率</b>　按项目费用除以派样份数，纯甄每份分摊 ${mnAmount(a.fee/a.samples)}，特仑苏为 ${mnAmount(b.fee/b.samples)}。每名复购用户分摊费用从 ${mnAmount(a.fee/a.repurchased)} 降至 ${mnAmount(b.fee/b.repurchased)}。建议先核实两边是否都包含赠品和执行费用，再决定是否追加预算。</p>
+  <p><b>访问深度</b>　PV 增长 ${growth('pv')}，UV 增长 ${growth('uv')}，人均浏览从 ${(a.pv/a.uv).toFixed(2)} 次升至 ${(b.pv/b.uv).toFixed(2)} 次。浏览量的增长主要来自重复访问。</p>
   <p><b>用户沉淀</b>　新增可运营用户从 ${dbFmt(a.added)} 人增至 ${dbFmt(b.added)} 人，占 UV 的比例分别为 ${ratio(a,'added')} 和 ${ratio(b,'added')}。特仑苏覆盖了更多人，但新增用户占比没有明显提升。</p>
   <p><b>派样效率</b>　每百名访客对应的派样量从 ${(100*a.samples/a.uv).toFixed(2)} 份提高到 ${(100*b.samples/b.uv).toFixed(2)} 份。两项目覆盖的零售商不同，不能仅凭结果判断产品偏好。</p>
   <p><b>下一步</b>　在同一零售商选取客流相近的门店，分别测试首次访问领样提醒和第七天复购提醒，对比新增用户占比、14 天复购率及单个复购用户成本。</p>
