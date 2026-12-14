@@ -5,6 +5,14 @@ var insightThread='';
 if(insightMode){
   document.body.classList.add('insight-mode');
   document.title='AI报表助手';
+  // Use the visible height when the phone's software keyboard covers the layout viewport.
+  const viewport=window.visualViewport;
+  if(viewport){
+    const syncHeight=()=>document.documentElement.style.setProperty('--insight-viewport-height',
+      Math.abs(viewport.scale-1)<.02?viewport.height+'px':'100dvh');
+    viewport.addEventListener('resize',syncHeight);
+    syncHeight();
+  }
 }
 for(const k of Object.keys(DB_ORG))DB_ORG[k]=insightParams.get(k)||'';
 if(['from','to'].every(k=>ORG_DAYS.includes(insightParams.get(k)))){
@@ -43,7 +51,8 @@ function newInsight(thread='_'+Date.now()){
   if(aiState('board').pending)return MT.toast('请等待本次分析完成');
   toggleInsightHistory(false);
   insightThread=thread;delete AI_STATE.board;
-  dbAiTab('qa');dbRefreshFiltered();document.getElementById('boardAi_q').focus();
+  dbAiTab('qa');dbRefreshFiltered();
+  if(!matchMedia('(max-width:760px)').matches)document.getElementById('boardAi_q').focus();
 }
 const festival='大张系统周年庆',launchAct='纯甄新品派样';
 function insightChips(key,st){
@@ -73,7 +82,7 @@ function insightWelcome(key){
       }).join('')}</div></div>`;
   }
   const msg=key==='board'?'想生成哪份项目报表？':'可以问我项目流量、GMV和费用进度。';
-  return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择下方问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
+  return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择引导问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
 }
 function insightAnswer(q,st,key){
   if(key==='board'){

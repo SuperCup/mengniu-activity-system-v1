@@ -98,6 +98,9 @@ function aiPaint(hostId){
   var key = host.dataset.aiKey || hostId;
   var st = aiState(key);
   var chips = insightChips(key,st);
+  var boardPrompts = key==='board';
+  var secondPrompt = chips.find(c=>c.includes('两次派样活动的对比报表')) || chips[1];
+  var promptCount = Math.min(2,chips.length);
   var scopeChips = aiScopeChips(aiEffective(st.scope,key));
 
   var h = '<div class="aia">'
@@ -111,10 +114,16 @@ function aiPaint(hostId){
     + `<div class="aia-inp"><textarea class="inp" rows="2" id="${hostId}_q" placeholder="输入项目名称、指标或继续追问…" onkeydown="if(!event.isComposing&&!event.shiftKey&&event.key==='Enter'){event.preventDefault();aiAsk('${key}','${hostId}')}"></textarea>
        <div><span>Enter 发送　Shift + Enter 换行</span>
        <button class="btn btn-p" onclick="${st.pending?'aiCancel':'aiAsk'}('${key}','${hostId}')">${st.pending?'■ 停止':'发送 ↑'}</button></div></div>`
-    + '<div class="aia-chips"><span class="aia-lb">试试</span>'
-    +   chips.map(function(c){
-          return '<button class="aia-chip" onclick="aiAskPick(this,\'' + key + '\',\'' + hostId + '\')">' + pnEsc(c) + '</button>';
+    + '<div class="aia-chips'+(boardPrompts?' aia-board-prompts':'')+'"><span class="aia-lb">试试</span>'
+    + (boardPrompts?`<div class="aia-prompt-head">
+        <button type="button" class="aia-prompt-toggle" aria-expanded="${!st.log.length&&!st.pending}" aria-controls="${hostId}_prompts" onclick="aiTogglePrompts(this)">引导问题</button>
+        ${chips.length>promptCount?`<button type="button" class="aia-prompt-more" aria-expanded="false" aria-controls="${hostId}_prompts" onclick="aiTogglePrompts(this)">更多问题</button>`:''}</div>`:'')
+    + (boardPrompts?'<div class="aia-prompt-list" id="'+hostId+'_prompts">':'')
+    +   chips.map(function(c,i){
+          const position=boardPrompts&&(i===0?'first':c===secondPrompt?'second':'');
+          return `<button type="button" class="aia-chip${position?' aia-prompt-'+position:''}" ${st.pending?'disabled':''} onclick="aiAskPick(this,'${key}','${hostId}')">${pnEsc(c)}</button>`;
         }).join('')
+    + (boardPrompts?'</div>':'')
     + '</div>'
     + '<div class="aia-log" id="' + hostId + '_log">'
     +   st.log.map(function(item){
@@ -140,6 +149,13 @@ function aiPaint(hostId){
   if(log&&st.log.length)log.scrollTop=log.lastElementChild.offsetTop-8;
   aiSaveHistory(key);
   if(key==='board')insightHistory();
+}
+
+/* Narrow-screen quick starts sit outside the scrolling conversation. */
+function aiTogglePrompts(button){
+  const expanded=button.getAttribute('aria-expanded')==='true';
+  button.setAttribute('aria-expanded',String(!expanded));
+  if(button.classList.contains('aia-prompt-more'))button.textContent=expanded?'更多问题':'收起更多';
 }
 
 function aiScopeChips(scope){

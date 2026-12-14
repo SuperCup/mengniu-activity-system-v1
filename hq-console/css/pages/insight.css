@@ -56,9 +56,10 @@
 .insight-card label{display:inline-block;margin:8px}
 .insight-card .tw{overflow:auto}
 @media(max-width:1120px){#v-board .fw-board-grid .kpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}#v-board .breakdowns{grid-template-columns:1fr 1fr}#v-board .breakdowns section:first-child{grid-column:1/-1}}
-.ai-desk .insight-history-toggle{display:none}
+.ai-desk .insight-history-toggle,#boardAi .aia-prompt-head{display:none}
+#boardAi .aia-prompt-list{display:contents}
 @media(max-width:760px){
- .insight-mode #v-board.on .ai-desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .insight-mode #v-board.on .ai-desk{height:100dvh;height:var(--insight-viewport-height,100dvh);bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  .ai-desk aside{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top,0px)) 10px 8px;border-right:0;border-bottom:1px solid #e1ebe6}
  .ai-desk aside :is(h2,h4,nav){display:none}
  .ai-desk .insight-history-toggle{display:inline-flex}
@@ -66,9 +67,35 @@
  .ai-desk aside>.btn:last-child{margin-left:auto}
  .ai-desk aside:has(.insight-history-toggle[aria-expanded=true]) nav{display:block;order:4;flex:1 0 100%;max-height:25dvh}
  .ai-desk nav:empty::after{content:'暂无历史对话';display:block;padding:8px 10px;color:#637871;font-size:12px}
- #boardAi{padding:6px 10px max(8px,env(safe-area-inset-bottom,0px))}
+ #v-board .ai-desk .db-ai{padding:0}
+ #boardAi{padding:8px 12px max(10px,env(safe-area-inset-bottom,0px))}
  #boardAi>.aia{gap:6px;min-width:0}
- #boardAi .aia-inp textarea.inp{font-size:16px}
+ #boardAi .aia-t{font-size:16px}
+ #boardAi .cow-chat{height:38px;width:38px}
+ #boardAi>.aia .aia-scope{gap:4px}
+ #boardAi .aia-sc{padding:3px 7px}
+ #boardAi .aia-chips.aia-board-prompts{order:0;display:block;max-height:none;overflow:visible;flex:none;padding:0 0 6px;border-bottom:1px solid #e1ebe6}
+ #boardAi .aia-board-prompts>.aia-lb{display:none}
+ #boardAi .aia-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #boardAi .aia-prompt-head button{min-height:34px;padding:4px 6px;background:transparent;color:#096c52;border:0;border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+ #boardAi .aia-prompt-toggle::after{content:'';display:inline-block;width:5px;height:5px;margin:0 2px 3px 8px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+ #boardAi .aia-prompt-toggle[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+ #boardAi .aia-prompt-list{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:0 1px}
+ #boardAi .aia-board-prompts:has(.aia-prompt-toggle[aria-expanded=false]) :is(.aia-prompt-list,.aia-prompt-more){display:none}
+ #boardAi .aia-prompt-head:not(:has(.aia-prompt-more[aria-expanded=true]))+.aia-prompt-list>.aia-chip:not(.aia-prompt-first,.aia-prompt-second){display:none}
+ #boardAi .aia-prompt-first,#boardAi .aia-prompt-second{order:-1}
+ #boardAi .aia-prompt-first{order:-2}
+ #boardAi .aia-prompt-list .aia-chip{min-height:38px;white-space:normal;text-align:left;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#f3f8f5;color:#254b3f;line-height:1.4}
+ #boardAi .aia-prompt-list .aia-chip:is(:hover,:focus-visible){background:#dcefe6;border-color:#6ca997}
+ #boardAi .aia-prompt-list .aia-chip:disabled{opacity:.6}
+ #boardAi .aia-log:has(.ai-welcome){align-content:center}
+ #boardAi .ai-welcome{font-size:21px}
+ #boardAi .ai-welcome p{margin:5px 0;font-size:13px}
+ #boardAi>.aia .aia-inp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px 7px;border-radius:14px}
+ #boardAi>.aia .aia-inp textarea.inp{font-size:16px;height:44px;min-height:44px;line-height:1.3;padding:10px 4px 3px}
+ #boardAi>.aia .aia-inp>div>span{display:none}
+ #boardAi>.aia .aia-inp .btn{height:38px;padding:0 12px;white-space:nowrap}
+ @media(max-height:500px){#boardAi .ai-welcome{font-size:17px}}
  #boardAi .aia-a,#boardAi .aia-u{min-width:0;overflow-wrap:anywhere}
  #boardAi .ai-result-head{flex-wrap:wrap}
  #boardAi .ai-examples{flex-direction:column;gap:8px}
