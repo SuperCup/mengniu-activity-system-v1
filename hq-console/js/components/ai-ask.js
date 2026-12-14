@@ -404,9 +404,18 @@ function aiAskAnswer(q,st,key,hostId){
   effective.bu=s.bu||effective.bu;effective.un=s.un||effective.un;
   effective.date=days[0]+' ~ '+days.at(-1);
   const chart=/饼|占比/.test(q)&&!['roi','aov'].includes(m)?'pie':'bar';
-  const report={effective,filter,metric:m,dim:s.dim,rows:board?mnGroupRows(rows,s.dim,m):orgGroups(rows,s.dim,m),chart,scope:aiScopeText(effective),date:effective.date,summary};
+  const report={board,effective,filter,metric:m,dim:s.dim,rows:board?mnGroupRows(rows,s.dim,m):orgGroups(rows,s.dim,m),chart,scope:aiScopeText(effective),date:effective.date,summary};
   const id=AI_REPORTS.push(report)-1;
   return {scope:s,html:aiReportHtml(id,key),id};
+}
+function aiBoardNotes(report){
+  const rows=report.rows,first=rows[0],last=rows.at(-1);
+  if(rows.length<2||!['ord','gmv','pv'].includes(report.metric))return '';
+  const describe=r=>report.metric==='pv'
+    ?'人均浏览 '+(r.uv?(r.pv/r.uv).toFixed(2)+' 次':'暂无')
+    :'客单价 '+(r.ord?mnAmount(r.gmv/r.ord):'暂无')+'，每笔费用 '+(r.ord?mnAmount(r.fee/r.ord):'暂无');
+  const tip=report.metric==='pv'?'优先检查高浏览、低访客的项目，按首次访问和重复访问拆分领券率，再决定是否追加引流。':'建议按营业门店数和投放天数折算日均单店订单，再对比费用效率，避免把覆盖规模误当成转化优势。';
+  return `<p><b>首尾差距</b>　相差 ${report.metric==='gmv'?mnDecimal(first.v-last.v):dbFmt(first.v-last.v)} ${dbRptMetricUnit(report.metric)}。${pnEsc(first.name)}${describe(first)}。${pnEsc(last.name)}${describe(last)}。</p><p>${tip}</p>`;
 }
 function aiReportHtml(id,key){
   const report=AI_REPORTS[id],{effective,metric:m,summary}=report;
@@ -414,12 +423,15 @@ function aiReportHtml(id,key){
   const leader=report.rows[0];
   const insight=report.rows.length>1?'<div class="aia-note">'+pnEsc(leader.name)+'的'+aiMetricName(m)+'最高，为 '+Number(leader.v).toLocaleString('zh-CN',{maximumFractionDigits:2})+dbRptMetricUnit(m)+(!['roi','aov'].includes(m)&&summary[m]?'，占 '+(100*leader.v/summary[m]).toFixed(1)+'%':'')+'。</div>':'';
   const html='<div class="aia-t">'+aiMetricName(m)+'　'+Number(summary[m]).toLocaleString('zh-CN',{maximumFractionDigits:2})+' '+dbRptMetricUnit(m)+(effective.metric==='flow'?' · UV '+Number(summary.uv):'')+'</div>'+
-    insight+'<div class="aia-scope">'+aiScopeChips(effective)+'</div><div id="analysis'+id+'">'+aiChart(id)+'</div>'+
+    insight+(key==='board'?aiBoardNotes(report):'')+'<div class="aia-scope">'+aiScopeChips(effective)+'</div><div id="analysis'+id+'">'+aiChart(id)+'</div>'+
     '<div class="aia-acts">'+(key==='home'?'<button class="btn btn-o btn-xs" onclick="dbOpenReport('+id+')">数据看板</button>':'')+'<button class="btn btn-p btn-xs" onclick="rptExportXls(AI_REPORTS['+id+'])">导出分析报告</button><button class="btn btn-o btn-xs" onclick="reportDing(AI_REPORTS['+id+'])">推送钉钉</button></div>';
   return html;
 }
 function aiChart(id){
   const d=AI_REPORTS[id],ratio=['roi','aov'].includes(d.metric);
+  if(d.board&&d.rows.length>1&&d.rows[0].v>2*d.rows.at(-1).v){
+    return '<div class="tw"><table class="bt"><thead><tr><th>'+aiDimName(d.dim)+'</th><th class="mnNumeric">'+aiMetricName(d.metric)+'（'+dbRptMetricUnit(d.metric)+'）</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+pnEsc(r.name)+'</td><td class="mnNumeric">'+(['gmv','aov','fee','roi'].includes(d.metric)?mnDecimal(r.v):dbFmt(r.v))+'</td></tr>').join('')+'</tbody></table></div>';
+  }
   return '<div class="ai-switch">按'+aiDimName(d.dim)+' · '+(d.chart==='bar'?'柱状图':'饼状图')+(ratio?'':' <button class="btn btn-g btn-xs" onclick="aiToggle('+id+')">切换为'+(d.chart==='bar'?'饼状图':'柱状图')+'</button>')+'</div>'+reportGraphic(d.rows,d.chart);
 }
 function aiToggle(id){
