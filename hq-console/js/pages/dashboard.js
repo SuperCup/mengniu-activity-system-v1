@@ -415,7 +415,8 @@ function dbRptAgg(dim, metric){
     ORG_STORE.forEach(function(x){
       if(!unSet2[x.un]||accountScope().sy&&orgSys(accountScope().sy).name!==x.sys) return;
       var v = metric === 'gmv' ? x.gmv : (metric === 'ord' ? x.ord : (metric === 'newM' ? Math.round(x.ord * 0.18) : Math.round(x.gmv / 9)));
-      put(x.name, x.sys==='大张实业'?mnSys('SY01').name:x.sys, v, {});
+      const sy=ORG_SYS.find(s=>s.name===x.sys)?.id;
+      if(mnSys(sy))put(x.name.replace(/^[^（]+（/,mnSys(sy).name+'（'),mnSys(sy).name,v,{});
     });
   } else if(dim === 'guide'){
     var unSet3 = {};
@@ -423,7 +424,8 @@ function dbRptAgg(dim, metric){
     ORG_GUIDE.forEach(function(x){
       if(!unSet3[x.un]||accountScope().sy&&orgSys(accountScope().sy).name!==x.sys) return;
       var v = metric === 'gmv' ? x.gmv : (metric === 'ord' ? x.ord : (metric === 'newM' ? x.newM : Math.round(x.gmv / 9)));
-      put(x.name, x.store, v, {});
+      const retailer=mnSys(ORG_SYS.find(s=>s.name===x.sys)?.id);
+      if(retailer)put(x.name,x.store.replace(/^[^（]+（/,retailer.name+'（'),v,{});
     });
   }
 
@@ -870,9 +872,10 @@ function mnTerminal(rows,type,shift=0){
     const items=MN_BOARD_PRODUCTS.map(name=>({name,qty:0,gmv:0}));
     rows.forEach(r=>{
       const seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
-      const weights=items.map((_,i)=>36-i+(seed*(i+3))%7);
+      const excluded=mnSys(r.sy).exclude;
+      const weights=items.map(({name},i)=>excluded.includes(name)?0:MN_BOARD_PRODUCTS.length+16-i+(seed*(i+3))%7);
       const quantities=dbSplit(r.qty,weights);
-      const amounts=dbSplit(r.gmv,weights.map((w,i)=>w*[1,.95,.9,1.3,.82,.98,1.28,.85,.72,.57,.69,.42,1.1,1.05,.79][i]));
+      const amounts=dbSplit(r.gmv,weights.map((w,i)=>w*[1,.95,.9,1.3,.82,.98,1.28,.85,.72,.57,.69,.42,1.1,1.05,.79][i%15]));
       items.forEach((item,i)=>{item.qty+=quantities[i];item.gmv+=amounts[i]});
     });
     return items.filter(x=>x.qty||x.gmv).sort((a,b)=>b[mnSort]-a[mnSort]);
@@ -1006,8 +1009,8 @@ function mnRows(filter){
   return direct?extra:orgRowsOf(filter).map(mnMakeBoardRow).concat(extra);
 }
 function mnSys(id){
-  const retailer=MN_DIRECT_RETAILERS[id];
-  return retailer?{id,...retailer}:orgSys(id);
+  const retailer=MN_RETAILERS[id];
+  return retailer?{id,...retailer}:undefined;
 }
 function mnRetailPriority(ids){
   const primary=Object.keys(MN_DIRECT_RETAILERS),all=new Set(ids);

@@ -369,7 +369,7 @@ function aiAskAnswer(q,st,key,hostId){
   if(/各系统|全部系统/.test(q))s.sy='';
   let rest=q;
   const board=key==='board';
-  const retailers=board?mnRetailPriority([...new Set([...Object.keys(MN_DIRECT_RETAILERS),...ORG_SYS.map(x=>x.id)])]).map(mnSys):ORG_SYS;
+  const retailers=board?mnRetailPriority(Object.keys(MN_RETAILERS)).map(mnSys):ORG_SYS;
   const acts=board?[...new Set([...orgActs(),...mnRows({}).map(r=>r.act)])]:orgActs();
   for(const [k,list] of [['act',acts.map(name=>({name}))],['rg',ORG_REGION],['sy',retailers],['bu',ORG_BU],['un',ORG_UNIT]]){
     const hits=list.filter(x=>rest.includes(x.name));
