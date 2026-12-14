@@ -85,6 +85,7 @@ function insightWelcome(key){
   return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择引导问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
 }
 function insightAnswer(q,st,key){
+  if(key==='board'&&/派样/.test(q)&&/对比|比较|对照|相比/.test(q)&&!/周年庆/.test(q))return mnSampling();
   if(key==='board'){
     const last=st.log?.filter(item=>item.role==='ai'&&item.reportId!=null).at(-1);
     const follow=AI_REPORTS[last?.reportId]?.kind==='deluxe' && /^(再|看看|说说|那|有什么|有哪些|未来|重点|项目|帮我看下|的|请|和|与|[，、 ]|同比|环比|亮点|建议|关注方向|呢|如何|怎么样|[？?])+$/.test(q);
@@ -94,7 +95,6 @@ function insightAnswer(q,st,key){
       return {id,html:insightCard(id),scope:{...st.scope}};
     }
   }
-  if(key==='board'&&/派样/.test(q)&&/对比|比较/.test(q))return mnSampling();
   if(!/核销率|新老|两档|费用进度|费用直达|对比.*周年庆|周年庆.*对比/.test(q))return;
   const fail=html=>({html:'<div class="aia-note">'+html+'</div>'});
   const rest=q.replace(/帮我|看下|看一下|河南大区|这档|那档|大张实业|大张系统|大张|周年庆|销量|GMV|核销率|费用进度|流量|费用直达漏斗|能不能在中秋前再冲一波|生成|门店|柱状图|新老会员|新老客|占比|饼状图|饼图|对比|两档|项目|ROI|差异|纯甄新品派样|新品派样|诊断|会员拉新|订单|请|查看|按|拆分|和|与|的|[，、。？?·\s]/gi,'');
