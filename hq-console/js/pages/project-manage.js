@@ -53,11 +53,11 @@ function projCard(p, mode){
     + '<div class="kv-i"><span class="k">创建业务部门</span><span class="v">' + pnEsc(p.bu) + '</span></div>'
     + '<div class="kv-i"><span class="k">投放平台</span><span class="v">' + pnEsc(p.platform || '—') + '</span></div>'
     + '<div class="kv-i"><span class="k">预算来源</span><span class="v">' + pnEsc(p.source || '—') + '</span></div>'
-    + '<div class="kv-i"><span class="k">核销预算</span><span class="v">' + pnEsc(p.budget) + '</span></div>'
+    + '<div class="kv-i"><span class="k">核销预算</span><span class="v">' + mnAmount(p.budget) + '</span></div>'
     + '<div class="kv-i"><span class="k">项目周期</span><span class="v">' + pnEsc(p.period) + '</span></div>'
     + '<div class="kv-i"><span class="k">服务商</span><span class="v">' + pnEsc(p.vendor) + '</span></div>'
     + '<div class="kv-i"><span class="k">计划批次数</span><span class="v">' + stat.n + ' 个</span></div>'
-    + '<div class="kv-i"><span class="k">计划批次金额</span><span class="v">' + money(stat.amt) + '</span></div>'
+    + '<div class="kv-i"><span class="k">计划批次金额</span><span class="v">' + mnAmount(stat.amt) + '</span></div>'
     + '<div class="kv-i"><span class="k">预算单号</span><span class="v sx-mono">' + pnEsc(p.po) + '</span></div>'
     + '<div class="kv-i"><span class="k">场景</span><span class="v">'+pnEsc(projectScenes(p).join('、')||'—')+'</span></div>';
 

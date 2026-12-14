@@ -2,11 +2,11 @@
  * 组织、零售系统、项目共用 ORG_ROW。终端样例分开呈现，不回卷到总览。 */
 var SA_SCOPE_KEYS=['bu','rg','un','sy','act'];
 var SA_NAMES={bu:'事业部',rg:'大区',un:'分子公司 / UBA',sy:'零售系统',act:'项目',channel:'渠道'};
-var SA_METRICS={gmv:['GMV','万元',10000],ord:['核销订单','笔',1],fee:['已用费用','万元',10000]};
+var SA_METRICS={gmv:['GMV','万元',10000],ord:['核销订单','笔',1],fee:['费用花费','万元',10000]};
 var SA={filter:{},account:'',trend:'gmv',dim:'channel',fee:'act',terminal:'city'};
 const saInt=n=>Number(n).toLocaleString('zh-CN',{maximumFractionDigits:0});
 const saWan=n=>(Number(n)/10000).toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
-const saPct=n=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'—';
+const saPct=n=>Number.isFinite(n)?(n*100).toFixed(2)+'%':'—';
 const saRange=()=>({from:ORG_DAYS[0],to:ORG_DAYS.at(-1)});
 const saText=id=>document.getElementById(id);
 function saAccount(){
@@ -64,9 +64,9 @@ function saHero(rows){
     <span>GMV</span><strong>${rows.length?saWan(t.gmv):'—'}<small>万元</small></strong>
     <p>${rows.length?'日均 '+saWan(t.gmv/ORG_DAYS.length)+' 万元':'当前范围暂无核销数据'}</p>
     </article><div class="sa-four">${[
-    saKpi('核销订单',rows.length?saInt(t.ord):'—','笔',t.ord?'笔单价 '+t.aov.toFixed(1)+' 元':''),
-    saKpi('已用费用',rows.length?saWan(t.fee):'—','万元',t.feeT?'费用进度 '+saPct(t.fee/t.feeT):''),
-    saKpi('投放 ROI',t.fee?t.roi.toFixed(1):'—','倍','GMV ÷ 已用费用'),
+    saKpi('核销订单',rows.length?saInt(t.ord):'—','笔',t.ord?'客单价 '+mnDecimal(t.aov)+' 元':''),
+    saKpi('费用花费',rows.length?saWan(t.fee):'—','万元',t.feeT?'费用进度 '+saPct(t.fee/t.feeT):''),
+    saKpi('投放 ROI',t.fee?t.roi.toFixed(2):'—','倍','GMV ÷ 费用花费'),
     saKpi('会员拉新',rows.length?saInt(t.newM):'—','人','当前统计周期')
   ].join('')}</div>`;
 }
@@ -97,8 +97,8 @@ function saFees(rows){
   const sum=orgRoll(rows),left=sum.feeT-sum.fee,list=saGroups(rows,SA.fee).sort((a,b)=>b.fee-a.fee);
   if(!list.length){saText('scrFee').innerHTML='<p class="sa-empty">当前范围暂无费用数据</p>';return;}
   const row=x=>`<tr><th scope="row">${pnEsc(x.name)}</th><td>${saWan(x.fee)}</td><td>${x.feeT?saWan(x.feeT):'—'}</td><td>${x.feeT?saPct(x.fee/x.feeT):'—'}${x.feeT?saBar(x.fee/x.feeT):''}</td><td>${saWan(x.gmv)}</td><td>${saInt(x.user)}</td></tr>`;
-  const table=xs=>`<div class="sa-table-wrap" role="region" aria-label="费用使用明细" tabindex="0"><table><thead><tr><th scope="col">${SA_NAMES[SA.fee]}</th><th scope="col">已用费用（万元）</th><th scope="col">费用目标（万元）</th><th scope="col">使用进度</th><th scope="col">GMV（万元）</th><th scope="col">可运营用户（人）</th></tr></thead><tbody>${xs.map(row).join('')}</tbody></table></div>`;
-  saText('scrFee').innerHTML=`<div class="sa-fee-summary">${[['费用目标',sum.feeT],['已用费用',sum.fee],[left<0?'超出目标':'剩余可用',Math.abs(left)]].map(([l,v])=>`<div><span>${l}</span><strong>${saWan(v)} <small>万元</small></strong></div>`).join('')}</div>
+  const table=xs=>`<div class="sa-table-wrap" role="region" aria-label="费用使用明细" tabindex="0"><table><thead><tr><th scope="col">${SA_NAMES[SA.fee]}</th><th scope="col">费用花费（万元）</th><th scope="col">费用目标（万元）</th><th scope="col">使用进度</th><th scope="col">GMV（万元）</th><th scope="col">可运营用户（人）</th></tr></thead><tbody>${xs.map(row).join('')}</tbody></table></div>`;
+  saText('scrFee').innerHTML=`<div class="sa-fee-summary">${[['费用目标',sum.feeT],['费用花费',sum.fee],[left<0?'超出目标':'剩余可用',Math.abs(left)]].map(([l,v])=>`<div><span>${l}</span><strong>${saWan(v)} <small>万元</small></strong></div>`).join('')}</div>
   ${table(list.slice(0,5))}${list.length>5?`<details><summary>查看其余 ${list.length-5} 项</summary>${table(list.slice(5))}</details>`:''}`;
 }
 function saUsers(rows){

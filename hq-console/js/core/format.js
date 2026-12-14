@@ -84,3 +84,16 @@ function mnDate(v){
   var mm = ('0' + m[2]).slice(-2), dd = ('0' + m[3]).slice(-2);
   return m[1] + '-' + mm + '-' + dd;
 }
+
+// 列表由表头提供单位，独立数值按用途添加单位。保留空值与零的区别。
+function mnDecimal(value){
+  const raw=String(value??'').replace(/[¥￥,元\s]/g,'');
+  return raw && Number.isFinite(Number(raw)) ? Number(raw).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+}
+function mnAmount(value){
+  const number=mnDecimal(value);
+  return number==='—'?number:number+' 元';
+}
+function mnAmountShort(value){
+  return Math.abs(value)>=10000?mnDecimal(value/10000)+' 万元':mnAmount(value);
+}

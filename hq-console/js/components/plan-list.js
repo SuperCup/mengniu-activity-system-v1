@@ -100,9 +100,9 @@ function renderPlans(){
           + '<td><b>' + pnEsc(proj ? proj.name : '—') + '</b>'
             + '<div class="muted sx-mono">项目编号 ' + pnEsc(projCodeText(p.projectId || p.proj)) + '</div></td>'
           + '<td><b>' + pnEsc(p.name) + '</b></td>'
-          + '<td style="font-size:12.1px">' + (p.mech ? pnEsc(p.mech) : ('¥' + p.face + ' / 满 ' + p.thr)) + '</td>'
-          + '<td class="num" style="text-align:left">' + Number(p.qty).toLocaleString('en-US') + ' 张</td>'
-          + '<td style="white-space:nowrap">' + money(p.budget) + '</td>'
+          + '<td style="font-size:12.1px">' + (p.mech ? pnEsc(p.mech) : ('满' + p.thr + '元减' + p.face + '元')) + '</td>'
+          + '<td class="num" style="text-align:right">' + Number(p.qty).toLocaleString('en-US') + '</td>'
+          + '<td class="mnNumeric" style="white-space:nowrap">' + mnDecimal(p.budget) + '</td>'
           + '<td style="font-size:12.1px;white-space:nowrap">' + mnDate(p.s) + ' ~ ' + mnDate(p.e) + '</td>'
           + '<td>' + batCell + '</td>'
           + '<td><span class="tg ' + life.cls + ' xs">' + life.txt + '</span></td>'
@@ -186,9 +186,9 @@ function openPlanDetail(i){
     + '<div class="r"><span class="k">批次号</span><span class="v">' + (batNo ? '<b class="sx-mono">' + pnEsc(batNo) + '</b>' : '<span class="muted">待服务商回传</span>') + '</span></div>'
     + '<div class="r"><span class="k">券名称</span><span class="v">' + pnEsc(bf.name || p.btitle || '—') + '</span></div>'
     + '<div class="r"><span class="k">机制类型</span><span class="v">' + pnEsc(mechType) + '</span></div>'
-    + '<div class="r"><span class="k">' + (isCut ? '换购价' : '券面额') + '</span><span class="v">' + (face !== '' && face != null ? '¥' + pnEsc(face) : '—') + '</span></div>'
+    + '<div class="r"><span class="k">' + (isCut ? '换购价' : '券面额') + '</span><span class="v">' + (face !== '' && face != null ? mnAmount(face) : '—') + '</span></div>'
     + '<div class="r"><span class="k">' + (isCut ? '订单优惠门槛' : '使用门槛') + '</span><span class="v">' + thrTxt + '</span></div>'
-    + (isCut && (bf.maxPrice || p.maxPrice) ? '<div class="r"><span class="k">商品单价最高</span><span class="v">¥' + pnEsc(bf.maxPrice || p.maxPrice) + '</span></div>' : '')
+    + (isCut && (bf.maxPrice || p.maxPrice) ? '<div class="r"><span class="k">商品单价最高</span><span class="v">' + mnAmount(bf.maxPrice || p.maxPrice) + '</span></div>' : '')
     + '<div class="r"><span class="k">可用时间</span><span class="v">' + pnEsc(validTxt) + '</span></div>'
     + '<div class="r"><span class="k">发放总上限</span><span class="v">' + (cap !== '' && cap != null ? Number(cap).toLocaleString('en-US') + ' 张' : '—') + '</span></div>'
     + '<div class="r"><span class="k">单个用户可领</span><span class="v">' + (user ? user + ' 张' : '—') + '</span></div>'
@@ -199,7 +199,7 @@ function openPlanDetail(i){
         if(data) return '<img src="' + data + '" alt="券详情图" style="max-width:100%;max-height:150px;border-radius:8px;border:1px solid var(--line);display:block;margin-top:4px">';
         return '<span class="muted">已上传：' + pnEsc(p.img.name || '券详情图') + '（刷新后需重新上传文件）</span>';
       })() + '</span></div>'
-    + '<div class="r"><span class="k">已核销</span><span class="v">' + Number(p.used || 0).toLocaleString('en-US') + ' 单 / ' + money(p.usedAmt || 0) + '</span></div>'
+    + '<div class="r"><span class="k">已核销</span><span class="v">' + Number(p.used || 0).toLocaleString('en-US') + ' 笔 / ' + mnAmount(p.usedAmt || 0) + '</span></div>'
     + '</div>';
   if(life.txt === '待完善'){
     if(planCanConfig(p)) h += '<button class="btn btn-p btn-xs" type="button" style="margin-top:10px" onclick="closeDrawer();openBatch(' + i + ')">补充配置</button>';

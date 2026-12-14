@@ -81,7 +81,7 @@ function planProjInfo(p){
       + row('预算系统', p.budgetSys || 'TPM')
       + row('预算凭证', (p.budgetFiles || []).join('、'))
       + row('预算单号', p.po)
-      + row('核销预算（元）', p.budget)
+      + row('核销预算（元）', mnDecimal(p.budget))
       + row('费用科目', p.subject)
       + row('承担主体', p.bearer || p.bu)
       + row('预算来源', p.source)
@@ -233,8 +233,8 @@ function tplPageplan(){
             <th style="width:140px">所属项目</th>
             <th style="width:170px">计划名称</th>
             <th style="width:132px">机制</th>
-            <th style="width:80px">发放数量</th>
-            <th style="width:100px">计划金额</th>
+            <th style="width:80px">发放数量（张）</th>
+            <th style="width:100px">计划金额（元）</th>
             <th style="width:108px">有效期</th>
             <th style="width:100px">批次号</th>
             <th style="width:80px">计划状态</th>

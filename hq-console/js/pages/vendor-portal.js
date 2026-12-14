@@ -854,7 +854,7 @@ function tplPageVendorMail(){
                 <div><span>项目周期</span><b>2026-12-20 至 2027-01-05</b></div>
                 <div><span>投放平台</span><b>微信支付</b></div>
                 <div><span>机制附件</span><b>项目机制说明 / 零售商清单 / SKU 清单（3 个，可下载）</b></div>
-                <div><span>核销预算</span><b>¥400,000.00</b></div>
+                <div><span>核销预算</span><b>400,000.00 元</b></div>
               </div>
               <p>请确认是否承接本次项目。确认后即可进入服务商操作页，下载批次计划并回传已配置批次。</p>
               <a class="mail-link" href="javascript:void(0)" onclick="go('v-vendor')">确认执行</a>

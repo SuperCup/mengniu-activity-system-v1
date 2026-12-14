@@ -50,8 +50,8 @@ function batchPicker(mode,ids,keys){
       const bs=cdpBatchList(p.id);
       return `<section><div class="pick-group-head"><b>${pnEsc(p.name)}</b><span>${pnEsc(p.code)}</span>
         ${bs.length?`<label><input type="checkbox" value="${pnEsc(p.id)}" onchange="pickPlans('${mode}',this.value,this.checked,true)" ${bs.every(b=>keys.includes(b.id))?'checked':''}> 全选本项目</label>`:''}</div>
-        ${!bs.length?`<div class="cdp-empty">暂无已回传批次 <button class="btn btn-o" value="${pnEsc(p.id)}" onclick="projectCoupon(this.value)">前往挂券与配置</button></div>`:`<div class="tw"><table class="bt"><thead><tr><th></th><th>计划名称 / 计划 ID</th><th>券名称 / 批次号</th><th>机制</th><th>面额</th><th>门槛</th><th>有效期</th>${cmp?'':'<th>领券页链接</th>'}</tr></thead><tbody>
-        ${bs.map(b=>`<tr class="${keys.includes(b.id)?'chosen':''}"><td><input type="checkbox" aria-label="${pnEsc(b.bat)}" value="${pnEsc(b.id)}" onchange="pickPlans('${mode}',this.value,this.checked)" ${keys.includes(b.id)?'checked':''}></td><td>${pnEsc(b.name)}<small>${pnEsc(b.pid)}</small></td><td>${pnEsc(b.btitle)}<small>${pnEsc(b.bat)}</small></td><td>${pnEsc(b.bmech||b.mech)}</td><td>${b.face?'¥'+Number(b.face):'—'}</td><td>${b.thr?'满 ¥'+Number(b.thr):'无门槛'}</td><td>${pnEsc(b.bs)}<small>至 ${pnEsc(b.be)}</small></td>${cmp?'':`<td><details><summary>查看链接</summary>${pnEsc(touchLink(b))}</details></td>`}</tr>`).join('')}</tbody></table></div>`}</section>`;
+        ${!bs.length?`<div class="cdp-empty">暂无已回传批次 <button class="btn btn-o" value="${pnEsc(p.id)}" onclick="projectCoupon(this.value)">前往挂券与配置</button></div>`:`<div class="tw"><table class="bt"><thead><tr><th></th><th>计划名称 / 计划 ID</th><th>券名称 / 批次号</th><th>机制</th><th>面额（元）</th><th>门槛（元）</th><th>有效期</th>${cmp?'':'<th>领券页链接</th>'}</tr></thead><tbody>
+        ${bs.map(b=>`<tr class="${keys.includes(b.id)?'chosen':''}"><td><input type="checkbox" aria-label="${pnEsc(b.bat)}" value="${pnEsc(b.id)}" onchange="pickPlans('${mode}',this.value,this.checked)" ${keys.includes(b.id)?'checked':''}></td><td>${pnEsc(b.name)}<small>${pnEsc(b.pid)}</small></td><td>${pnEsc(b.btitle)}<small>${pnEsc(b.bat)}</small></td><td>${pnEsc(b.bmech||b.mech)}</td><td>${b.face?mnDecimal(b.face):'—'}</td><td>${b.thr?mnDecimal(b.thr):'无门槛'}</td><td>${pnEsc(b.bs)}<small>至 ${pnEsc(b.be)}</small></td>${cmp?'':`<td><details><summary>查看链接</summary>${pnEsc(touchLink(b))}</details></td>`}</tr>`).join('')}</tbody></table></div>`}</section>`;
     }).join('')||'<div class="cdp-empty">请选择项目，再勾选需要的批次</div>'}</div>`;
 }
 var batchCompare={projects:[],batches:[],diff:false};
@@ -128,18 +128,18 @@ function refreshBatchCompare(){
   const box=document.getElementById('compareResult');
   if(bs.length<2){box.innerHTML='<div class="cdp-empty">请至少选择 2 个批次</div>';return;}
   const fmt=n=>n==null||n===''||!Number.isFinite(Number(n))?'—':Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
-  const currency=n=>fmt(n)==='—'?'—':'¥'+fmt(n);
+  const currency=mnDecimal;
   const metrics=[
     ['计划名称',b=>b.name],['机制',b=>b.bmech||b.mech],
-    ['有效期',b=>b.bs+' ~ '+b.be],['计划预算',b=>currency(b.budget)],
-    ['发放数量',b=>fmt(b.bqty??b.qty)],['核销订单',b=>fmt(b.used)],['已用费用',b=>currency(b.usedAmt)],
-    ['费用进度',b=>b.budget>0&&b.usedAmt!=null?fmt(100*b.usedAmt/b.budget)+'%':'—'],
-    ['GMV',b=>currency(b.sales)],['ROI',b=>b.sales!=null&&b.usedAmt>0?fmt(b.sales/b.usedAmt):'—'],
-    ['会员拉新',b=>b.newM!=null?fmt(b.newM)+' 人':'—']
+    ['有效期',b=>b.bs+' ~ '+b.be],['计划预算（元）',b=>currency(b.budget)],
+    ['发放数量（张）',b=>fmt(b.bqty??b.qty)],['核销订单（笔）',b=>fmt(b.used)],['费用花费（元）',b=>currency(b.usedAmt)],
+    ['费用进度',b=>b.budget>0&&b.usedAmt!=null?mnDecimal(100*b.usedAmt/b.budget)+'%':'—'],
+    ['GMV（元）',b=>currency(b.sales)],['ROI（倍）',b=>b.sales!=null&&b.usedAmt>0?mnDecimal(b.sales/b.usedAmt):'—'],
+    ['会员拉新（人）',b=>b.newM!=null?fmt(b.newM):'—']
   ];
   const rows=metrics.map(([k,f])=>[k,...bs.map(b=>f(b)??'—')]).filter(r=>!s.diff||new Set(r.slice(1)).size>1);
   box.innerHTML=`<div class="tw" tabindex="0" role="region" aria-label="批次效果对比表"><table class="bt compare-table"><thead>
     <tr><th rowspan="2" class="compare-axis" scope="col">对比项目</th>${[...groups.values()].map(g=>`<th class="compare-project" colspan="${g.batches.length}" scope="colgroup">${pnEsc(g.name)}</th>`).join('')}</tr>
     <tr>${bs.map(b=>`<th scope="col">批次号 ${pnEsc(b.bat)}</th>`).join('')}</tr>
-    </thead><tbody>${rows.length?rows.map(([k,...vs])=>`<tr><th scope="row">${pnEsc(k)}</th>${vs.map(v=>`<td>${pnEsc(v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${bs.length+1}">所选批次的对比指标暂无差异</td></tr>`}</tbody></table></div><small>按各批次有效期汇总，未回传的指标显示为「—」。</small>`;
+    </thead><tbody>${rows.length?rows.map(([k,...vs])=>`<tr><th scope="row">${pnEsc(k)}</th>${vs.map(v=>`<td class="${/（|进度/.test(k)?'mnNumeric':''}">${pnEsc(v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${bs.length+1}">所选批次的对比指标暂无差异</td></tr>`}</tbody></table></div><small>按各批次有效期汇总，未回传的指标显示为「—」。</small>`;
 }

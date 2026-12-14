@@ -77,7 +77,7 @@ function cdpCalc(r=cdpRules()){
 }
 function cdpDescription(r){
   if(r.scenes?.length>1)return r.scenes.map(scene=>scene+' · '+cdpDescription({...r,scenes:null,scene})).join('；');
-  const what={'拉新':'购买其他品牌乳品，未购蒙牛','新品推广':'购买其他蒙牛商品，未购'+r.product,'提客单':'购买'+r.product+'，历史笔单价低于 '+(Number(r.amount)||150)+' 元'}[r.scene]||'购买'+r.product;
+  const what={'拉新':'购买其他品牌乳品，未购蒙牛','新品推广':'购买其他蒙牛商品，未购'+r.product,'提客单':'购买'+r.product+'，历史客单价低于 '+(Number(r.amount)||150)+' 元'}[r.scene]||'购买'+r.product;
   const gap=Math.max(r.exclude||0,r.scene==='唤醒'?r.dormant||0:0);
   return `近 ${r.window} 天在${r.syst}${what}${gap?'，近 '+gap+' 天未购买':''}`;
 }
@@ -195,7 +195,7 @@ function cdpDetail(id){
   body.innerHTML=`<h3>一、选择项目与券</h3><b>${pnEsc(t.name||t.projName)}</b>
    ${plans.map(b=>`<div class="reach-note"><b>${pnEsc(b.project||t.projName)}</b>　${pnEsc(b.code||t.code)}<br>${pnEsc(b.name)} · ${pnEsc(b.pid)}<br>${pnEsc(b.title)} · ${pnEsc(b.bat)}　${pnEsc(b.mech)}</div>`).join('')||pnEsc(t.batch)}
    <h3>二、圈选人群</h3><b>${pnEsc(t.scene)}</b><p>${pnEsc(rules?cdpDescription(rules):'—')}</p>
-   <div class="reach-note">${pnEsc(t.pack)}　·　${Number(t.count).toLocaleString()} 人<br>历史笔单价 ¥${m.aov||0}　周末消费占比 ${m.weekend||0}%　预计 GMV ¥${Number(m.gmv||0).toLocaleString()}</div>
+   <div class="reach-note">${pnEsc(t.pack)}　·　${Number(t.count).toLocaleString()} 人<br>历史客单价 ${mnAmount(m.aov||0)}　周末消费占比 ${m.weekend||0}%　预计 GMV ${mnAmount(m.gmv||0)}</div>
    <h3>三、触达发送</h3>${pnEsc(t.channel)} · ${pnEsc(t.time)} · ${pnEsc(t.status.split('（')[0])}
    ${t.delivery?`<p>${pnEsc(t.delivery.priority)}　预计触达 ${t.delivery.assigned.toLocaleString()} 人</p>${[...t.delivery.rows,...(t.delivery.rows[0].sent?t.delivery.apps:[])].map(r=>pnEsc(r.name)+'　匹配 '+r.match.toLocaleString()+' 人，分配 '+r.sent.toLocaleString()+' 人').join('<br>')}`:''}
    <div class="reach-note" style="white-space:pre-line">${pnEsc(t.message)}</div>`;
@@ -219,8 +219,8 @@ function cdpProfile(){
   const m=CDP.estimate,busy=CDP.calculating;
   return `<div class="reach-profile" aria-live="polite"><div class="cdp-orb"><span>预估命中人数</span><strong ${m?'id="reachNumber"':''}>${busy?'<i class="route-spin"></i>':m?m.count.toLocaleString():'0'}</strong><span>${busy?'正在合并人群并去重':m?m.count?pnEsc(CDP.scene):'暂无命中，请调整条件':'待计算 · 请点击下方计算'}</span></div>
     <button class="btn calc-btn" onclick="cdpEstimate()" ${busy||!CDP.scenes.length?'disabled':''}>${busy?'计算中…':m?'重新计算':'计算'}</button>
-    <div class="aud-stats"><span>历史笔单价<b>${m?.count?'¥'+m.aov:'—'}</b></span><span>周末消费占比<b>${m?.count?m.weekend+'%':'—'}</b></span></div>
-    <div class="aud-sales">预计 GMV<strong>${m?'¥ '+m.gmv.toLocaleString():'—'}</strong></div></div>`;
+    <div class="aud-stats"><span>历史客单价<b>${m?.count?mnAmount(m.aov):'—'}</b></span><span>周末消费占比<b>${m?.count?m.weekend+'%':'—'}</b></span></div>
+    <div class="aud-sales">预计 GMV<strong>${m?mnAmountShort(m.gmv):'—'}</strong></div></div>`;
 }
 function cdpRulesPage(){
   const m=CDP.estimate;
@@ -233,7 +233,7 @@ function cdpRulesPage(){
     ${CDP.scene==='拉新'?'<label>商品范围<input class="inp" readonly value="其他品牌乳品"></label>':select('product',CDP.scene==='新品推广'?'未购商品':'商品范围',cdpProducts())}
     ${days('window','历史购买时间',[30,60,90])}${days('exclude','排除近期已购天数',[0,7,14,30])}
     ${CDP.scenes.includes('唤醒')?days('dormant','唤醒人群未购时长',[14,21,30,45]):''}
-    ${CDP.scenes.includes('提客单')?`<label>历史笔单价（元）<select class="inp" onchange="cdpRule('amount',Number(this.value))">${[100,130,150,180].map(v=>`<option value="${v}" ${v===CDP.amount?'selected':''}>低于 ${v} 元</option>`).join('')}</select></label>`:''}</div>
+    ${CDP.scenes.includes('提客单')?`<label>历史客单价（元）<select class="inp" onchange="cdpRule('amount',Number(this.value))">${[100,130,150,180].map(v=>`<option value="${v}" ${v===CDP.amount?'selected':''}>低于 ${v} 元</option>`).join('')}</select></label>`:''}</div>
     </fieldset><div class="cdp-funnel"><b>圈选漏斗</b>${!m?'<span>计算后显示各环节人数</span>':[['历史购买',m.pool],['场景与商品',m.match],['预估命中',m.count]].map(([k,n])=>`<div><i style="width:${100*n/(m.pool||1)}%"></i><span>${k}</span><b>${n.toLocaleString()}</b></div>`).join('')}</div></div>${cdpProfile()}</div>`;
 }
 const miniNames=['蒙牛会员服务中心','纯甄会员中心（示例）'];

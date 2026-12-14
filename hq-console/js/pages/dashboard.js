@@ -9,14 +9,14 @@ function renderDbKpis(){
   const rows=dbRows(),r=dbKpiTotals(rows),n=v=>v.toLocaleString('zh-CN');
   const raw=mnRows(DB_ORG),[year,previous]=dbKpiComparison(raw);
   const cards=[
-    ['pv','PV',n(r.pv),'领券页浏览次数'],
-    ['uv','UV',n(r.uv),'参与用户 · 按项目汇总'],
-    ['added','新增可运营用户数',n(r.added),'期间首次可触达'],
-    ['user','可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重'],
-    ['gmv','GMV',dbMoney(r.gmv),'核销订单实付金额'],
-    ['fee','费用花费',dbMoney(r.fee),'已核销券优惠金额'],
-    ['aov','客单价',r.ord?dbMoney(r.aov):'暂无','GMV ÷ 核销订单数'],
-    ['roi','ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费']
+    ['pv','PV',n(r.pv)+' 次','领券页浏览次数'],
+    ['uv','UV',n(r.uv)+' 人','参与用户 · 按项目汇总'],
+    ['added','新增可运营用户数',n(r.added)+' 人','期间首次可触达'],
+    ['user','可运营用户总数',n(r.user)+' 人','项目汇总 · 跨项目未去重'],
+    ['gmv','GMV',mnAmountShort(r.gmv),'核销订单实付金额'],
+    ['fee','费用花费',mnAmountShort(r.fee),'已核销券优惠金额'],
+    ['aov','客单价',r.ord?mnAmount(r.aov):'暂无','GMV ÷ 核销订单数'],
+    ['roi','ROI',r.fee?r.roi.toFixed(2)+' 倍':'暂无','GMV ÷ 费用花费']
   ];
   const change=(key,label,base)=>{
     const denominator=key==='aov'?'ord':key==='roi'?'fee':null;
@@ -177,7 +177,7 @@ function projectBoard(id){
   DB_ORG={bu:'',rg:'',un:'',sy:'',act:p.name};
   go('v-board');
 }
-function reportGraphic(list,kind){
+function reportGraphic(list,kind,amount=false){
   if(!list.length)return '<p class="dim">暂无数据</p>';
   const colors=['#096C52','#00A839','#609C0C','#9F8E5D','#3A8975','#6BA797','#9DC4BA','#CEE2DC','#477B50','#799F69'];
   const total=list.reduce((n,r)=>n+r.v,0)||1,max=list[0].v||1;
@@ -191,14 +191,14 @@ function reportGraphic(list,kind){
     '<div class="plot-list">'+list.map((r,i)=>'<div class="plot-row">'+
       (pie?'<i style="background:'+colors[i%colors.length]+'"></i>':'')+
       '<span>'+pnEsc(r.name)+'</span>'+(pie?'':'<div><i style="width:'+100*r.v/max+'%"></i></div>')+
-      '<b>'+Number(r.v).toLocaleString('zh-CN',{maximumFractionDigits:2})+(pie?' · '+(100*r.v/total).toFixed(1)+'%':'')+'</b></div>').join('')+'</div></div>';
+      '<b>'+(amount?mnDecimal(r.v):Number(r.v).toLocaleString('zh-CN',{maximumFractionDigits:2}))+(pie?' · '+(100*r.v/total).toFixed(2)+'%':'')+'</b></div>').join('')+'</div></div>';
 }
 function dbBreakdown(){
   const rows=dbRows();
   for(const [dim,kind] of [['channel','ring'],['sy','bar'],['rg','bar']]){
     if(dim==='rg'&&mnView==='direct')continue;
     const data=dim==='rg'&&mnView==='region'?mnRbuDistribution(rows):mnGroupRows(rows,dim,'gmv');
-    document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
+    document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind,true);
   }
   mnLinkRanks(rows);
   mnProjectRankPage=1;
@@ -218,8 +218,8 @@ function mnProjectRankRender(rows=dbRows()){
   const offset=(mnProjectRankPage-1)*MN_RANK_PAGE_SIZE;
   const budgets=mnProjectBudgets();
   document.getElementById('orderRanks').innerHTML=groups.slice(offset,offset+MN_RANK_PAGE_SIZE).map((r,i)=>
-    `<tr><td>${offset+i+1}</td><td>${pnEsc(r.name)}</td><td>${dbMoney(r.gmv)}</td><td>${r.ord.toLocaleString()}</td>
-    <td>${dbMoney(r.fee)}</td><td class="mnCostCell">${mnCostCell(budgets.get(r.name))}</td><td>${dbMoney(r.aov)}</td><td>${r.roi.toFixed(2)}</td></tr>`
+    `<tr><td>${offset+i+1}</td><td>${pnEsc(r.name)}</td><td>${mnDecimal(r.gmv)}</td><td>${r.ord.toLocaleString()}</td>
+    <td>${mnDecimal(r.fee)}</td><td class="mnCostCell">${mnCostCell(budgets.get(r.name))}</td><td>${mnDecimal(r.aov)}</td><td>${r.roi.toFixed(2)}</td></tr>`
   ).join('')||'<tr><td colspan="8">暂无核销订单</td></tr>';
   document.getElementById('mnProjectRankNav').innerHTML=mnPager('项目明细排行分页',mnProjectRankPage,pages,'mnProjectRankTurn');
 }
@@ -285,11 +285,11 @@ function dbOrgHint(){
   var r = orgRoll(dbRows());
   if(mnView==='field'){el.textContent='';return}
   if(mnView==='direct'){
-    el.innerHTML='当前范围：直营 RBU · GMV <b>'+(r.gmv/10000).toFixed(2)+' 万</b>';
+    el.innerHTML='当前范围：直营 RBU · GMV <b>'+mnDecimal(r.gmv/10000)+' 万元</b>';
     return;
   }
   el.innerHTML = '当前范围：<b>' + r.n + '</b> 条组合 · GMV <b>'
-    + (r.gmv / 10000).toFixed(1) + ' 万</b>';
+    + mnDecimal(r.gmv / 10000) + ' 万元</b>';
 }
 
 function dbOrgChange(level, v){
@@ -764,7 +764,7 @@ function tplPageboard(){
     </section>
 
     </div>
-    <div class="st">GMV分布</div>
+    <div class="st">GMV分布（元）</div>
     <div class="breakdowns">
       <section class="panel"><h3>渠道分布</h3><div id="dist-channel"></div></section>
       <section class="panel"><h3>大区</h3><div id="dist-rg"></div></section>
@@ -772,7 +772,7 @@ function tplPageboard(){
     </div>
     <div class="st">终端表现</div><div id="mnRanks"></div>
     <div class="st" id="mnProjectRankTitle">项目明细排行</div>
-    <div id="mnProjectRanks"><div class="tw"><table class="bt" aria-labelledby="mnProjectRankTitle"><thead><tr><th>排名</th><th>项目</th><th>GMV</th><th>核销订单</th><th>费用花费</th><th class="mnCostCol" title="从统计起点累计至筛选截止日，累计费用除以项目预算；与计划偏差超过 5 个百分点标记过快或过慢。">费用进度／状态</th><th>客单价</th><th>ROI</th></tr></thead><tbody id="orderRanks"></tbody></table></div><div id="mnProjectRankNav"></div></div>
+    <div id="mnProjectRanks"><div class="tw"><table class="bt" aria-labelledby="mnProjectRankTitle"><thead><tr><th>排名</th><th>项目</th><th>GMV（元）</th><th>核销订单（笔）</th><th>费用花费（元）</th><th class="mnCostCol" title="从统计起点累计至筛选截止日，累计费用除以项目预算；与计划偏差超过 5 个百分点标记过快或过慢。">费用进度／状态</th><th>客单价（元）</th><th>ROI（倍）</th></tr></thead><tbody id="orderRanks"></tbody></table></div><div id="mnProjectRankNav"></div></div>
     <button class="mnAskEntry btn btn-p" onclick="openInsight(true,true)">✦　AI 问答</button>
     <button class="cow-launch" aria-label="AI报表助手" onclick="openInsight()"><img src="assets/niu-mengmeng-idle_192.webp" draggable="false" alt=""><span class="cow-speech">帮你做报表</span></button>
   </div></section>
@@ -854,10 +854,10 @@ function channelSummary(data){
     return {...r,pct,from,to:start,color:colors[i%colors.length]};
   });
   const arc=shares.map(r=>r.color+' '+r.from+'% '+r.to+'%').join(',');
-  return `<div class="mix-head"><div class="mix-wheel" style="background:conic-gradient(${total?arc:'#e7efec 0% 100%'})"><div>GMV / 万元<strong>${(total/1e4).toLocaleString('zh-CN',{maximumFractionDigits:2})}</strong></div></div>
-  <div>${pnEsc(shares[0].name)}占比<strong>${shares[0].pct.toFixed(1)}%</strong>${shares[0].ord.toLocaleString()} 笔核销</div></div>
-  <div class="mix-row"><span>渠道</span><span>GMV（元）</span><span>占比</span><span>ROI</span></div>
-  ${shares.map(r=>`<div class="mix-row"><span><i style="background:${r.color}"></i>${pnEsc(r.name)}</span><b>${r.gmv.toLocaleString()}</b><span>${r.pct.toFixed(1)}%</span><span>${r.fee?r.roi.toFixed(2):'—'}</span></div>`).join('')}`;
+  return `<div class="mix-head"><div class="mix-wheel" style="background:conic-gradient(${total?arc:'#e7efec 0% 100%'})"><div>GMV（万元）<strong>${(total/1e4).toLocaleString('zh-CN',{maximumFractionDigits:2})}</strong></div></div>
+  <div>${pnEsc(shares[0].name)}占比<strong>${shares[0].pct.toFixed(2)}%</strong>${shares[0].ord.toLocaleString()} 笔核销</div></div>
+  <div class="mix-row"><span>渠道</span><span>GMV（元）</span><span>占比</span><span>ROI（倍）</span></div>
+  ${shares.map(r=>`<div class="mix-row"><span><i style="background:${r.color}"></i>${pnEsc(r.name)}</span><b>${mnDecimal(r.gmv)}</b><span>${r.pct.toFixed(2)}%</span><span>${r.fee?r.roi.toFixed(2):'—'}</span></div>`).join('')}`;
 }
 
 // 终端演示明细按筛选后的项目拆分，各指标分配前后总量守恒。
@@ -930,12 +930,12 @@ function mnRankRender(){
   mnRankPage=Math.max(1,Math.min(mnRankPage,pages));
   const offset=(mnRankPage-1)*MN_RANK_PAGE_SIZE;
   const keys=mnRankType?['qty','gmv']:['pv','uv','added','ord','gmv'];
-  const labels={qty:'核销件数',gmv:'GMV（元）',pv:'PV',uv:'UV',added:'新增可运营用户数',ord:'核销订单量'};
-  const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(1)+'%'):'暂无';
+  const labels={qty:'核销件数（件）',gmv:'GMV（元）',pv:'PV（次）',uv:'UV（人）',added:'新增可运营用户数（人）',ord:'核销订单（笔）'};
+  const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(2)+'%'):'暂无';
   box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>mnView==='field'&&i===1?'':`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankPage=1;mnRankRender()">${t}</button>`).join('')}</div>
   <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
   <div class="tw mnTable"><table class="bt"><thead><tr><th>${guide?'GMV 排名':'排名'}</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankPage=1;mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th><span title="按 GMV 与上一等长周期比较">GMV 排名变化</span></th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
-  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const before=previous.get(x.name),delta=before?before.i-nowRank.get(x.name):null;const position=guide?nowRank.get(x.name)+1:offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta===null?'暂无':delta===0?'持平':'<span class="mnMove '+(delta>0?'gain':'loss')+'">'+(delta>0?'↑ 进步 ':'↓ 退步 ')+Math.abs(delta)+' 名</span>'}</td><td>${growth(x.gmv,yearly.get(x.name))}</td><td>${growth(x.gmv,before?.gmv)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
+  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const before=previous.get(x.name),delta=before?before.i-nowRank.get(x.name):null;const position=guide?nowRank.get(x.name)+1:offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td class="mnNumeric">'+(k==='gmv'?mnDecimal(x[k]):dbFmt(x[k]))+'</td>').join('')}${guide?`<td>${delta===null?'暂无':delta===0?'持平':'<span class="mnMove '+(delta>0?'gain':'loss')+'">'+(delta>0?'↑ 进步 ':'↓ 退步 ')+Math.abs(delta)+' 名</span>'}</td><td>${growth(x.gmv,yearly.get(x.name))}</td><td>${growth(x.gmv,before?.gmv)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
   ${mnPager('终端表现分页',mnRankPage,pages,'mnRankTurn')}`;
 }
 function mnPick(id=''){
@@ -969,11 +969,11 @@ function mnProjectBudgets(){
 }
 function mnCostCell(b){
   if(!b)return '<span class="mut">暂无预算</span>';
-  const pct=b.pct.toFixed(1)+'%',planned=b.planned.toFixed(1)+'%',width=Math.max(0,Math.min(100,b.pct));
-  const help=`截至 ${DB_DATE.to}：累计 ${dbMoney(b.fee)} / 预算 ${dbMoney(b.target)}，计划进度 ${planned}`;
+  const pct=b.pct.toFixed(2)+'%',planned=b.planned.toFixed(2)+'%',width=Math.max(0,Math.min(100,b.pct));
+  const help=`截至 ${DB_DATE.to}：累计 ${mnAmount(b.fee)} / 预算 ${mnAmount(b.target)}，计划进度 ${planned}`;
   return `<div class="mnCost" data-tone="${b.tone}" title="${help}"><div class="mnCostTop"><b>${pct}</b><span class="mnCostState">${b.state}</span></div>
     <div class="mnCostBar" role="progressbar" aria-label="累计费用使用率" aria-valuetext="${pct}，${b.state}，计划 ${planned}" aria-valuenow="${width}"><i style="width:${width}%"></i></div>
-    <small>${dbMoney(b.fee)} / ${dbMoney(b.target)}</small></div>`;
+    <small>${mnAmount(b.fee)} / ${mnAmount(b.target)}</small></div>`;
 }
 // 样例排期按项目设置截止日计划使用比例
 function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'特仑苏新品派样':.22}[name]||.25}

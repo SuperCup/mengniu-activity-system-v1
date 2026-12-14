@@ -110,7 +110,7 @@ function goalStat(g, item){
     target: target,
     actual: actual,
     pct: pct,
-    pctTxt: (pct * 100).toFixed(1) + '%',
+    pctTxt: (pct * 100).toFixed(2) + '%',
     left: Math.max(0, target - actual),
     done: pct >= 1,
     tone: pct >= 1 ? 'ok' : (pct >= 0.7 ? 'mid' : (pct >= 0.35 ? 'low' : 'bad')),
@@ -132,7 +132,7 @@ function goalOverall(g){
   var pct = sum / items.length;
   return {
     pct: pct,
-    pctTxt: (pct * 100).toFixed(1) + '%',
+    pctTxt: (pct * 100).toFixed(2) + '%',
     tone: pct >= 1 ? 'ok' : (pct >= 0.7 ? 'mid' : (pct >= 0.35 ? 'low' : 'bad')),
     n: items.length,
     done: done
@@ -140,12 +140,7 @@ function goalOverall(g){
 }
 
 /** 格式化目标数值 */
-function goalFmt(v, fmt){
-  var n = Number(v) || 0;
-  if(fmt === 'money'){
-    if(n >= 10000) return '¥' + (n / 10000).toFixed(n >= 1000000 ? 0 : 1) + '万';
-    return '¥' + n.toLocaleString('en-US');
-  }
-  if(n >= 10000) return (n / 10000).toFixed(n >= 1000000 ? 0 : 1) + '万';
-  return n.toLocaleString('en-US');
+function goalFmt(v, fmt, unit=''){
+  if(fmt==='money')return mnAmountShort(v);
+  return Number(v||0).toLocaleString('zh-CN')+(unit?' '+unit:'');
 }

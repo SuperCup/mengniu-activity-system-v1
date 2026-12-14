@@ -52,12 +52,12 @@ function renderHomeKpis(){
   /* 主动指标（GMV）+ 四项次级指标，全部取自 org 同源汇总 */
   var feePct = roll.feeT > 0 ? Math.round(roll.fee / roll.feeT * 100) : 0;
   var hero = {
-    k:'GMV', v:'¥' + (roll.gmv / 10000).toFixed(1) + ' 万',
-    d:'同比 +22.6%', sub:'ROI ' + (roll.roi || 0).toFixed(2) + ' 倍 · 笔单价 ¥' + Math.round(roll.aov || 0)
+    k:'GMV', v:mnAmountShort(roll.gmv),
+    d:'同比 +22.6%', sub:'ROI ' + (roll.roi || 0).toFixed(2) + ' 倍 · 客单价 ' + mnAmount(roll.aov || 0)
   };
   var subs = [
     { k:'核销订单', v: roll.ord.toLocaleString('zh-CN') + ' 笔', d:'同比 +18.4%', ic:'ord' },
-    { k:'已用费用', v: '¥' + (roll.fee / 10000).toFixed(1) + ' 万', d:'执行 ' + feePct + '%', ic:'fee', bar:feePct },
+    { k:'费用花费', v: mnAmountShort(roll.fee), d:'执行 ' + feePct + '%', ic:'fee', bar:feePct },
     { k:'执行中项目', v: running + ' 个', d:'查看项目管理 ›', ic:'act', action:"gotoProjState('running')" },
     { k:'我的待办', v: todo + ' 项', d:'查看待办 ›', ic:'user', action:"document.getElementById('homeTodos').scrollIntoView({behavior:'smooth'})" }
   ];
@@ -73,7 +73,7 @@ function renderHomeKpis(){
   box.innerHTML = '<div class="hk-hero">'
       + '<div class="hk-hero-top"><span class="hk-hero-lab">GMV</span>'
       +   '<span class="hk-hero-tag">▲ 同比 +22.6%</span></div>'
-      + '<div class="hk-hero-val num">¥' + (roll.gmv / 10000).toFixed(1) + '<small>万</small></div>'
+      + '<div class="hk-hero-val num">' + mnDecimal(roll.gmv / 10000) + '<small>万元</small></div>'
       + '<div class="hk-hero-sub">' + hero.sub + '</div>'
       + '<div class="hk-hero-spark">' + [40,46,52,58,64,72,80,88,100].map(function(h){
             return '<i style="height:' + h + '%"></i>';
@@ -121,7 +121,7 @@ function renderHomeRunning(){
     return '<tr>'
       + '<td><b>' + pnEsc(p.name) + '</b><div class="dim" style="font-size:11.5px;margin-top:2px">' + pnEsc(p.code) + '</div></td>'
       + '<td class="nowrap">' + pnEsc(p.period || '—') + '</td>'
-      + '<td class="num nowrap">' + pnEsc(p.budget || '—') + '</td>'
+      + '<td class="num nowrap">' + mnDecimal(p.budget) + '</td>'
       + '<td class="nowrap">计划 ' + (prog.plan == null ? '—' : prog.plan) + ' · 批次 ' + (prog.batch == null ? '—' : prog.batch) + '</td>'
       + '<td><span class="tg ' + (st.cls || 'tg-n') + '">' + pnEsc(st.label) + '</span></td>'
       + '<td class="nowrap">'
@@ -175,7 +175,7 @@ function tplPagehome(){
       <thead><tr>
         <th style="width:26%">项目名称</th>
         <th style="width:15%">项目周期</th>
-        <th style="width:12%">核销预算</th>
+        <th style="width:12%">核销预算（元）</th>
         <th style="width:13%">计划 / 批次</th>
         <th style="width:9%">状态</th>
         <th>操作</th>

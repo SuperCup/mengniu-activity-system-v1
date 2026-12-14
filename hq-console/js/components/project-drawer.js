@@ -155,7 +155,7 @@ function openProjDetail(id){
   var briefs = p.planBrief || [];
   var pstat = (typeof projPlanStat === 'function') ? projPlanStat(p.id) : { n:briefs.length, amt:0 };
   h += '<div class="dsec" style="margin-top:16px"><h5>五、批次计划 <span class="tg tg-n">' + briefs.length + ' 个计划</span>'
-    + ' <span class="tg tg-s" style="background:var(--brand-l);color:var(--brand-d)">合计 ' + money(pstat.amt) + '</span></h5>';
+    + ' <span class="tg tg-s" style="background:var(--brand-l);color:var(--brand-d)">合计 ' + mnAmount(pstat.amt) + '</span></h5>';
   if(!briefs.length){
     h += '<div class="muted" style="font-size:12.4px">还没有计划</div>';
   } else {

@@ -114,7 +114,7 @@ function insightAnswer(q,st,key){
   const scope={...aiNewScope(),act:compare?'':targets[0],sy:key==='board'?'大张':'大张实业',rg:'河南大区'};
   const data=rows.map(r=>{
     const target=goalOf(r.act)?.items.find(i=>i.type==='fee')?.target||r.feeT;
-    return {...r,target,progress:(r.fee/target*100).toFixed(1)+'%',roi:+(r.gmv/r.fee).toFixed(2)};
+    return {...r,target,progress:(r.fee/target*100).toFixed(2)+'%',roi:+(r.gmv/r.fee).toFixed(2)};
   });
   const title=compare?'效果对比':charts?'门店核销率与新老会员占比':targets[0]+' · 项目分析';
   const d={title,kind:compare?'compare':charts?'charts':'overview',rows:data,scope:aiScopeText({...aiEffective(scope,key),act:targets.join('、')}),date:AI_DATE_RANGE.label};
@@ -141,7 +141,7 @@ function deluxeCard(focus){
   };
   return `<article class="insight-card"><header><strong>特仑苏推广 · 上线至今</strong>
     <small>2027.01.03 至 01.16 · 14 天 · 独立演示数据，不随看板筛选变化</small>
-    <div><span>GMV<b>126 万元</b></span><span>核销订单<b>7,000 笔</b></span><span>ROI<b>14</b></span></div></header>
+    <div><span>GMV<b>126 万元</b></span><span>核销订单<b>7,000 笔</b></span><span>ROI<b>14.00 倍</b></span></div></header>
     <p>累计花费 9 万元，客单价 180 元。</p>
     ${Object.hasOwn(sections,focus)?sections[focus]:Object.values(sections).join('')}
     <div class="aia-acts">${['同比和环比','项目亮点','未来建议'].map(q=>`<button class="btn btn-o btn-xs" onclick="aiAskFollow('board','boardAi','${q}')">${q}</button>`).join('')}</div></article>`;
@@ -150,8 +150,8 @@ function insightCard(id){
   if(AI_REPORTS[id].kind==='deluxe')return deluxeCard(AI_REPORTS[id].focus);
   const d=AI_REPORTS[id],r=d.rows[0],n=x=>x.toLocaleString('zh-CN');
   const compare=d.kind==='compare',plots=insightPlots(d);
-  const rate=r.act===festival?(100*r.ord/ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0)).toFixed(1)+'%':'';
-  const metrics=compare?d.rows.map(x=>[x.act+' ROI',x.roi]):[['GMV',n(r.gmv)+' 元'],rate?['核销率',rate]:['会员拉新',n(r.newM)],['费用进度',r.progress]];
+  const rate=r.act===festival?(100*r.ord/ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0)).toFixed(2)+'%':'';
+  const metrics=compare?d.rows.map(x=>[x.act+' ROI',x.roi]):[['GMV',n(r.gmv)+' 元'],rate?['核销率',rate]:['会员拉新',n(r.newM)+' 人'],['费用进度',r.progress]];
   const copy=d.kind==='charts'?`${r.act}共领券 ${n(ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0))} 张，核销 ${n(r.ord)} 笔。盛德美店与洛宁店的核销率相差 ${(plots[0].rows[0].v-plots[0].rows.at(-1).v).toFixed(1)} 个百分点。参与会员 ${n(r.mem)} 人，其中新会员占 ${(r.newM/r.mem*100).toFixed(1)}%。`:compare?d.rows.map(x=>`${x.act}费用目标 ${x.target/10000} 万元，已用 ${x.progress}，GMV ${n(x.gmv)} 元，拉新 ${n(x.newM)} 人。`).join('<br>'):
     `领券页 PV ${n(r.pv)}，UV ${n(r.uv)}，核销订单 ${n(r.ord)} 笔。已用费用 ${n(r.fee)} 元，剩余 ${n(r.target-r.fee)} 元，ROI ${r.roi}。${rate?'盛德美店核销率最高，建议优先核对洛宁店领券后的使用情况。':''}`;
   return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${d.kind==='sampling'?'':metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
@@ -160,7 +160,15 @@ function insightCard(id){
   <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
 }
 function insightRows(d){
-  return insightTable(d).map(row=>'<tr>'+row.map(v=>'<td>'+pnEsc(v)+'</td>').join('')+'</tr>').join('');
+  const keys=d.fields||Object.keys(insightFields);
+  const units={target:'元',fee:'元',gmv:'元',ord:'笔',roi:'倍',pv:'次',uv:'人',newM:'人',mem:'人'};
+  return insightTable(d).map((row,i)=>'<tr>'+row.map((v,j)=>{
+    const k=keys[j],tag=i?'td':'th';
+    if(!i)v=(k==='fee'?'费用花费':v)+(units[k]?'（'+units[k]+'）':'');
+    else if(units[k])v=v==null?'—':units[k]==='元'||k==='roi'?mnDecimal(v):dbFmt(v);
+    else if(k==='progress'&&Number.isFinite(parseFloat(v)))v=parseFloat(v).toFixed(2)+'%';
+    return '<'+tag+(k==='act'?'':' class="mnNumeric"')+'>'+pnEsc(v)+'</'+tag+'>';
+  }).join('')+'</tr>').join('');
 }
 function insightColumns(id){
   const box=document.getElementById('insight'+id),d=AI_REPORTS[id];
@@ -191,8 +199,8 @@ function insightPng(id,i){
 
 function homeQuestions(){
   const names=orgActs();
-  const query=['各项目GMV排名','各系统核销订单','按项目看流量','各项目已用费用'];
-  const analysis=['各项目 ROI 排名','各系统会员拉新占比','各项目笔单价排名'];
+  const query=['各项目GMV排名','各系统核销订单','按项目看流量','各项目费用花费'];
+  const analysis=['各项目 ROI 排名','各系统会员拉新占比','各项目客单价排名'];
   if(names.includes(festival)){
     analysis.unshift('河南大区周年庆的 GMV、核销率和费用进度','大张系统周年庆门店核销率与新老会员占比');
     if(names.includes(launchAct))analysis.push('对比周年庆与纯甄新品派样的 ROI');
@@ -256,7 +264,7 @@ function mnSampling(){
     const r={...orgRoll(project),act:names[i]};
     const target=goalOf(r.act)?.items.find(x=>x.type==='fee')?.target||r.feeT;
     const sampled=project.reduce((n,x)=>n+(x.sampled||0),0),repurchased=project.reduce((n,x)=>n+(x.repurchased||0),0);
-    return {...r,target,roi:+r.roi.toFixed(2),progress:(100*r.fee/target).toFixed(1)+'%',
+    return {...r,target,roi:+r.roi.toFixed(2),progress:(100*r.fee/target).toFixed(2)+'%',
       added:dbNewUsers(project),samples:sampled,sampled,repurchased,repeat:sampled?100*repurchased/sampled:0};
   });
   const d={kind:'sampling',title:'两次派样活动对比报表',rows:data,scope:names.join(' / '),date:AI_DATE_RANGE.label};

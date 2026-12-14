@@ -279,14 +279,14 @@ function miniTaskBatches(){
   if(!list.length){
     box.innerHTML = '<div class="empty-row">该项目没有可推送的批次（需先由服务商回传批次号，且未推送过当前渠道）</div>';
   } else {
-    box.innerHTML = '<table class="bt mini" style="table-layout:fixed"><thead><tr><th style="width:34px"></th><th style="width:96px">批次号</th><th style="width:150px">计划</th><th style="width:88px">面额</th><th style="width:96px">门槛</th><th style="width:112px">商户号</th><th>有效期</th></tr></thead><tbody>'
+    box.innerHTML = '<table class="bt mini" style="table-layout:fixed"><thead><tr><th style="width:34px"></th><th style="width:96px">批次号</th><th style="width:150px">计划</th><th style="width:88px">面额（元）</th><th style="width:96px">门槛（元）</th><th style="width:112px">商户号</th><th>有效期</th></tr></thead><tbody>'
       + list.map(function(p){
           var mch = (p.exec && p.exec.mch) ? p.exec.mch : '—';
           return '<tr><td><input type="checkbox" ' + (MINI_TASK.sel[p.bat] ? 'checked' : '') + ' onchange="miniTaskToggle(\'' + pnEsc(p.bat) + '\')"></td>'
             + '<td class="sx-mono" style="font-size:11.8px"><b>' + pnEsc(p.bat) + '</b></td>'
             + '<td>' + pnEsc(p.name) + '</td>'
-            + '<td class="num">' + (p.face ? '¥' + p.face : '—') + '</td>'
-            + '<td class="num">' + (p.thr ? '满 ' + p.thr : '—') + '</td>'
+            + '<td class="num">' + (p.face ? mnDecimal(p.face) : '—') + '</td>'
+            + '<td class="num">' + (p.thr ? mnDecimal(p.thr) : '—') + '</td>'
             + '<td class="sx-mono" style="font-size:11.6px">' + pnEsc(mch) + '</td>'
             + '<td class="muted" style="font-size:11.4px">' + pnEsc((p.bs || p.s || '') + ' ~ ' + (p.be || p.e || '')) + '</td></tr>';
         }).join('') + '</tbody></table>';
