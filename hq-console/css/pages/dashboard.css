@@ -355,3 +355,6 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 
 #v-board .mnFieldLabel,#v-board [data-view=field] :is(.mnRetailLabel,#dbSy){display:none!important}
 #v-board [data-view=field] .mnFieldLabel{display:inline!important;color:var(--brand);font-weight:600}
+.mnMove{display:inline-block;border-radius:5px;padding:3px 7px;font-weight:600;white-space:nowrap}
+.mnMove.gain{background:#e6f6ee;color:#04664b}
+.mnMove.loss{background:#fff0ed;color:#ae392a}
