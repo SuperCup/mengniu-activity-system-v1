@@ -993,7 +993,7 @@ function mnViewInit(){
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
   document.getElementById('mnArea').innerHTML=mnView==='region'?`<select class="inp" aria-label="选择大区" onchange="dbOrgChange('rg',this.value)">${regions.map(g=>`<option value="${g.id}" ${g.id===DB_ORG.rg?'selected':''}>${g.name}</option>`).join('')}</select>`:'';
-  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?'RBU / UBA 组织贡献':'大区';
+  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?(DB_ORG.rg==='RG01'?'大区组织贡献 · RBU':'RBU / UBA 组织贡献'):'大区';
 }
 function mnSwitchView(view){
   mnView=view;mnRankType=0;mnSort='gmv';
@@ -1003,7 +1003,30 @@ function mnSwitchView(view){
   history.replaceState(null,'',url);
   dbOrgChange('reset','');
 }
+function mnHenanGroups(rows){
+  const weights=MN_HENAN_ORG.map(n=>n.weight);
+  const gmv=Array(weights.length).fill(0),ord=Array(weights.length).fill(0);
+  for(const r of rows){
+    const g=dbSplit(r.gmv,weights),o=dbSplit(r.ord,weights);
+    for(let i=0;i<weights.length;i++){gmv[i]+=g[i];ord[i]+=o[i]}
+  }
+  return MN_HENAN_ORG.map((node,i)=>({...node,gmv:gmv[i],ord:ord[i]}));
+}
+function mnHenanOrgRender(rows){
+  if(!rows.length)return '暂无组织数据';
+  return `<div class="mnHenanHeading"><b>河南大区</b><strong>${dbMoney(orgRoll(rows).gmv)}</strong></div>
+  <div class="mnOrgCaption">按业务归属展示。右侧金额为 GMV 样例。</div>
+  <div class="mnHenanOrg" aria-label="河南大区组织明细">${mnHenanGroups(rows).map(n=>`
+    <article class="mnUnit" data-org-name="${pnEsc(n.name)}" data-org-kind="${n.kind}" data-gmv="${n.gmv}">
+      <header><b>${pnEsc(n.name)}</b><strong>${dbMoney(n.gmv)}</strong></header>
+      <small class="mnOrgArea">${pnEsc(n.area)}</small>
+      ${n.child?`<div class="mnOrgChild" data-org-name="${pnEsc(n.child.name)}" data-org-kind="${n.child.kind}">
+        <span>${pnEsc(n.child.name)}${n.child.note?` <small>${pnEsc(n.child.note)}</small>`:''}</span><strong>${dbMoney(n.gmv)}</strong>
+      </div>`:''}
+    </article>`).join('')}</div>`;
+}
 function mnServiceGroups(rows){
+  if(rows.length&&rows.every(r=>orgUnit(r.un)?.rg==='RG01'))return mnHenanGroups(rows);
   const totals=new Map();
   for(const r of rows){
     const area=MN_BOARD_AREAS[r.un];if(!area)continue;
@@ -1017,6 +1040,7 @@ function mnServiceGroups(rows){
   return [...totals.values()];
 }
 function mnAreaSummary(rows){
+  if(DB_ORG.rg==='RG01')return mnHenanOrgRender(rows);
   const rb=new Map();
   for(const p of mnServiceGroups(rows)){
     if(!rb.has(p.rbu))rb.set(p.rbu,new Map());
