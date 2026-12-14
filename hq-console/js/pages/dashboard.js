@@ -919,7 +919,7 @@ function mnGuideLabel(name,delta){
   const [person,...store]=name.split(' · ');
   const tone=delta>0?'gain':delta<0?'loss':'flat';
   const text=delta==null?'暂无对比':delta===0?'持平':(delta>0?'↑ 上升':'↓ 下降')+Math.abs(delta)+'名';
-  return `<span class="mnGuideName">${pnEsc(person)}<span class="mnMove ${tone}" title="GMV 排名与上一等长周期相比">${text}</span></span> · ${pnEsc(store.join(' · '))}`;
+  return `<td><span class="mnGuideName">${pnEsc(person)}<span class="mnMove ${tone}" title="GMV 排名与上一等长周期相比">${text}</span></span></td><td class="mnGuideStore">${pnEsc(store.join(' · '))}</td>`;
 }
 function mnRankRender(){
   const box=document.getElementById('mnRanks');if(!box)return;
@@ -939,8 +939,8 @@ function mnRankRender(){
   const growth=(v,base)=>base?((v>=base?'+':'')+((v/base-1)*100).toFixed(2)+'%'):'暂无';
   box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>mnView==='field'&&i===1?'':`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankPage=1;mnRankRender()">${t}</button>`).join('')}</div>
   <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
-  <div class="tw mnTable"><table class="bt"><thead><tr><th>${guide?'GMV 排名':'排名'}</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankPage=1;mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
-  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const before=previous.get(x.name),delta=before?before.i-nowRank.get(x.name):null;const position=guide?nowRank.get(x.name)+1:offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td><td>${guide?mnGuideLabel(x.name,delta):pnEsc(x.name)}</td>${keys.map(k=>'<td class="mnNumeric">'+(k==='gmv'?mnDecimal(x[k]):dbFmt(x[k]))+'</td>').join('')}${guide?`<td>${growth(x.gmv,yearly.get(x.name))}</td><td>${growth(x.gmv,before?.gmv)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?2:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
+  <div class="tw mnTable"><table class="bt"><thead><tr><th>${guide?'GMV 排名':'排名'}</th><th>${['门店','产品','导购'][mnRankType]}</th>${guide?'<th class="mnGuideStore">门店</th>':''}${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankPage=1;mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
+  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const before=previous.get(x.name),delta=before?before.i-nowRank.get(x.name):null;const position=guide?nowRank.get(x.name)+1:offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td>${guide?mnGuideLabel(x.name,delta):'<td>'+pnEsc(x.name)+'</td>'}${keys.map(k=>'<td class="mnNumeric">'+(k==='gmv'?mnDecimal(x[k]):dbFmt(x[k]))+'</td>').join('')}${guide?`<td>${growth(x.gmv,yearly.get(x.name))}</td><td>${growth(x.gmv,before?.gmv)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
   ${mnPager('终端表现分页',mnRankPage,pages,'mnRankTurn')}`;
 }
 function mnPick(id=''){

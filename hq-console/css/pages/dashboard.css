@@ -393,3 +393,4 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #v-board :is(#dist-sy,#dist-rg) .plot-row>b{
   font-variant-numeric:tabular-nums;text-align:right
 }
+#mnRanks .mnTable .bt .mnGuideStore{text-align:left;min-width:150px;white-space:nowrap}
