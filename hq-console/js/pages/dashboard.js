@@ -988,7 +988,7 @@ function mnViewInit(){
   if(!Object.hasOwn(mnViews,mnView))mnView='hq';
   const root=document.querySelector('#v-board .db-normal');
   root.dataset.view=mnView;
-  root.querySelector('.st .sub').textContent=mnView==='field'?'门店与导购表现':mnView==='direct'?'直营 RBU · 流量、用户与核销表现':'流量、用户与核销表现';
+  root.querySelector('.st .sub').textContent=mnView==='field'?'门店与导购表现':mnView==='direct'?'直营 RBU':'流量、用户与核销表现';
   const regions=ORG_REGION.filter(g=>orgRowsOf({rg:g.id}).length);
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
@@ -1014,16 +1014,16 @@ function mnHenanGroups(rows){
 }
 function mnHenanOrgRender(rows){
   if(!rows.length)return '暂无组织数据';
+  const nodes=mnHenanGroups(rows).sort((a,b)=>b.gmv-a.gmv),top=nodes[0]?.gmv||1;
   return `<div class="mnHenanHeading"><b>河南大区</b><strong>${dbMoney(orgRoll(rows).gmv)}</strong></div>
-  <div class="mnOrgCaption">按业务归属展示。右侧金额为 GMV 样例。</div>
-  <div class="mnHenanOrg" aria-label="河南大区组织明细">${mnHenanGroups(rows).map(n=>`
-    <article class="mnUnit" data-org-name="${pnEsc(n.name)}" data-org-kind="${n.kind}" data-gmv="${n.gmv}">
-      <header><b>${pnEsc(n.name)}</b><strong>${dbMoney(n.gmv)}</strong></header>
-      <small class="mnOrgArea">${pnEsc(n.area)}</small>
-      ${n.child?`<div class="mnOrgChild" data-org-name="${pnEsc(n.child.name)}" data-org-kind="${n.child.kind}">
+  <div class="mnOrgCaption">GMV 样例 · 展开可查看业务归属</div>
+  <div class="mnHenanOrg" aria-label="河南大区组织明细">${nodes.map(n=>`
+    <details name="mn-henan-org" data-org-name="${pnEsc(n.name)}" data-org-kind="${n.kind}" data-gmv="${n.gmv}">
+      <summary><b>${pnEsc(n.name)}</b><span class="mnOrgTrack" aria-hidden="true"><i style="width:${100*n.gmv/top}%"></i></span><strong>${dbMoney(n.gmv)}</strong></summary>
+      <div class="mnOrgBody"><small class="mnOrgArea">${pnEsc(n.area)}</small>${n.child?`<div class="mnOrgChild" data-org-name="${pnEsc(n.child.name)}" data-org-kind="${n.child.kind}">
         <span>${pnEsc(n.child.name)}${n.child.note?` <small>${pnEsc(n.child.note)}</small>`:''}</span><strong>${dbMoney(n.gmv)}</strong>
-      </div>`:''}
-    </article>`).join('')}</div>`;
+      </div>`:''}</div>
+    </details>`).join('')}</div>`;
 }
 function mnServiceGroups(rows){
   if(rows.length&&rows.every(r=>orgUnit(r.un)?.rg==='RG01'))return mnHenanGroups(rows);
