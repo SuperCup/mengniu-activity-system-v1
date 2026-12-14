@@ -1076,11 +1076,18 @@ MT.definePage({
   id:'v-retail-detail',parent:'v-board',nav:false,group:'数据分析',
   title:'零售商核销明细',crumb:'数据分析 / 数据看板 / 零售商核销明细',
   template:()=>`<div class="view" id="v-retail-detail">
-    <div class="retail-head"><div class="st">零售商核销明细</div>
-      <button class="btn btn-o" onclick="mnRetailBack()">返回数据看板</button></div>
-    <section class="panel"><div class="retail-head"><span id="retailScope"></span>
-      <input class="inp" id="retailSearch" type="search" placeholder="搜索零售商" aria-label="搜索零售商" oninput="mnRetailPage=1;mnRetailRender()"></div>
-      <div id="retailResults" aria-live="polite"></div>
+    <section class="panel">
+      <div class="panel-h"><h3>零售商核销明细 <span id="retailCount" class="tg tg-n"></span></h3>
+        <button class="btn btn-o btn-xs" onclick="mnRetailBack()">返回数据看板</button></div>
+      <form class="panel-b flex" onsubmit="event.preventDefault();mnRetailQuery()">
+        <label for="retailSearch" class="mut">零售商</label>
+        <input class="inp" id="retailSearch" type="search" placeholder="请输入零售商名称" oninput="mnRetailQuery()">
+        <button class="btn btn-p btn-xs">查询</button>
+        <button class="btn btn-g btn-xs" type="button" onclick="mnRetailInit()">重置</button>
+        <span class="mut" id="retailScope"></span>
+      </form>
+    </section>
+    <section class="panel" id="retailResults" aria-live="polite">
     </section></div>`
 });
 var mnRetailPage=1,mnRetailScroll=null;
@@ -1105,24 +1112,34 @@ function mnRetailInit(){
     mnSys(DB_ORG.sy)?.name||'全部零售商',DB_ORG.act||'全部项目'].join('　·　');
   mnRetailRender();
 }
+function mnRetailQuery(){mnRetailPage=1;mnRetailRender()}
 function mnRetailTurn(delta){mnRetailPage+=delta;mnRetailRender()}
+function mnRetailShare(value,total){
+  const pct=total>0?100*value/total:0;
+  return `<div class="retail-share"><span aria-hidden="true"><i style="width:${pct}%"></i></span>${total>0?pct.toFixed(2)+'%':'—'}</div>`;
+}
 function mnRetailRender(){
   const term=document.getElementById('retailSearch').value.trim().toLowerCase();
-  const rows=dbRows().filter(r=>mnSys(r.sy).name.toLowerCase().includes(term));
-  const list=mnGroupRows(rows,'sy','gmv'),total=orgRoll(rows);
-  const size=5,pages=Math.max(1,Math.ceil(list.length/size));
+  const rows=dbRows(),total=orgRoll(rows);
+  const list=mnGroupRows(rows,'sy','gmv').map((r,i)=>({...r,rank:i+1}))
+    .filter(r=>r.name.toLowerCase().includes(term));
+  const size=10,pages=Math.max(1,Math.ceil(list.length/size));
   mnRetailPage=Math.max(1,Math.min(pages,mnRetailPage));
   const start=(mnRetailPage-1)*size;
-  const qty=items=>items.reduce((sum,r)=>sum+(r.qty||0),0);
-  const metrics=[['零售商（家）',list.length],['核销订单（笔）',dbFmt(total.ord)],['核销件数（件）',dbFmt(qty(rows))],
-    ['GMV（元）',mnDecimal(total.gmv)],['费用花费（元）',mnDecimal(total.fee)]];
-  document.getElementById('retailResults').innerHTML=`<div class="retail-metrics">${metrics.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')}</div>
-    <div class="tw"><table class="bt"><thead><tr>${['排名','零售商','门店数（家）','SKU 数（个）','核销订单（笔）','订单占比','核销件数（件）','GMV（元）','费用花费（元）','客单价（元）'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
-    <tbody>${list.slice(start,start+size).map((r,i)=>{
+  const headers=['排名','零售商','门店数（家）','SKU 数（个）','核销订单（笔）','订单占比','核销件数（件）','GMV（元）','GMV 占比','费用花费（元）','客单价（元）'];
+  document.getElementById('retailCount').textContent=list.length+' 家零售商';
+  document.getElementById('retailResults').innerHTML=`
+    <div class="retail-scroll" tabindex="0" role="region" aria-label="零售商核销列表"><table class="bt mini"><thead><tr>${headers.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead>
+    <tbody>${list.slice(start,start+size).map(r=>{
       const items=rows.filter(x=>mnSys(x.sy).name===r.name);
-      const cells=[start+i+1,pnEsc(r.name),mnTerminal(items,0).filter(t=>t.ord>0).length,mnTerminal(items,1).filter(t=>t.qty>0).length,
-        dbFmt(r.ord),total.ord?(100*r.ord/total.ord).toFixed(2)+'%':'—',dbFmt(qty(items)),mnDecimal(r.gmv),mnDecimal(r.fee),r.ord?mnDecimal(r.aov):'—'];
+      const cells=[r.rank,pnEsc(r.name),mnTerminal(items,0).filter(t=>t.ord>0).length,mnTerminal(items,1).filter(t=>t.qty>0).length,
+        dbFmt(r.ord),total.ord?(100*r.ord/total.ord).toFixed(2)+'%':'—',dbFmt(items.reduce((n,x)=>n+(x.qty||0),0)),mnDecimal(r.gmv),
+        mnRetailShare(r.gmv,total.gmv),mnDecimal(r.fee),r.ord?mnDecimal(r.aov):'—'];
       return '<tr>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
-    }).join('')||'<tr><td colspan="10" style="text-align:center">暂无匹配的零售商核销记录</td></tr>'}</tbody></table></div>
-    ${mnPager('零售商核销明细',mnRetailPage,pages,'mnRetailTurn')}`;
+    }).join('')||`<tr><td colspan="${headers.length}" class="empty-row">暂无匹配的零售商核销记录</td></tr>`}</tbody></table></div>
+    <nav class="pager" aria-label="零售商核销明细分页"><div class="pg-info">共 ${list.length} 条，每页 ${size} 条</div><div class="pg-btns">
+      <button class="btn btn-g btn-xs" onclick="mnRetailTurn(-1)" ${mnRetailPage===1?'disabled':''}>上一页</button>
+      ${Array.from({length:pages},(_,i)=>`<button class="btn btn-xs ${i+1===mnRetailPage?'btn-p':'btn-g'}" aria-current="${i+1===mnRetailPage?'page':'false'}" onclick="mnRetailTurn(${i+1-mnRetailPage})">${i+1}</button>`).join('')}
+      <button class="btn btn-g btn-xs" onclick="mnRetailTurn(1)" ${mnRetailPage===pages?'disabled':''}>下一页</button>
+    </div></nav>`;
 }

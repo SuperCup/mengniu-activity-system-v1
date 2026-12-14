@@ -398,16 +398,31 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #v-board .retail-more{display:none}
 #v-board .db-normal[data-view="hq"] .retail-more{display:inline-flex;float:right;color:#096c52;font-size:13px;font-weight:600;line-height:22px;border:0;background:none;cursor:pointer;padding:0}
 #v-board .retail-more:hover{text-decoration:underline}
-#v-retail-detail .retail-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-#v-retail-detail .st{margin:0}
-#retailSearch{max-width:240px}
-#retailScope{font-size:13px;color:#536b63}
-.retail-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 22px}
-.retail-metrics div{border-radius:10px;background:#f1f8f5;padding:16px;color:#49685d;font-size:13px}
-.retail-metrics strong{display:block;color:#075e47;font-size:clamp(16px,1.3vw,22px);margin-top:7px}
-#retailResults{font-variant-numeric:tabular-nums}
-#retailResults .tw{overflow:auto}
-#retailResults :is(th,td){text-align:right;white-space:nowrap;padding:16px 12px}
+
+/* 只给明细表分配剩余高度，标题、查询条件和分页保留在表格滚动区外。 */
+body:has(#v-retail-detail.on) .mn-body{min-height:0;height:calc(100dvh - var(--top));overflow:hidden}
+body:has(#v-retail-detail.on) .main{min-height:0;overflow:hidden}
+body:has(#v-retail-detail.on) #crumb{position:static;flex:none}
+#viewRoot:has(#v-retail-detail.on){min-height:0;display:flex;flex-direction:column;padding-bottom:16px}
+#v-retail-detail.on{min-height:0;display:flex;flex-direction:column}
+#v-retail-detail>.panel:first-child{flex:none}
+#v-retail-detail form{align-items:center;gap:8px;flex-wrap:wrap;font-size:12.2px}
+#retailSearch{width:240px;max-width:100%;min-width:0}
+#retailScope{margin-left:auto}
+#retailResults{display:flex;flex-direction:column;min-height:0;margin:0;overflow:hidden;font-variant-numeric:tabular-nums}
+#retailResults .retail-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
+#retailResults table{border-collapse:separate;border-spacing:0;width:100%;table-layout:auto}
+#retailResults :is(th,td){text-align:right;white-space:nowrap;padding:12px 10px}
+#retailResults th{position:sticky;top:0;z-index:1;background:var(--bg-soft,#f4f7f6)}
 #retailResults :is(th,td):nth-child(-n+2){text-align:left}
-#retailResults td:nth-child(8){font-weight:650;color:#08664d}
-#retailResults .mnRankPager{margin-top:20px}
+#retailResults td.empty-row{text-align:center;padding:36px}
+#retailResults .pager{flex:none}
+#retailResults .pg-btns button{min-width:28px;height:28px;padding:0 8px}
+.retail-share{display:grid;grid-template-columns:minmax(76px,1fr) 54px;align-items:center;gap:8px}
+.retail-share span,.retail-share i{display:block;border-radius:6px;height:8px;background:#deede7;overflow:hidden}
+.retail-share i{background:var(--brand)}
+@media(max-width:760px){
+ #v-retail-detail :is(.panel-h,form,.pager){padding:9px 12px;gap:6px}
+ #retailSearch{flex:1;width:0}
+ #retailScope{width:100%;font-size:11px}
+}
