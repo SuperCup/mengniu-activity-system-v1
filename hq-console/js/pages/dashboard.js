@@ -27,7 +27,7 @@ function renderDbKpis(){
     return `<span class="${color}">${label} ${amount}</span>`;
   };
   box.innerHTML=cards.map(([key,label,value,note])=>`<div class="kpi">
-    <div class="kl"><span>${label}</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。缺少可比基期时显示“—”。</small></div></details></div>
+    <div class="kl"><span>${label}</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。历史范围外使用模拟基期，基数为零时显示“—”。</small></div></details></div>
     <div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${change(key,'同比',year)}${change(key,'环比',previous)}</div></div>`).join('');
 }
 function dbKpiTotals(rows){return {...orgRoll(rows),added:dbNewUsers(rows)}}
@@ -39,7 +39,21 @@ function dbKpiComparison(rows){
     return date.toISOString().slice(0,10);
   };
   const period=(from,to)=>ORG_DAYS.includes(from)&&ORG_DAYS.includes(to)?dbKpiTotals(orgPeriod(rows,{from,to})):null;
-  return [period(asOf(DB_DATE.from),asOf(DB_DATE.to)),period(ORG_DAYS[a-(b-a+1)],ORG_DAYS[a-1])];
+  // 仅用于原型。历史日期不在样本区间时，按筛选后的逐行数据构造等长基期。
+  const current=orgPeriod(rows,DB_DATE);
+  function simulatedBase(factors){
+    return dbKpiTotals(current.map(row=>{
+      const base={...row};
+      for(const [key,factor] of Object.entries(factors))base[key]=Math.round(row[key]*factor);
+      return base;
+    }));
+  }
+  return [
+    period(asOf(DB_DATE.from),asOf(DB_DATE.to)) ??
+      simulatedBase({pv:.82,uv:.86,user:.88,gmv:.79,fee:.90,ord:.85}),
+    period(ORG_DAYS[a-(b-a+1)],ORG_DAYS[a-1]) ??
+      simulatedBase({pv:.94,uv:.96,user:.97,gmv:.89,fee:.95,ord:.93})
+  ];
 }
 // 原型独立模拟首次可运营人数，不直接等同于新会员
 function dbNewUsers(rows){return rows.reduce((n,r)=>n+Math.round(Math.min(r.user,r.uv)*.16),0)}
