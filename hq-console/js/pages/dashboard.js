@@ -174,7 +174,7 @@ function dbRows(){return orgPeriod(mnRows(DB_ORG),DB_DATE)}
 function projectBoard(id){
   const p=projAll().find(x=>x.id===id);
   if(!p||!orgActs().includes(p.name))return MT.toast('当前项目暂无核销数据');
-  DB_ORG={bu:'',rg:'',un:'',sy:'',act:p.name};
+  DB_ORG={bu:'',rg:'',un:'',uba:'',sy:'',act:p.name};
   go('v-board');
 }
 function reportGraphic(list,kind){
@@ -224,7 +224,7 @@ function mnProjectRankRender(rows=dbRows()){
   document.getElementById('mnProjectRankNav').innerHTML=mnPager('项目明细排行分页',mnProjectRankPage,pages,'mnProjectRankTurn');
 }
 
-var DB_ORG = { bu:'', rg:'', un:'', sy:'', act:'' };
+var DB_ORG = { bu:'', rg:'', un:'', uba:'', sy:'', act:'' };
 var DB_DATE = { from:'2026-12-01', to:'2027-01-16' };   /* 核销日期筛选，默认与演示口径一致 */
 
 function dbOrgInit(){
@@ -284,6 +284,11 @@ function dbOrgHint(){
   var el = document.getElementById('dbOrgHint'); if(!el) return;
   var r = orgRoll(dbRows());
   if(mnView==='field'){el.textContent='';return}
+  if(mnView==='direct'){
+    const name=DB_ORG.uba?MN_DIRECT_UBA_LABELS[DB_ORG.uba]||'不可用 UBA':'全部 UBA';
+    el.innerHTML='当前范围：直营 RBU › <b>'+pnEsc(name)+'</b> · GMV <b>'+(r.gmv/10000).toFixed(2)+' 万</b>';
+    return;
+  }
   el.innerHTML = '当前范围：<b>' + r.n + '</b> 条组合 · GMV <b>'
     + (r.gmv / 10000).toFixed(1) + ' 万</b>';
 }
@@ -293,13 +298,13 @@ function dbOrgChange(level, v){
     DB_DATE={from:ORG_DAYS[0],to:ORG_DAYS.at(-1)};
     document.getElementById('dbDateFrom').value=DB_DATE.from;
     document.getElementById('dbDateTo').value=DB_DATE.to;
-    DB_ORG = { bu:'', rg:'', un:'', sy:'', act:'' };
-    ['dbBu','dbRg','dbUn','dbSy','dbAct'].forEach(function(id){
+    DB_ORG = { bu:'', rg:'', un:'', uba:'', sy:'', act:'' };
+    ['dbBu','dbRg','dbUn','dbUba','dbSy','dbAct'].forEach(function(id){
       var el = document.getElementById(id); if(el) el.value = '';
     });
   } else {
     DB_ORG[level] = v || '';
-    const chain=['bu','rg','un','sy','act'];
+    const chain=['bu','rg','un','uba','sy','act'];
     chain.slice(chain.indexOf(level)+1).forEach(k=>DB_ORG[k]='');
     /* 上级变了就清空下级，保证级联一致 */
     if(level === 'bu'){ DB_ORG.rg = ''; DB_ORG.un = ''; if(document.getElementById('dbRg')) document.getElementById('dbRg').value = ''; if(document.getElementById('dbUn')) document.getElementById('dbUn').value = ''; }
@@ -308,6 +313,7 @@ function dbOrgChange(level, v){
   mnViewInit();dbOrgRenderRg(); dbOrgRenderUn(); dbOrgRenderSy(); dbOrgRenderAct();
   dbOrgHint();
   dbRefreshFiltered();
+  mnSyncDirectUrl();
   MT.toast('筛选已应用');
 }
 
@@ -317,7 +323,7 @@ function dbDateChange(){
   if(!ORG_DAYS.includes(a.value)||!ORG_DAYS.includes(b.value)||a.value>b.value){
     a.value=DB_DATE.from;b.value=DB_DATE.to;return MT.toast('请选择覆盖期内的有效日期');
   }
-  DB_DATE={from:a.value,to:b.value};dbRefreshFiltered();
+  DB_DATE={from:a.value,to:b.value};dbRefreshFiltered();mnSyncDirectUrl();
 }
 function dbRefreshFiltered(){
   dbOrgHint();renderDbKpis();renderDbTrend();dbBreakdown();
@@ -873,7 +879,7 @@ function mnTerminal(rows,type,shift=0){
     }
     places.forEach((store,i)=>{
       const branch=sy+' · '+store;
-      const name=type===1?products[(i+2*seed)%6]:type===2?names[(seed+i)%names.length]+' · '+branch:branch;
+      const name=type===1?products[((r.boardStoreIndex??i)+2*seed)%6]:type===2?names[(seed+(r.boardStoreIndex??i))%names.length]+' · '+branch:branch;
       const item=grouped.get(name)||{name};
       for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
       grouped.set(name,item);
@@ -961,13 +967,33 @@ function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派�
 // 视角只在数据看板内生效，不修改其他模块的组织主数据
 var mnViews={hq:'总部',region:'大区',direct:'直营',field:'督导与导购'};
 var mnView=new URLSearchParams(location.search).get('view')||'hq';
+let mnDirectStoreRows;
+function mnDirectRows(){
+  if(mnDirectStoreRows)return mnDirectStoreRows;
+  mnDirectStoreRows=MN_DIRECT_ROWS.flatMap(r=>{
+    const weights=r.boardStores.map((_,i)=>[29,23,18,13,10,7][(i+Number(r.sy.slice(2))+Number(r.un.slice(2)))%6]);
+    const fields=['gmv','ord','fee','feeT','user','pv','uv','added','qty'];
+    const values=fields.map(k=>dbSplit(r[k],weights));
+    return r.boardStores.map((store,i)=>({...r,...Object.fromEntries(fields.map((k,j)=>[k,values[j][i]])),
+      uba:MN_DIRECT_STORE_UBA[r.sy][i],boardStoreIndex:i,boardStores:[store]}));
+  });
+  return mnDirectStoreRows;
+}
+function mnSyncDirectUrl(){
+  if(mnView!=='direct')return;
+  const url=new URL(location.href);
+  for(const [key,value] of Object.entries({...DB_ORG,...DB_DATE})){
+    value?url.searchParams.set(key,value):url.searchParams.delete(key);
+  }
+  history.replaceState(null,'',url);
+}
 function mnRows(filter){
   if(mnView!=='direct')return orgRowsOf(filter).map(mnMakeBoardRow);
   const bound=accountScope();
-  return MN_DIRECT_ROWS.filter(r=>{
+  return mnDirectRows().filter(r=>{
     const rg=orgUnit(r.un).rg,bu=orgRegion(rg).bu;
     return (!bound.un||r.un===bound.un)&&(!bound.rg||rg===bound.rg)&&(!bound.sy||r.sy===bound.sy)&&
-      Object.entries({un:r.un,rg,bu,sy:r.sy,act:r.act}).every(([k,v])=>!filter[k]||filter[k]===v);
+      Object.entries({un:r.un,rg,bu,uba:r.uba,sy:r.sy,act:r.act}).every(([k,v])=>!filter[k]||filter[k]===v);
   });
 }
 function mnSys(id){
@@ -992,13 +1018,26 @@ function mnViewInit(){
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
   document.getElementById('mnArea').innerHTML=mnView==='region'?`<select class="inp" aria-label="选择大区" onchange="dbOrgChange('rg',this.value)">${regions.map(g=>`<option value="${g.id}" ${g.id===DB_ORG.rg?'selected':''}>${g.name}</option>`).join('')}</select>`:'';
+  if(mnView==='direct'){
+    const shown=new Set(mnRows({...DB_ORG,uba:'',sy:'',act:''}).map(r=>r.uba));
+    const missing=DB_ORG.uba&&!shown.has(DB_ORG.uba);
+    document.getElementById('mnArea').innerHTML=`<div class="mnUbaScope">
+      <label for="dbUba">UBA（示例）</label>
+      <select id="dbUba" class="inp" aria-label="选择 UBA" onchange="dbOrgChange('uba',this.value)" ${!shown.size&&!missing?'disabled':''}>
+        <option value="">全部 UBA</option>
+        ${Object.entries(MN_DIRECT_UBA_LABELS).filter(([id])=>shown.has(id)).map(([id,label])=>`<option value="${id}" ${id===DB_ORG.uba?'selected':''}>${label}</option>`).join('')}
+        ${missing?`<option value="${pnEsc(DB_ORG.uba)}" selected disabled>当前 UBA 不可用</option>`:''}
+      </select>
+      ${DB_ORG.uba?`<button type="button" class="btn btn-o btn-xs mnUbaBack" onclick="dbOrgChange('uba','')">返回直营总览</button>`:''}
+    </div>`;
+  }
   document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?'RBU':'大区';
 }
 function mnSwitchView(view){
   mnView=view;mnRankType=0;mnSort='gmv';
   const url=new URL(location.href);
   url.searchParams.set('view',view);
-  for(const k of Object.keys(DB_ORG))url.searchParams.delete(k);
+  for(const k of [...Object.keys(DB_ORG),'from','to'])url.searchParams.delete(k);
   history.replaceState(null,'',url);
   dbOrgChange('reset','');
 }
