@@ -191,7 +191,7 @@ function reportGraphic(list,kind,amount=false){
   return '<div class="report-graphic">'+(pie?'<div class="plot-disc '+kind+'" style="background:conic-gradient('+stops.join(',')+')"></div>':'')+
     '<div class="plot-list">'+list.map((r,i)=>'<div class="plot-row">'+
       (pie?'<i style="background:'+colors[i%colors.length]+'"></i>':'')+
-      '<span>'+pnEsc(r.name)+'</span>'+(pie?'':'<div><i style="width:'+100*r.v/max+'%"></i></div>')+
+      '<span title="'+pnEsc(r.name)+'">'+pnEsc(r.name)+'</span>'+(pie?'':'<div><i style="width:'+100*r.v/max+'%"></i></div>')+
       '<b>'+(amount?mnDecimal(r.v):Number(r.v).toLocaleString('zh-CN',{maximumFractionDigits:2}))+(pie?' · '+(100*r.v/total).toFixed(2)+'%':'')+'</b></div>').join('')+'</div></div>';
 }
 function dbBreakdown(){

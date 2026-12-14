@@ -382,3 +382,14 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
   #v-board #dbKpis .kpi .kv2{font-size:clamp(13px,4vw,19px)}
   #v-board #dbKpis .kl{white-space:normal;line-height:1.4}
 }
+
+/* 分布图共享名称列和金额列宽度，条形长度按各组最大值计算。 */
+#v-board :is(#dist-sy,#dist-rg) .plot-row{
+  display:grid;grid-template-columns:5.8em minmax(0,1fr) 12ch;gap:8px
+}
+#v-board :is(#dist-sy,#dist-rg) .plot-row>span{
+  max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#v-board :is(#dist-sy,#dist-rg) .plot-row>b{
+  font-variant-numeric:tabular-nums;text-align:right
+}
