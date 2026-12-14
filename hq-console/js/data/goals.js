@@ -49,7 +49,7 @@ var GOALS = [
       { type:'gmv',  name:'GMV目标',  target:480000, note:'' }
     ],
     by:'赵琳', at:'2026-11-22 16:40' },
-  { id:'GL-0003', proj:'华东新品派样', act:'华东新品派样', bu:'BU03',
+  { id:'GL-0003', proj:'特仑苏新品派样', act:'特仑苏新品派样', bu:'BU03',
     items:[
       { type:'fee',  name:'费用目标',    target:90000,  note:'新品推广专项' },
       { type:'mem',  name:'会员拉新目标', target:7000,   note:'派样转化新客' },

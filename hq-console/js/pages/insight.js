@@ -63,7 +63,7 @@ function insightChips(key,st){
     if(names.includes(launchAct))chips.push('对比周年庆与纯甄新品派样的 ROI');
   }
   if(!chips.length)chips.push('按项目看GMV','各系统核销订单','按项目看流量');
-  if(key==='board'&&names.includes(launchAct)&&names.includes('华东新品派样'))chips.push('生成两次派样活动的对比报表');
+  if(key==='board'&&names.includes(launchAct)&&names.includes('特仑苏新品派样'))chips.push('生成两次派样活动的对比报表');
   if(key==='board')chips.unshift('帮我看看特仑苏推广活动上线至今的活动效果');
   return chips;
 }
@@ -248,10 +248,10 @@ function bindInsightDrag(){
 
 // 两次派样使用完整周期的项目样本，保留原汇总表及 Excel 生成流程
 function mnSampling(){
-  const names=['纯甄新品派样','华东新品派样'];
+  const names=['纯甄新品派样','特仑苏新品派样'];
   const scopeRows=dbRows(),groups=names.map(name=>scopeRows.filter(r=>r.act===name));
   if(groups.some(r=>!r.length)||DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1))
-    return {html:'<div class="aia-note">对比需要纯甄新品派样和华东新品派样的完整周期数据。请返回总部看板，重置筛选后再查询。</div>'};
+    return {html:'<div class="aia-note">对比需要纯甄新品派样和特仑苏新品派样的完整周期数据。请返回总部看板，重置筛选后再查询。</div>'};
   const data=groups.map((project,i)=>{
     const r={...orgRoll(project),act:names[i]};
     const target=goalOf(r.act)?.items.find(x=>x.type==='fee')?.target||r.feeT;
@@ -266,7 +266,7 @@ function mnSampling(){
 function mnSamplingCard(d){
   const [a,b]=d.rows;
   const items=[['pv','PV'],['uv','UV'],['added','新增可运营用户数'],['samples','派样数量（份）'],['repeat','复购率']];
-  return `<div class="mnSamples"><p><b>华东新品派样</b>比纯甄多派样 ${dbFmt(b.samples-a.samples)} 份，复购率高 ${(b.repeat-a.repeat).toFixed(1)} 个百分点。</p>
+  return `<div class="mnSamples"><p><b>特仑苏新品派样</b>比纯甄多派样 ${dbFmt(b.samples-a.samples)} 份，复购率高 ${(b.repeat-a.repeat).toFixed(1)} 个百分点。</p>
   <div class="mnKeys"><span>● ${pnEsc(a.act)}</span><span>● ${pnEsc(b.act)}</span></div>
   ${items.map(([k,label])=>`<section><strong>${label}</strong><div>${[a,b].map(x=>`<div><i style="width:${100*x[k]/Math.max(a[k],b[k],1)}%"></i><b>${k==='repeat'?x[k]+'%':dbFmt(x[k])}</b></div>`).join('')}</div></section>`).join('')}
   <small>复购率按派样后 14 天内再次购买的用户占比计算。各指标分别按两次中的较高值绘制。</small></div>`;

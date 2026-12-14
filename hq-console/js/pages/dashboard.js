@@ -961,7 +961,7 @@ function mnCostCell(b){
     <small>${dbMoney(b.fee)} / ${dbMoney(b.target)}</small></div>`;
 }
 // 样例排期按项目设置截止日计划使用比例
-function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'华东新品派样':.22}[name]||.25}
+function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派样':.35,'特仑苏新品派样':.22}[name]||.25}
 
 // 视角只在数据看板内生效，不修改其他模块的组织主数据
 var mnViews={hq:'总部',region:'大区',direct:'直营',field:'督导与导购'};
