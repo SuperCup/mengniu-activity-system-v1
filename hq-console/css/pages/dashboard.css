@@ -289,7 +289,7 @@
 #dist-sy .plot-row{cursor:pointer;border-radius:5px;padding:3px 5px}
 #dist-sy .plot-row:hover,#dist-sy .plot-row[aria-pressed=true]{background:#dff3eb;box-shadow:0 0 0 1px #37927a}
 #mnRanks .mnTable{overflow-x:auto}
-.mnRankPager{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px;color:#49635c;font-size:13px;font-variant-numeric:tabular-nums}
+.mnRankPager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;color:#49635c;font-size:13px;font-variant-numeric:tabular-nums}
 .mnRankPager button:disabled{opacity:.45;cursor:default}
 .mnTable thead th{background:#edf5f2}
 .mnTable .bt :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
@@ -332,6 +332,7 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #v-board #dbKpis .kpi{padding:12px;min-width:0}
 #v-board #dbKpis .kv2{font-size:clamp(15px,4.4vw,21px)}
 #v-board #dbKpis .kd{font-size:11px;gap:3px 7px}
+.mnRankPager{justify-content:flex-start}
 .mnRankPager button{min-height:36px}
 #v-board .chart-hd{flex-wrap:wrap;gap:10px}
 #v-board .legend{flex-wrap:wrap;gap:6px;font-size:11px}
