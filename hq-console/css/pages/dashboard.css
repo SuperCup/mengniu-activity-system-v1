@@ -434,10 +434,6 @@ body:has(#v-retail-detail.on) #crumb{position:static;flex:none}
  #retailSearch{flex:1;width:0}
  #retailScope{width:100%;font-size:11px}
 }
-/* 为默认靠右的悬浮助手留出操作空间。 */
-@media(min-width:761px){
- #v-board .db-normal:not([data-view=direct]) .mnRankPager{padding-right:136px}
-}
 @media(max-width:760px){
  #v-board .mnRankPager{padding:10px;gap:8px}
  #v-board .mnRankPager .pg-btns button{padding-inline:4px;min-width:24px}
