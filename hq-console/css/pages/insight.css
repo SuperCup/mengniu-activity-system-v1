@@ -1,7 +1,7 @@
 /* 看板 */
 #v-board .fw-board-grid{display:block}
 #v-board .fw-board-grid .kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-#v-board .fw-board-grid .kpi:first-child{grid-column:auto}
+#v-board .fw-board-grid .kpi[data-featured=true]{grid-column:auto}
 #v-board .fw-board-grid .kpi{min-width:0;padding:16px}
 #v-board .fw-board-grid .kv2{font-size:clamp(17px,1.65vw,32px)}
 #v-board .breakdowns{align-items:stretch}
@@ -108,7 +108,7 @@
 #v-board.on{animation:none}
 .insight-mode{overflow:hidden}
 #boardAi .aia-hd,#homeAi .aia-hd{margin:0}
-#v-board .db-normal .fw-board-grid .kpi:first-child .kd span{color:white}
+#v-board .db-normal .fw-board-grid .kpi[data-featured=true] .kd span{color:white}
 #v-cdp .cdp-grid>.panel:last-child{grid-column:auto}
 @media(min-width:980px) and (max-width:1250px){
 #v-board .db-normal .fw-board-grid .kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}

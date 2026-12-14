@@ -27,7 +27,7 @@ function renderDbKpis(){
     return `<span class="${color}">${label} ${amount}</span>`;
   };
   const units={pv:'次',uv:'人',added:'人',user:'人',gmv:'元',fee:'元',aov:'元',roi:'倍'};
-  box.innerHTML=cards.map(([key,label,value,note])=>`<div class="kpi">
+  box.innerHTML=cards.map(([key,label,value,note])=>`<div class="kpi" data-featured="${key===(mnView==='region'?'fee':'pv')}">
     <div class="kl"><span>${label}（${units[key]}）</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。历史范围外使用模拟基期，基数为零时显示“—”。</small></div></details></div>
     <div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${change(key,'同比',year)}${change(key,'环比',previous)}</div></div>`).join('');
 }

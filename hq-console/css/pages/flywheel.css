@@ -42,8 +42,8 @@
 .fw-board-analysis {min-width:0;display:grid;gap:12px}
 .fw-board-grid .db-ai {min-width:0;margin:0;border-radius:16px;box-shadow:0 12px 30px #096c5210;overflow:hidden}
 #v-board .fw-board-grid .kpis {grid-template-columns:repeat(3,minmax(0,1fr))}
-#v-board .fw-board-grid .kpi:first-child {grid-column:span 2;background:linear-gradient(135deg,#096c52,#07513e);border-color:transparent}
-#v-board .fw-board-grid .kpi:first-child :is(.kl,.kv2,.kd span) {color:white}
+#v-board .fw-board-grid .kpi[data-featured=true] {grid-column:auto;background:linear-gradient(135deg,#096c52,#07513e);border-color:transparent}
+#v-board .fw-board-grid .kpi[data-featured=true] :is(.kl,.kv2,.kd span) {color:white}
 #v-board .fw-board-grid .kv2 {font-size:clamp(19px,2vw,46px);letter-spacing:-.035em;line-height:1.1}
 #v-board .fw-board-grid .kd {display:flex;flex-wrap:wrap}
 #v-board .fw-board-grid .db-ai-tabs {flex-wrap:wrap}
