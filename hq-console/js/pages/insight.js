@@ -63,7 +63,7 @@ function insightChips(key,st){
     if(names.includes(launchAct))chips.push('对比周年庆与纯甄新品派样的 ROI');
   }
   if(!chips.length)chips.push('按项目看GMV','各系统核销订单','按项目看流量');
-  if(key==='board')chips.unshift('帮我看看特仑苏推广活动上线至今的活动效果','生成两次派样活动的对比报表');
+  if(key==='board')chips.unshift('帮我看看特仑苏活动上线至今的活动效果','生成两次派样活动的对比报表');
   return chips;
 }
 function insightWelcome(key){
@@ -138,10 +138,11 @@ function deluxeCard(focus){
     peak:'<p><b>项目亮点</b>　4 个周末日贡献 50.4 万元，占 GMV 的 40%。周末日均 12.6 万元，比工作日的 7.56 万元高 66.7%。</p>',
     next:'<p><b>后续建议</b>　周五晚间检查重点门店库存，周末增加导购排班。下轮选取同规模门店做对照，跟踪单笔核销成本和 14 天复购率。</p>'
   };
-  return `<article class="insight-card"><header><strong>特仑苏推广 · 上线至今</strong>
-    <small>2027.01.03 至 01.16 · 14 天 · 不随看板筛选变化</small>
-    <div><span>GMV<b>126 万元</b></span><span>核销订单<b>7,000 笔</b></span><span>ROI<b>14.00 倍</b></span></div></header>
-    <p>累计花费 9 万元，客单价 180 元。</p>
+  return `<article class="insight-card deluxe"><header><strong>特仑苏推广 · 上线至今</strong>
+    <small>2027.01.03 至 01.16 · 14 天 · 活动全周期</small>
+    <div><span>费用花费（元）<b>90,000.00</b></span><span>新增可运营用户数（人）<b>5,568</b></span>
+    <span>带动新品销售件数（件）<b>9,350</b></span><span>GMV（元）<b>1,260,000.00</b></span></div></header>
+    <p><b>项目概况</b>　活动累计核销 7,000 笔，客单价 180 元，ROI 为 14.00 倍。平均每笔核销带动 1.34 件新品销售，每笔分摊费用 12.86 元。</p>
     ${focus==='all'?`<p><b>先保障周末供货，再测试扩大投放。</b>日均 GMV 9 万元，日均核销 500 笔，每笔分摊费用 12.86 元。周末贡献四成 GMV，库存和排班应优先向周末倾斜。</p>
     <p><b>增长来自订单还是客单价？</b>与前 14 天相比多出 14 万元。若客单价保持 180 元，约相当于多核销 778 笔。还需核对上期订单数和套餐占比，才能区分成交量与价格的影响。</p>
     <p><b>费用回收</b>　每元费用对应 14 元 GMV。若按同品同渠道前期差额估算，每元费用对应约 1.56 元新增 GMV。节假日和自然增长也可能贡献增量，建议用未参与推广的同类门店作对照。</p>`:''}

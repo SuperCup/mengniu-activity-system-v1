@@ -141,3 +141,16 @@
 .mnSamples section b{position:absolute;right:0;font-variant-numeric:tabular-nums}
 .mnKeys{display:flex;gap:24px;color:#096c52;margin:14px 0}
 .mnKeys span+span{color:#468567}
+
+#boardAi .deluxe header>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px;font-variant-numeric:tabular-nums}
+#boardAi .deluxe header span{display:flex;flex-direction:column;justify-content:space-between;line-height:1.5}
+#boardAi .deluxe header b{font-size:clamp(16px,1.36vw,24px)}
+@media(max-width:1120px){
+ #boardAi .deluxe header>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #boardAi .deluxe header small{display:block;float:none;margin-top:5px}
+}
+@media(max-width:480px){
+ #boardAi .deluxe header{padding:14px 10px}
+ #boardAi .deluxe header span{font-size:11px}
+ #boardAi .deluxe header b{font-size:14px}
+}
