@@ -375,3 +375,10 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
   #v-board [data-view=field] #dbAct{grid-column:1/3}
   #v-board #dbKpis .kv2{font-size:clamp(14px,4vw,19px)}
 }
+#v-board #dbKpis .kpi .kv2{font-size:clamp(16px,1.6vw,30px);white-space:nowrap}
+#v-board .mix-wheel{container-type:inline-size}
+#v-board .mix-wheel strong{font-size:10cqw;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  #v-board #dbKpis .kpi .kv2{font-size:clamp(13px,4vw,19px)}
+  #v-board #dbKpis .kl{white-space:normal;line-height:1.4}
+}

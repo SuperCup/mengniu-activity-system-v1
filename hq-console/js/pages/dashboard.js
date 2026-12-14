@@ -9,14 +9,14 @@ function renderDbKpis(){
   const rows=dbRows(),r=dbKpiTotals(rows),n=v=>v.toLocaleString('zh-CN');
   const raw=mnRows(DB_ORG),[year,previous]=dbKpiComparison(raw);
   const cards=[
-    ['pv','PV',n(r.pv)+' 次','领券页浏览次数'],
-    ['uv','UV',n(r.uv)+' 人','参与用户 · 按项目汇总'],
-    ['added','新增可运营用户数',n(r.added)+' 人','期间首次可触达'],
-    ['user','可运营用户总数',n(r.user)+' 人','项目汇总 · 跨项目未去重'],
-    ['gmv','GMV',mnAmountShort(r.gmv),'核销订单实付金额'],
-    ['fee','费用花费',mnAmountShort(r.fee),'已核销券优惠金额'],
-    ['aov','客单价',r.ord?mnAmount(r.aov):'暂无','GMV ÷ 核销订单数'],
-    ['roi','ROI',r.fee?r.roi.toFixed(2)+' 倍':'暂无','GMV ÷ 费用花费']
+    ['pv','PV',n(r.pv),'领券页浏览次数'],
+    ['uv','UV',n(r.uv),'参与用户 · 按项目汇总'],
+    ['added','新增可运营用户数',n(r.added),'期间首次可触达'],
+    ['user','可运营用户总数',n(r.user),'项目汇总 · 跨项目未去重'],
+    ['gmv','GMV',mnDecimal(r.gmv),'核销订单实付金额'],
+    ['fee','费用花费',mnDecimal(r.fee),'已核销券优惠金额'],
+    ['aov','客单价',r.ord?mnDecimal(r.aov):'暂无','GMV ÷ 核销订单数'],
+    ['roi','ROI',r.fee?r.roi.toFixed(2):'暂无','GMV ÷ 费用花费']
   ];
   const change=(key,label,base)=>{
     const denominator=key==='aov'?'ord':key==='roi'?'fee':null;
@@ -26,8 +26,9 @@ function renderDbKpis(){
     const color=delta===null||Number(delta)===0?'mut2':Number(delta)>0?'up':'dn';
     return `<span class="${color}">${label} ${amount}</span>`;
   };
+  const units={pv:'次',uv:'人',added:'人',user:'人',gmv:'元',fee:'元',aov:'元',roi:'倍'};
   box.innerHTML=cards.map(([key,label,value,note])=>`<div class="kpi">
-    <div class="kl"><span>${label}</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。历史范围外使用模拟基期，基数为零时显示“—”。</small></div></details></div>
+    <div class="kl"><span>${label}（${units[key]}）</span><details class="dbKpiTerm"><summary class="q" aria-label="${label}口径定义">?</summary><div class="dbKpiDef"><span>${note}</span><small>同比对比去年同期；环比对比紧邻的等长上期。历史范围外使用模拟基期，基数为零时显示“—”。</small></div></details></div>
     <div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${change(key,'同比',year)}${change(key,'环比',previous)}</div></div>`).join('');
 }
 function dbKpiTotals(rows){return {...orgRoll(rows),added:dbNewUsers(rows)}}
@@ -285,11 +286,11 @@ function dbOrgHint(){
   var r = orgRoll(dbRows());
   if(mnView==='field'){el.textContent='';return}
   if(mnView==='direct'){
-    el.innerHTML='当前范围：直营 RBU · GMV <b>'+mnDecimal(r.gmv/10000)+' 万元</b>';
+    el.innerHTML='当前范围：直营 RBU · GMV（元） <b>'+mnDecimal(r.gmv)+'</b>';
     return;
   }
-  el.innerHTML = '当前范围：<b>' + r.n + '</b> 条组合 · GMV <b>'
-    + mnDecimal(r.gmv / 10000) + ' 万元</b>';
+  el.innerHTML = '当前范围：<b>' + r.n + '</b> 条组合 · GMV（元） <b>'
+    + mnDecimal(r.gmv) + '</b>';
 }
 
 function dbOrgChange(level, v){
@@ -854,7 +855,7 @@ function channelSummary(data){
     return {...r,pct,from,to:start,color:colors[i%colors.length]};
   });
   const arc=shares.map(r=>r.color+' '+r.from+'% '+r.to+'%').join(',');
-  return `<div class="mix-head"><div class="mix-wheel" style="background:conic-gradient(${total?arc:'#e7efec 0% 100%'})"><div>GMV（万元）<strong>${(total/1e4).toLocaleString('zh-CN',{maximumFractionDigits:2})}</strong></div></div>
+  return `<div class="mix-head"><div class="mix-wheel" style="background:conic-gradient(${total?arc:'#e7efec 0% 100%'})"><div>GMV（元）<strong>${mnDecimal(total)}</strong></div></div>
   <div>${pnEsc(shares[0].name)}占比<strong>${shares[0].pct.toFixed(2)}%</strong>${shares[0].ord.toLocaleString()} 笔核销</div></div>
   <div class="mix-row"><span>渠道</span><span>GMV（元）</span><span>占比</span><span>ROI（倍）</span></div>
   ${shares.map(r=>`<div class="mix-row"><span><i style="background:${r.color}"></i>${pnEsc(r.name)}</span><b>${mnDecimal(r.gmv)}</b><span>${r.pct.toFixed(2)}%</span><span>${r.fee?r.roi.toFixed(2):'—'}</span></div>`).join('')}`;
