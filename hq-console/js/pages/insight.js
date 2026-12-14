@@ -63,8 +63,7 @@ function insightChips(key,st){
     if(names.includes(launchAct))chips.push('对比周年庆与纯甄新品派样的 ROI');
   }
   if(!chips.length)chips.push('按项目看GMV','各系统核销订单','按项目看流量');
-  if(key==='board'&&names.includes(launchAct)&&names.includes('特仑苏新品派样'))chips.push('生成两次派样活动的对比报表');
-  if(key==='board')chips.unshift('帮我看看特仑苏推广活动上线至今的活动效果');
+  if(key==='board')chips.unshift('帮我看看特仑苏推广活动上线至今的活动效果','生成两次派样活动的对比报表');
   return chips;
 }
 function insightWelcome(key){
@@ -85,7 +84,7 @@ function insightWelcome(key){
   return `<div class="ai-welcome"><strong>${msg}</strong>${key==='board'?'<p>选择引导问题，或输入项目名称和指标，生成可编辑的分析报告。</p>':''}</div>`;
 }
 function insightAnswer(q,st,key){
-  if(key==='board'&&/派样/.test(q)&&/对比|比较|对照|相比/.test(q)&&!/周年庆/.test(q))return mnSampling();
+  if(key==='board'&&/派样/.test(q)&&/对比|比较|对照|相比/.test(q)&&!/周年庆/.test(q))return mnSampling(st.scope);
   if(key==='board'){
     const last=st.log?.filter(item=>item.role==='ai'&&item.reportId!=null).at(-1);
     const follow=AI_REPORTS[last?.reportId]?.kind==='deluxe' && /^(再|看看|说说|那|有什么|有哪些|未来|重点|项目|帮我看下|的|请|和|与|[，、 ]|同比|环比|亮点|建议|关注方向|呢|如何|怎么样|[？?])+$/.test(q);
@@ -255,11 +254,13 @@ function bindInsightDrag(){
 }
 
 // 两次派样使用完整周期的项目样本，保留原汇总表及 Excel 生成流程
-function mnSampling(){
+function mnSampling(scope=aiNewScope()){
   const names=['纯甄新品派样','特仑苏新品派样'];
-  const scopeRows=dbRows(),groups=names.map(name=>scopeRows.filter(r=>r.act===name));
-  if(groups.some(r=>!r.length)||DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1))
-    return {html:'<div class="aia-note">对比需要纯甄新品派样和特仑苏新品派样的完整周期数据。请返回总部看板，重置筛选后再查询。</div>'};
+  // 固定跨项目示例，与筛选后的业务查询分开，不读取其他组织的明细。
+  const groups=[
+    [{act:names[0],pv:96500,uv:32600,added:5216,sampled:16200,repurchased:3013,gmv:120000,ord:8420,fee:80000,feeT:400000,user:38600,newM:6240,mem:9120}],
+    [{act:names[1],pv:142600,uv:34800,added:5568,sampled:18400,repurchased:3938,gmv:660800,ord:6840,fee:91800,feeT:420000,user:41200,newM:6860,mem:118600}]
+  ];
   const data=groups.map((project,i)=>{
     const r={...orgRoll(project),act:names[i]};
     const target=goalOf(r.act)?.items.find(x=>x.type==='fee')?.target||r.feeT;
@@ -269,7 +270,7 @@ function mnSampling(){
   });
   const d={kind:'sampling',title:'两次派样活动对比报表',rows:data,scope:names.join(' / '),date:AI_DATE_RANGE.label};
   const id=AI_REPORTS.push(d)-1;
-  return {id,scope:aiNewScope(),html:insightCard(id)};
+  return {id,scope:{...scope},html:insightCard(id)};
 }
 function mnSamplingCard(d){
   const [a,b]=d.rows;
@@ -280,6 +281,7 @@ function mnSamplingCard(d){
   const ratio=(x,k)=>pct(x[k],x.uv);
   const repeat=x=>pct(x.repurchased,x.samples);
   return `<div class="mnSamples">
+  <small>跨项目演示 · 纯甄（河南大张）与特仑苏（华东盒马鲜生） · 完整项目周期，不随当前筛选变化</small>
   <p><b>特仑苏的派样和复购表现更好。</b>相比纯甄，多派出 ${dbFmt(b.samples-a.samples)} 份，14 天内多 ${dbFmt(b.repurchased-a.repurchased)} 人复购，复购率从 ${repeat(a)} 升至 ${repeat(b)}。</p>
   <p><b>流量来源</b>　PV 增长 ${growth('pv')}，UV 增长 ${growth('uv')}，人均浏览从 ${(a.pv/a.uv).toFixed(2)} 次升至 ${(b.pv/b.uv).toFixed(2)} 次。浏览量的增长主要来自重复访问。</p>
   <p><b>用户沉淀</b>　新增可运营用户从 ${dbFmt(a.added)} 人增至 ${dbFmt(b.added)} 人，占 UV 的比例分别为 ${ratio(a,'added')} 和 ${ratio(b,'added')}。特仑苏覆盖了更多人，但新增用户占比没有明显提升。</p>
