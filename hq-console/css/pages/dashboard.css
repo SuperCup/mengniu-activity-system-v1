@@ -305,33 +305,6 @@
 .mnCostBar i{display:block;height:100%;background:var(--progress);border-radius:8px}
 .mnCost small{display:block;color:#52675f;font-size:11px;white-space:nowrap}
 #mnArea:empty{display:none}
-#v-board [data-view=region] #dist-rg{display:block}
-.mnUnit{width:100%;background:#f2f8f5;border-radius:10px;padding:13px 15px;margin:8px 0;line-height:1.6;font-size:13px}
-.mnUnit :is(header,p,[data-org-level=office]){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.mnUnit strong{color:#096c52;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mnUnit p{margin:8px 0 3px;border-top:1px solid #dce8e1;padding:6px 0 0;font-weight:600}
-.mnUnit [data-org-level=office]{padding:3px 0 3px 12px;color:#49635c}
-.mnOrgCaption{font-size:12px;color:#52675f}
-.mnHenanHeading,.mnOrgChild{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.mnHenanHeading{padding:0 0 5px;color:#096c52;font-size:14px}
-.mnHenanHeading strong{white-space:nowrap}
-#v-board [data-view=region] .breakdowns{align-items:start}
-.mnHenanOrg{margin-top:7px}
-.mnHenanOrg details+details{border-top:1px solid #e6eeea}
-.mnHenanOrg summary{display:grid;grid-template-columns:97px minmax(18px,1fr) auto 9px;align-items:center;gap:8px;min-height:30px;cursor:pointer;list-style:none;font-size:12px}
-.mnHenanOrg summary::-webkit-details-marker{display:none}
-.mnHenanOrg summary b{font-weight:600}
-.mnHenanOrg summary strong{font-variant-numeric:tabular-nums;font-weight:600}
-.mnHenanOrg summary::after{content:'';width:5px;height:5px;border:solid #516b60;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);justify-self:center}
-.mnHenanOrg details[open] summary::after{transform:rotate(225deg)}
-.mnHenanOrg summary:hover,.mnHenanOrg details[open] summary{color:#096c52}
-.mnOrgTrack{height:4px;background:#e3eee9;border-radius:10px;overflow:hidden}
-.mnOrgTrack i{height:100%;display:block;border-radius:10px;background:#419681}
-.mnHenanOrg [data-org-kind=department] .mnOrgTrack i{background:#859c96}
-.mnOrgBody{margin:1px 0 5px;padding:6px 8px;background:#f2f8f5;border-radius:6px;overflow-wrap:anywhere}
-.mnOrgArea,.mnOrgChild small{color:#52675f;font-size:11px}
-.mnOrgChild{margin-top:3px;padding:4px 0 0 8px;border-top:1px solid #dce8e1;color:#49635c;font-size:12px}
-.mnOrgChild strong{white-space:nowrap}
 #v-board [data-view=direct] .breakdowns{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-view=direct] .breakdowns section:nth-child(2),[data-view=direct] .cow-launch{display:none!important}
 #v-board [data-view=field] .db-wrap>:is(.fw-board-grid,.breakdowns,.tw,.cow-launch,#mnProjectRanks,.st:not(:has(+ #mnRanks))){display:none!important}

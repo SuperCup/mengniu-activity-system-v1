@@ -196,9 +196,8 @@ function reportGraphic(list,kind){
 function dbBreakdown(){
   const rows=dbRows();
   for(const [dim,kind] of [['channel','ring'],['sy','bar'],['rg','bar']]){
-    if(dim==='rg'&&mnView==='region'){document.getElementById('dist-rg').innerHTML=mnAreaSummary(rows);continue}
     if(dim==='rg'&&mnView==='direct')continue;
-    const data=mnDistribution(rows,dim);
+    const data=dim==='rg'&&mnView==='region'?mnRbuDistribution(rows):mnDistribution(rows,dim);
     document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind);
   }
   mnLinkRanks(rows);
@@ -993,7 +992,7 @@ function mnViewInit(){
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
   document.getElementById('mnArea').innerHTML=mnView==='region'?`<select class="inp" aria-label="选择大区" onchange="dbOrgChange('rg',this.value)">${regions.map(g=>`<option value="${g.id}" ${g.id===DB_ORG.rg?'selected':''}>${g.name}</option>`).join('')}</select>`:'';
-  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?(DB_ORG.rg==='RG01'?'大区组织贡献 · RBU':'RBU / UBA 组织贡献'):'大区';
+  document.querySelector('#dist-rg').previousElementSibling.textContent=mnView==='region'?'RBU':'大区';
 }
 function mnSwitchView(view){
   mnView=view;mnRankType=0;mnSort='gmv';
@@ -1003,59 +1002,21 @@ function mnSwitchView(view){
   history.replaceState(null,'',url);
   dbOrgChange('reset','');
 }
-function mnHenanGroups(rows){
-  const weights=MN_HENAN_ORG.map(n=>n.weight);
-  const gmv=Array(weights.length).fill(0),ord=Array(weights.length).fill(0);
-  for(const r of rows){
-    const g=dbSplit(r.gmv,weights),o=dbSplit(r.ord,weights);
-    for(let i=0;i<weights.length;i++){gmv[i]+=g[i];ord[i]+=o[i]}
-  }
-  return MN_HENAN_ORG.map((node,i)=>({...node,gmv:gmv[i],ord:ord[i]}));
-}
-function mnHenanOrgRender(rows){
-  if(!rows.length)return '暂无组织数据';
-  const nodes=mnHenanGroups(rows).sort((a,b)=>b.gmv-a.gmv),top=nodes[0]?.gmv||1;
-  return `<div class="mnHenanHeading"><b>河南大区</b><strong>${dbMoney(orgRoll(rows).gmv)}</strong></div>
-  <div class="mnOrgCaption">GMV 样例 · 展开可查看业务归属</div>
-  <div class="mnHenanOrg" aria-label="河南大区组织明细">${nodes.map(n=>`
-    <details name="mn-henan-org" data-org-name="${pnEsc(n.name)}" data-org-kind="${n.kind}" data-gmv="${n.gmv}">
-      <summary><b>${pnEsc(n.name)}</b><span class="mnOrgTrack" aria-hidden="true"><i style="width:${100*n.gmv/top}%"></i></span><strong>${dbMoney(n.gmv)}</strong></summary>
-      <div class="mnOrgBody"><small class="mnOrgArea">${pnEsc(n.area)}</small>${n.child?`<div class="mnOrgChild" data-org-name="${pnEsc(n.child.name)}" data-org-kind="${n.child.kind}">
-        <span>${pnEsc(n.child.name)}${n.child.note?` <small>${pnEsc(n.child.note)}</small>`:''}</span><strong>${dbMoney(n.gmv)}</strong>
-      </div>`:''}</div>
-    </details>`).join('')}</div>`;
-}
-function mnServiceGroups(rows){
-  if(rows.length&&rows.every(r=>orgUnit(r.un)?.rg==='RG01'))return mnHenanGroups(rows);
+function mnRbuDistribution(rows){
   const totals=new Map();
-  for(const r of rows){
-    const area=MN_BOARD_AREAS[r.un];if(!area)continue;
-    const [rbu,company,offices]=area;
-    const [gmv,ord]=['gmv','ord'].map(k=>dbSplit(r[k],offices.map(x=>x[1])));
-    offices.forEach(([name],i)=>{
-      const id=r.un+'-'+i,part=totals.get(id)||{un:r.un,rbu,company,name,gmv:0,ord:0};
-      part.gmv+=gmv[i];part.ord+=ord[i];totals.set(id,part);
-    });
+  if(DB_ORG.rg==='RG01'&&rows.length){
+    // 按当前筛选的河南原型总量分配七个顶层 RBU 样例。独立部门与下级专项 RBU 不计为顶层行。
+    const roots=MN_HENAN_ORG.filter(n=>n.kind==='rbu');
+    const weights=roots.map(n=>n.weight);
+    for(const r of rows){
+      const shares=dbSplit(r.gmv,weights);
+      roots.forEach((n,i)=>totals.set(n.name,(totals.get(n.name)||0)+shares[i]));
+    }
+  }else{
+    for(const r of rows){
+      const name=MN_BOARD_AREAS[r.un]?.[0];
+      if(name)totals.set(name,(totals.get(name)||0)+r.gmv);
+    }
   }
-  return [...totals.values()];
-}
-function mnAreaSummary(rows){
-  if(DB_ORG.rg==='RG01')return mnHenanOrgRender(rows);
-  const rb=new Map();
-  for(const p of mnServiceGroups(rows)){
-    if(!rb.has(p.rbu))rb.set(p.rbu,new Map());
-    const companies=rb.get(p.rbu);
-    if(!companies.has(p.company))companies.set(p.company,[]);
-    companies.get(p.company).push(p);
-  }
-  if(!rb.size)return '暂无组织数据';
-  const total=parts=>dbMoney(parts.reduce((n,p)=>n+p.gmv,0));
-  return `<div class="mnOrgCaption">按 RBU、UBA（含子公司）及服务所查看 GMV</div>`+
-    [...rb].map(([rbu,companies])=>`<article class="mnUnit" data-org-level="rbu">
-      <header><b>${pnEsc(rbu)}</b><strong>${total([...companies.values()].flat())}</strong></header>
-      ${[...companies].map(([company,offices])=>`<div data-org-level="uba" class="mnUba">
-        <p><b>${pnEsc(company)}</b><strong>${total(offices)}</strong></p>
-        ${offices.map(p=>`<div data-org-level="office"><span>${pnEsc(p.name)}</span><strong>${dbMoney(p.gmv)}</strong></div>`).join('')}
-      </div>`).join('')}
-    </article>`).join('');
+  return [...totals].map(([name,v])=>({name,v})).sort((a,b)=>b.v-a.v);
 }
