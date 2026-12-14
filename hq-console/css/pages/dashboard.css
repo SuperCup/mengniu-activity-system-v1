@@ -399,7 +399,7 @@ html:has(body:not(.insight-mode) #v-board.on),body:not(.insight-mode):has(#v-boa
 #mnRanks .mnTable .bt .mnGuideStore{text-align:left;min-width:150px;white-space:nowrap}
 
 #v-board .retail-more{display:none}
-#v-board .db-normal[data-view="hq"] .retail-more{display:inline-flex;float:right;color:#096c52;font-size:13px;font-weight:600;line-height:22px;border:0;background:none;cursor:pointer;padding:0}
+#v-board .db-normal:is([data-view="hq"],[data-view="region"]) .retail-more{display:inline-flex;float:right;color:#096c52;font-size:13px;font-weight:600;line-height:22px;border:0;background:none;cursor:pointer;padding:0}
 #v-board .retail-more:hover{text-decoration:underline}
 
 /* 只给明细表分配剩余高度，标题、查询条件和分页保留在表格滚动区外。 */

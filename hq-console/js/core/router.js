@@ -81,7 +81,7 @@ function setCrumb(crumb){
 
 /** 视图切换（keepEdit：从「编辑」进入创建页时保留回填数据） */
 function go(id, el, keepEdit){
-  if(id==='v-retail-detail' && mnView!=='hq')id='v-board';
+  if(id==='v-retail-detail' && !mnRetailAvailable())id='v-board';
   const returning=MT.currentView==='v-retail-detail' && id==='v-board' && mnRetailScroll!==null;
   const scrollY=returning?mnRetailScroll:0;
   if(MT.currentView==='v-retail-detail')mnRetailScroll=null;

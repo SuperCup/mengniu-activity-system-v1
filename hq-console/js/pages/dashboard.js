@@ -1079,7 +1079,7 @@ function mnRbuDistribution(rows){
   return [...totals].map(([name,v])=>({name,v})).sort((a,b)=>b.v-a.v);
 }
 
-/* 总部零售商核销明细，沿用看板数据范围和终端拆分口径。 */
+/* 总部与大区零售商核销明细，沿用看板数据范围和终端拆分口径。 */
 MT.definePage({
   id:'v-retail-detail',parent:'v-board',nav:false,group:'数据分析',
   title:'零售商核销明细',crumb:'数据分析 / 数据看板 / 零售商核销明细',
@@ -1099,11 +1099,12 @@ MT.definePage({
     </section></div>`
 });
 var mnRetailPage=1,mnRetailScroll=null;
+function mnRetailAvailable(){return mnView==='hq'||mnView==='region'}
 function mnRetailOpen(){
-  if(mnView!=='hq')return;
+  if(!mnRetailAvailable())return;
   mnRetailScroll=window.scrollY;
   const url=new URL(location.href);
-  for(const [k,v] of Object.entries({...DB_ORG,...DB_DATE,view:'hq'}))
+  for(const [k,v] of Object.entries({...DB_ORG,...DB_DATE,view:mnView}))
     v?url.searchParams.set(k,v):url.searchParams.delete(k);
   url.hash='v-board';
   if(url.protocol!=='file:')history.replaceState(history.state,'',url);
@@ -1119,7 +1120,8 @@ function mnRetailInit(){
   mnRetailPage=1;
   document.getElementById('retailSearch').value='';
   document.getElementById('retailScope').textContent=['核销时间 '+DB_DATE.from+' 至 '+DB_DATE.to,
-    mnSys(DB_ORG.sy)?.name||'全部零售商',DB_ORG.act||'全部项目'].join('　·　');
+    mnView==='region'?orgRegion(DB_ORG.rg)?.name:null,
+    mnSys(DB_ORG.sy)?.name||'全部零售商',DB_ORG.act||'全部项目'].filter(Boolean).join('　·　');
   mnRetailRender();
 }
 function mnRetailQuery(){mnRetailPage=1;mnRetailRender()}
