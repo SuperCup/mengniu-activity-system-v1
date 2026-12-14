@@ -210,7 +210,8 @@ function orgPeriod(rows,range){
   const weight=n=>ORG_CUMULATIVE[n]/ORG_CUMULATIVE.at(-1);
   return rows.map(r=>{
     const copy={...r};
-    for(const k of ['gmv','fee','feeT','ord','user','mem','newM','uv','pv']){
+    for(const k of ['gmv','fee','feeT','ord','user','mem','newM','uv','pv','added','qty','sampled','repurchased']){
+      if(!(k in r)&&['added','qty','sampled','repurchased'].includes(k))continue;
       const v=r[k]||0;
       copy[k]=Math.round(v*weight(b))-Math.round(v*weight(a));
     }

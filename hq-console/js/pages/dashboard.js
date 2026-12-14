@@ -31,32 +31,33 @@ function renderDbKpis(){
     <div class="kv2">${rows.length?value:'暂无'}</div><div class="kd">${change(key,'同比',year)}${change(key,'环比',previous)}</div></div>`).join('');
 }
 function dbKpiTotals(rows){return {...orgRoll(rows),added:dbNewUsers(rows)}}
-function dbKpiComparison(rows){
+function dbKpiComparison(rows){return mnComparisonRows(rows).map(r=>r?dbKpiTotals(r):null)}
+function mnComparisonRows(rows){
   const a=ORG_DAYS.indexOf(DB_DATE.from),b=ORG_DAYS.indexOf(DB_DATE.to);
   if(a<0||b<a||!rows.length)return [null,null];
   const asOf=(day)=>{
     const date=new Date(day+'T00:00:00Z');date.setUTCFullYear(date.getUTCFullYear()-1);
     return date.toISOString().slice(0,10);
   };
-  const period=(from,to)=>ORG_DAYS.includes(from)&&ORG_DAYS.includes(to)?dbKpiTotals(orgPeriod(rows,{from,to})):null;
+  const period=(from,to)=>ORG_DAYS.includes(from)&&ORG_DAYS.includes(to)?orgPeriod(rows,{from,to}):null;
   // 仅用于原型。历史日期不在样本区间时，按筛选后的逐行数据构造等长基期。
   const current=orgPeriod(rows,DB_DATE);
   function simulatedBase(factors){
-    return dbKpiTotals(current.map(row=>{
+    return current.map(row=>{
       const base={...row};
       for(const [key,factor] of Object.entries(factors))base[key]=Math.round(row[key]*factor);
       return base;
-    }));
+    });
   }
   return [
     period(asOf(DB_DATE.from),asOf(DB_DATE.to)) ??
-      simulatedBase({pv:.82,uv:.86,user:.88,gmv:.79,fee:.90,ord:.85}),
+      simulatedBase({pv:.82,uv:.86,user:.88,added:.84,gmv:.79,fee:.90,ord:.85}),
     period(ORG_DAYS[a-(b-a+1)],ORG_DAYS[a-1]) ??
-      simulatedBase({pv:.94,uv:.96,user:.97,gmv:.89,fee:.95,ord:.93})
+      simulatedBase({pv:.94,uv:.96,user:.97,added:.95,gmv:.89,fee:.95,ord:.93})
   ];
 }
-// 原型独立模拟首次可运营人数，不直接等同于新会员
-function dbNewUsers(rows){return rows.reduce((n,r)=>n+Math.round(Math.min(r.user,r.uv)*.16),0)}
+// 看板样例的独立字段，不等同于新会员。
+function dbNewUsers(rows){return rows.reduce((n,r)=>n+(r.added||0),0)}
 
 var DB_TREND_METRIC = 'gmv';   /* 趋势主指标：gmv / fee / ord */
 
@@ -839,30 +840,28 @@ function channelSummary(data){
 // 终端演示明细按筛选后的项目拆分，各指标分配前后总量守恒。
 var mnRankType=0,mnSystem='',mnSort='gmv',mnRankPage=1;
 const MN_RANK_PAGE_SIZE=10;
-function mnTerminal(rows,type){
+function mnTerminal(rows,type,shift=0){
   const grouped=new Map(),products=['特仑苏纯牛奶','纯甄风味酸奶','蒙牛纯牛奶','每日鲜语鲜牛奶','真果粒草莓味','冠益乳原味'];
   const stores=['中心广场店','万象城店','人民路店','大学路店','新城店','滨江店'];
   const names=['刘敏','王芳','陈强','李静','马丽','张伟','孙楠','郑欣','吴倩','徐杰','周芸','杨洋'];
   rows.forEach(r=>{
     const sy=mnSys(r.sy).name,city=orgUnit(r.un).city,seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
-    const w=stores.map((_,i)=>[29,23,18,13,10,7][(i+seed)%6]);
+    const places=r.boardStores||stores.map(name=>city+name);
+    const w=places.map((_,i)=>[29,23,18,13,10,7][(i+seed+shift)%6]);
     const cols={};
     for(const k of ['pv','uv','ord','gmv','added','qty']){
-      const v=k==='added'?dbNewUsers([r]):k==='qty'?Math.round(r.gmv/64):r[k];
+      const v=r[k]||0;
       cols[k]=dbSplit(v,w);
     }
-    stores.forEach((store,i)=>{
-      const branch=sy+' · '+city+store;
+    places.forEach((store,i)=>{
+      const branch=sy+' · '+store;
       const name=type===1?products[(i+2*seed)%6]:type===2?names[(seed+i)%names.length]+' · '+branch:branch;
       const item=grouped.get(name)||{name};
       for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
       grouped.set(name,item);
     });
   });
-  const items=[...grouped.values()];
-  items.forEach((x,i)=>{x.last=Math.round(x.gmv*[.74,1.16,.95,1.42,.83,.9][i%6]);x.year=Math.round(x.gmv*[.81,.92,1.04,.76][i%4])});
-  items.sort((a,b)=>b.last-a.last).forEach((x,i)=>x.prev=i);
-  return items.sort((a,b)=>b[mnSort]-a[mnSort]);
+  return [...grouped.values()].sort((a,b)=>b[mnSort]-a[mnSort]);
 }
 function mnRankTurn(step){
   mnRankPage+=step;
@@ -872,8 +871,16 @@ function mnRankTurn(step){
 }
 function mnRankRender(){
   const box=document.getElementById('mnRanks');if(!box)return;
-  const rows=dbRows().filter(r=>!mnSystem||r.sy===mnSystem);
+  const raw=mnRows(DB_ORG).filter(r=>!mnSystem||r.sy===mnSystem),rows=orgPeriod(raw,DB_DATE);
   const list=mnTerminal(rows,mnRankType),guide=mnRankType===2;
+  const orderByGmv=(entries)=>entries.slice().sort((a,b)=>b.gmv-a.gmv);
+  const nowRank=new Map(orderByGmv(list).map((x,i)=>[x.name,i]));
+  const [yearRows,lastRows]=guide?mnComparisonRows(raw):[null,null];
+  // The year model and out-of-range preceding model have distinct store allocations,
+  // but their GMV uses the same period totals as the KPI cards.
+  const first=ORG_DAYS.indexOf(DB_DATE.from),days=ORG_DAYS.indexOf(DB_DATE.to)-first+1;
+  const previous=new Map(orderByGmv(lastRows?mnTerminal(lastRows,2,first>=days?0:1):[]).map((x,i)=>[x.name,{gmv:x.gmv,i}]));
+  const yearly=new Map((yearRows?mnTerminal(yearRows,2,2):[]).map(x=>[x.name,x.gmv]));
   const pages=Math.max(1,Math.ceil(list.length/MN_RANK_PAGE_SIZE));
   mnRankPage=Math.max(1,Math.min(mnRankPage,pages));
   const offset=(mnRankPage-1)*MN_RANK_PAGE_SIZE;
@@ -883,7 +890,7 @@ function mnRankRender(){
   box.innerHTML=`<div class="mnHead"><div class="mnSwitch">${['门店排名','产品明细排名','导购排名'].map((t,i)=>mnView==='field'&&i===1?'':`<button aria-pressed="${i===mnRankType}" onclick="mnRankType=${i};mnSort='gmv';mnRankPage=1;mnRankRender()">${t}</button>`).join('')}</div>
   <span>${mnSystem?pnEsc(mnSys(mnSystem).name)+' <button class="mnLink" onclick="mnPick()">取消联动 ×</button>':'当前范围'} · 共 ${list.length} 项</span></div>
   <div class="tw mnTable"><table class="bt"><thead><tr><th>排名</th><th>${['门店','产品','导购及门店'][mnRankType]}</th>${keys.map(k=>`<th><button class="mnLink" onclick="mnSort='${k}';mnRankPage=1;mnRankRender()">${labels[k]}${mnSort===k?' ↓':''}</button></th>`).join('')}${guide?'<th>GMV 名次变化</th><th>GMV 同比</th><th>GMV 环比</th>':''}</tr></thead>
-  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const delta=guide?x.prev-list.filter(y=>y.gmv>x.gmv).length:0;const position=offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,x.year)}</td><td>${growth(x.gmv,x.last)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
+  <tbody>${list.slice(offset,offset+MN_RANK_PAGE_SIZE).map((x,i)=>{const before=previous.get(x.name),delta=before?before.i-nowRank.get(x.name):null;const position=offset+i+1;return `<tr><td><b class="${position<=3?'mnTopRank':''}">${position}</b></td><td>${pnEsc(x.name)}</td>${keys.map(k=>'<td>'+dbFmt(x[k])+'</td>').join('')}${guide?`<td>${delta===null?'暂无':delta>0?'↑ '+delta:delta<0?'↓ '+(-delta):'持平'}</td><td>${growth(x.gmv,yearly.get(x.name))}</td><td>${growth(x.gmv,before?.gmv)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="${2+keys.length+(guide?3:0)}">该范围暂无终端数据</td></tr>`}</tbody></table></div>
   ${pages>1?`<nav class="mnRankPager" aria-label="终端表现分页"><button type="button" class="btn btn-o btn-xs" onclick="mnRankTurn(-1)" ${mnRankPage===1?'disabled':''}>上一页</button><span aria-live="polite">第 ${mnRankPage} / ${pages} 页</span><button type="button" class="btn btn-o btn-xs" onclick="mnRankTurn(1)" ${mnRankPage===pages?'disabled':''}>下一页</button></nav>`:''}`;
 }
 function mnPick(id=''){
@@ -925,21 +932,17 @@ function mnTargetPace(name){return {'大张系统周年庆':.4,'纯甄新品派�
 var mnViews={hq:'总部',region:'大区',direct:'直营',field:'督导与导购'};
 var mnView=new URLSearchParams(location.search).get('view')||'hq';
 function mnRows(filter){
-  if(mnView!=='direct')return orgRowsOf(filter);
-  // 将直营样例的三组来源拆到六个零售商，限制账号不派生其他系统。
-  const split={SY01:'DR3',SY02:'DR4',SY09:'DR5'};
-  return orgRowsOf({...filter,sy:''}).filter(r=>split[r.sy]).flatMap(r=>{
-    if(accountScope().sy)return [r];
-    const parts=[{...r},{...r,sy:split[r.sy]}];
-    for(const k of ['fee','feeT','gmv','ord','pv','uv','user','newM','mem']){
-      [parts[0][k],parts[1][k]]=dbSplit(r[k],[64,36]);
-    }
-    return parts;
-  }).filter(r=>!filter.sy||r.sy===filter.sy);
+  if(mnView!=='direct')return orgRowsOf(filter).map(mnMakeBoardRow);
+  const bound=accountScope();
+  return MN_DIRECT_ROWS.filter(r=>{
+    const rg=orgUnit(r.un).rg,bu=orgRegion(rg).bu;
+    return (!bound.un||r.un===bound.un)&&(!bound.rg||rg===bound.rg)&&(!bound.sy||r.sy===bound.sy)&&
+      Object.entries({un:r.un,rg,bu,sy:r.sy,act:r.act}).every(([k,v])=>!filter[k]||filter[k]===v);
+  });
 }
 function mnSys(id){
-  const name={DR3:'万德隆',DR4:'百姓',DR5:'711',SY01:'大张'}[id];
-  return mnView==='direct'&&name?{id,name,type:id==='DR5'?'便利':'商超'}:orgSys(id);
+  const retailer=MN_DIRECT_RETAILERS[id];
+  return mnView==='direct'&&retailer?{id,...retailer}:orgSys(id);
 }
 function mnDistribution(rows,dim){
   if(mnView!=='direct')return orgGroups(rows,dim,'gmv');
@@ -954,7 +957,7 @@ function mnViewInit(){
   if(!Object.hasOwn(mnViews,mnView))mnView='hq';
   const root=document.querySelector('#v-board .db-normal');
   root.dataset.view=mnView;
-  root.querySelector('.st .sub').textContent=mnView==='field'?'门店与导购表现':'流量、用户与核销表现';
+  root.querySelector('.st .sub').textContent=mnView==='field'?'门店与导购表现':mnView==='direct'?'直营 RBU · 流量、用户与核销表现':'流量、用户与核销表现';
   const regions=ORG_REGION.filter(g=>orgRowsOf({rg:g.id}).length);
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
@@ -969,11 +972,27 @@ function mnSwitchView(view){
   history.replaceState(null,'',url);
   dbOrgChange('reset','');
 }
+function mnServiceGroups(rows){
+  const totals=new Map();
+  for(const r of rows){
+    const area=MN_BOARD_AREAS[r.un];if(!area)continue;
+    const [rbu,company,offices]=area;
+    const [gmv,ord]=['gmv','ord'].map(k=>dbSplit(r[k],offices.map(x=>x[1])));
+    offices.forEach(([name],i)=>{
+      const id=r.un+'-'+i,part=totals.get(id)||{un:r.un,rbu,company,name,gmv:0,ord:0};
+      part.gmv+=gmv[i];part.ord+=ord[i];totals.set(id,part);
+    });
+  }
+  return [...totals.values()];
+}
 function mnAreaSummary(rows){
-  const units=[...new Set(rows.map(r=>r.un))];
-  return units.map(id=>{
-    const u=orgUnit(id),total=orgRoll(rows.filter(r=>r.un===id)).gmv;
-    const city=u.city;
-    return `<div class="mnUnit"><b>${city} RBU</b><strong>${dbMoney(total)}</strong><p>${u.name} · ${city}子公司</p>${dbSplit(total,[58,42]).map((v,i)=>`<div>${city}${i?'南':'北'}服务所 <strong>${dbMoney(v)}</strong></div>`).join('')}</div>`;
-  }).join('')||'暂无数据';
+  const rb=new Map();
+  for(const p of mnServiceGroups(rows)){
+    if(!rb.has(p.rbu))rb.set(p.rbu,new Map());
+    const companies=rb.get(p.rbu);
+    if(!companies.has(p.company))companies.set(p.company,[]);
+    companies.get(p.company).push(p);
+  }
+  return [...rb].map(([rbu,companies])=>`<div class="mnUnit"><header><b>${pnEsc(rbu)}</b><strong>${dbMoney([...companies.values()].flat().reduce((n,p)=>n+p.gmv,0))}</strong></header>
+    ${[...companies].map(([company,offices])=>`<p>${pnEsc(company)}<strong>${dbMoney(offices.reduce((n,p)=>n+p.gmv,0))}</strong></p>${offices.map(p=>`<div>${pnEsc(p.name)} <strong>${dbMoney(p.gmv)}</strong></div>`).join('')}`).join('')}</div>`).join('')||'暂无数据';
 }

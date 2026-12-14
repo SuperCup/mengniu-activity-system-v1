@@ -303,9 +303,12 @@
 .mnBudgetGrid i{display:block;height:7px;border-radius:8px}
 .mnBudgetGrid small{font-size:12px;color:#546961}
 #mnArea:empty{display:none}
-.mnUnit{background:#f2f8f5;border-radius:10px;padding:15px;margin:8px 0;line-height:1.8;font-size:13px}
-.mnUnit strong{float:right;color:#096c52}
-.mnUnit p{margin:8px 0;border-block:1px solid #dce8e1;padding:5px 0}
+#v-board [data-view=region] #dist-rg{display:block}
+.mnUnit{width:100%;background:#f2f8f5;border-radius:10px;padding:13px 15px;margin:8px 0;line-height:1.6;font-size:13px}
+.mnUnit :is(header,p,div){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mnUnit strong{color:#096c52;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mnUnit p{margin:8px 0 3px;border-top:1px solid #dce8e1;padding:6px 0 0;font-weight:600}
+.mnUnit div{padding:3px 0 3px 12px;color:#49635c}
 #v-board [data-view=direct] .breakdowns{grid-template-columns:repeat(2,minmax(0,1fr))}
 [data-view=direct] .breakdowns section:nth-child(2),[data-view=direct] .cow-launch{display:none!important}
 #v-board [data-view=field] .db-wrap>:is(.fw-board-grid,.breakdowns,.tw,.cow-launch,#mnBudget,.st:not(:has(+ #mnRanks))){display:none!important}

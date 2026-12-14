@@ -240,12 +240,15 @@ function bindInsightDrag(){
 // 两次派样使用完整周期的项目样本，保留原汇总表及 Excel 生成流程
 function mnSampling(){
   const names=['纯甄新品派样','华东新品派样'];
-  const rows=names.map(name=>dbRows().find(r=>r.act===name));
-  if(rows.some(r=>!r)||DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1))
+  const scopeRows=dbRows(),groups=names.map(name=>scopeRows.filter(r=>r.act===name));
+  if(groups.some(r=>!r.length)||DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1))
     return {html:'<div class="aia-note">对比需要纯甄新品派样和华东新品派样的完整周期数据。请返回总部看板，重置筛选后再查询。</div>'};
-  const data=rows.map((r,i)=>{
+  const data=groups.map((project,i)=>{
+    const r={...orgRoll(project),act:names[i]};
     const target=goalOf(r.act)?.items.find(x=>x.type==='fee')?.target||r.feeT;
-    return {...r,target,roi:+(r.gmv/r.fee).toFixed(2),progress:(100*r.fee/target).toFixed(1)+'%',added:dbNewUsers([r]),samples:[16200,18400][i],repeat:[18.6,21.4][i]};
+    const sampled=project.reduce((n,x)=>n+(x.sampled||0),0),repurchased=project.reduce((n,x)=>n+(x.repurchased||0),0);
+    return {...r,target,roi:+r.roi.toFixed(2),progress:(100*r.fee/target).toFixed(1)+'%',
+      added:dbNewUsers(project),samples:sampled,sampled,repurchased,repeat:sampled?+(100*repurchased/sampled).toFixed(1):0};
   });
   const d={kind:'sampling',title:'两次派样活动对比报表',rows:data,scope:names.join(' / '),date:AI_DATE_RANGE.label};
   const id=AI_REPORTS.push(d)-1;
