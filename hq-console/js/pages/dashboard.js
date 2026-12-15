@@ -881,12 +881,8 @@ function mnTerminal(rows,type,shift=0){
     return items.filter(x=>x.qty||x.gmv).sort((a,b)=>b[mnSort]-a[mnSort]);
   }
   const names=['刘敏','王芳','陈强','李静','马丽','张伟','孙楠','郑欣','吴倩','徐杰','周芸','杨洋'];
-  const scope=accountScope();
-  const region=scope.rg||orgUnit(scope.un)?.rg||DB_ORG.rg||orgUnit(DB_ORG.un)?.rg;
   rows.forEach(r=>{
-    const retailer=mnSys(r.sy).name;
-    const places=mnStoreScope(retailer,region);
-    if(!places.length)return;
+    const places=mnBoardStores(r);
     const seed=Number(r.sy.slice(2))+1;
     const w=places.map((_,i)=>{
       const base=i-i%6;
@@ -1143,10 +1139,11 @@ function mnRetailShare(value,total,maximum){
   return `<div class="retail-share"><i aria-hidden="true" style="width:${width}%"></i><span>${total>0?(100*value/total).toFixed(1)+'%':'—'}</span></div>`;
 }
 function mnRetailRender(){
-  const term=document.getElementById('retailSearch').value.trim().toLowerCase();
+  const normalize=name=>name.toLowerCase().replace(/[\s-]/g,'');
+  const term=normalize(document.getElementById('retailSearch').value);
   const rows=dbRows(),total=orgRoll(rows);
   const groups=mnGroupRows(rows,'sy','gmv'),maximum=groups[0]?.gmv||0;
-  const list=groups.filter(r=>r.name.toLowerCase().includes(term)).map(r=>{
+  const list=groups.filter(r=>normalize(r.name).includes(term)).map(r=>{
     const items=rows.filter(x=>mnSys(x.sy).name===r.name);
     return {...r,share:r.gmv,qty:items.reduce((n,x)=>n+(x.qty||0),0),
       sku:mnTerminal(items,1).filter(t=>t.qty>0).length};

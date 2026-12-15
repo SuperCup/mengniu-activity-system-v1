@@ -357,7 +357,7 @@ function aiScopeText(s){
 }
 function aiAskAnswer(q,st,key,hostId){
   q=q.replace(/带动销售额|销售额|gmv/gi,'GMV').replace(/活动/g,'项目').replace(/零售商/g,'系统');
-  q=q.replace(/大张实业/g,'大张');
+  q=q.replace(/大张实业/g,'大张').replace(/\b711\b/g,'7-11');
   const special=insightAnswer(q,st,key);
   if(special)return special;
   const fail=msg=>({html:'<div class="aia-t">'+pnEsc(msg)+'</div><div class="aia-note">请确认项目、大区、零售商或日期，再试一次。可查询 '+AI_DATE_RANGE.label+'。</div>'});

@@ -51,14 +51,14 @@ function mnRetailSample(un,sy,act,gmv,ord,fee,boardOrigin='region-sample'){
 const MN_DIRECT_ROWS=[
   ['SY01','UN01','直营常温奶满减',54060,100000,491800,5631,17400,13950,48200,2660,7480],
   ['SY02','UN01','直营常温奶满减',42300,90000,451300,4620,14280,11680,39040,1980,5890],
-  ['SY03','UN01','直营新品尝鲜',21750,68000,365900,2330,9010,7810,27450,1360,3150]
+  ['SY03','UN01','直营新品尝鲜',31750,68000,442900,2330,9010,7810,27450,1360,3150]
 ].map(([sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty])=>
   ({sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty,boardOrigin:'direct'})).concat([
   ['UN08','SY16','直营新品尝鲜',412300,3690,34200],
   ['UN08','SY09','直营便利早餐',393600,4280,33800],
   ['UN05','SY08','直营便利早餐',435200,5260,38700],
   ['UN05','SY25','直营便利早餐',379200,4390,31700],
-  ['UN06','SY05','直营常温奶满减',469800,4820,41800]
+  ['UN06','SY05','直营常温奶满减',426800,4820,41800]
 ].map(row=>mnRetailSample(...row,'direct'))).filter(row=>MN_RETAILERS[row.sy]);
 const MN_DIRECT_RETAILERS=Object.fromEntries(MN_DIRECT_ROWS.map(r=>[r.sy,MN_RETAILERS[r.sy]]));
 // 与联合促销共同组成看板的演示分布，不影响工作台和大屏的原始项目数据。
@@ -79,10 +79,11 @@ function mnMakeBoardRow(r){
 
 // 单元、系统、项目、GMV、订单数、费用。多区域系统按所属单元分别计入。
 const MN_REGION_RETAIL_ROWS=[
-  ['UN01','SY02','河南联合促销',602000,3910,43700],
+  ['UN01','SY01','河南联合促销',610000,4030,46100],
+  ['UN01','SY02','河南联合促销',1107000,7190,80900],
   ['UN01','SY28','河南联合促销',893600,6280,71500],
   ['UN02','SY29','河南联合促销',764300,5600,64800],
-  ['UN02','SY24','河南联合促销',826500,4770,59800],
+  ['UN07','SY24','华中联合促销',826500,4770,59800],
   ['UN03','SY19','山东联合促销',745600,4810,52300],
   ['UN04','SY15','山东联合促销',778200,5140,63700],
   ['UN04','SY20','山东联合促销',876400,5360,74500],
@@ -103,6 +104,25 @@ const MN_REGION_RETAIL_ROWS=[
   ['UN09','SY14','西南联合促销',857300,5230,67800],
   ['UN09','SY26','西南联合促销',594500,4460,49500]
 ].filter(([,sy])=>MN_RETAILERS[sy]).map(row=>mnRetailSample(...row));
+
+// 门店与所属活动大区绑定。只在该零售商缺少本区门店时补样本，不写入门店主档。
+const MN_SAMPLE_BRANCHES={
+  UN01:'金水路 花园路 紫荆山 农业路 经三路 商都路 建设路 文化路 郑东新区 二七广场 桐柏路 中原路',
+  UN02:'平原路 牧野路 新中大道 宏力大道 胜利路 人民路 文化路 向阳路 金穗大道 劳动路 解放路 学院路',
+  UN04:'香港中路 五四广场 台东路 宁夏路 辽宁路 中山路 延安路 山东路 东海路 福州路 南京路 江西路',
+  UN05:'南京西路 静安寺 陆家嘴 徐家汇 淮海路 虹桥路 浦东大道 四川北路 人民广场 漕溪路 长寿路 五角场',
+  UN06:'西直门 望京 中关村 朝阳门 东直门 国贸 双井 五道口 西单 学院路 三里屯 建国门',
+  UN07:'光谷广场 江汉路 中南路 楚河汉街 武胜路 解放大道 徐东大街 珞喻路 汉口站 水果湖 街道口 王家湾',
+  UN08:'天河路 体育西路 珠江新城 北京路 江南西 东山口 客村 环市东路 石牌桥 岗顶 番禺广场 海珠广场',
+  UN09:'春熙路 天府广场 玉林路 人民南路 科华路 建设路 金融城 桐梓林 东大街 宽窄巷子 红星路 高新南区'
+};
+function mnBoardStores(row){
+  const unit=orgUnit(row.un),retailer=MN_RETAILERS[row.sy].name;
+  const matched=mnStoreScope(retailer,unit.rg);
+  if(matched.length)return matched;
+  const branches=MN_SAMPLE_BRANCHES[unit.id]||'中心广场 人民路 建设路';
+  return branches.split(' ').map(street=>({name:retailer+'·'+unit.city+street+'店'}));
+}
 
 // 名称与规格保留 Excel 原文。仅使用商品范围，交易数值仍按原型口径分摊。
 const MN_BOARD_PRODUCTS=[
