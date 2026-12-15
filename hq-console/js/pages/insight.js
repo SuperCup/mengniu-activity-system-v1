@@ -133,15 +133,18 @@ function insightTable(d){
   return [fields.map(k=>insightFields[k]),...d.rows.map(r=>fields.map(k=>r[k]))];
 }
 function deluxeCard(focus){
+  // 特仑苏推广独立报告，不复用新品派样的费用目标。
+  const spent=90000,budget=100000;
+  const progress=(spent*100/budget).toFixed(0)+'%';
   const growth='<p><b>GMV 同比增长 26.0%，环比增长 12.5%。</b>同品同渠道去年同期为 1,000,000 元，前 14 天为 1,120,000 元。本期比前期多出 140,000 元，每元费用对应约 1.56 元的 GMV 增量。建议对比同期未参与活动的相似门店，判断自然增长的影响。</p>';
   const peak='<p><b>周末贡献四成 GMV。</b>4 个周末日合计成交 504,000 元，日均 126,000 元，比工作日的 75,600 元高 66.7%。建议周五核对门店库存，周末增加导购排班，并跟踪缺货时长和单店核销笔数。</p>';
   const next='<p><b>后续建议</b>　优先调整产品复购促销设置。消费者领取了 5,000 张复购券，已核销 930 张，复购券核销率为 18.6%，比同类活动的 25.3% 低 6.7 个百分点。按相同领券量计算，达到同类水平还需多核销 335 张。</p><p>先按首购客单价检查复购券门槛，再按两次购买的间隔检查有效期。下轮将首购用户随机分组，一组沿用原券，一组保持优惠金额不变、降低使用门槛。两组均在到期前两天提醒，比较核销率、每笔费用和复购 GMV，再决定是否扩大投放。</p>';
   const sections={growth,peak,next};
   return `<article class="insight-card deluxe"><header><strong>特仑苏推广 · 上线至今</strong>
     <small>2027.01.03 至 01.16 · 14 天 · 活动全周期</small>
-    <div><span>费用花费（元）<b>90,000.00</b></span><span>新增可运营用户数（人）<b>5,568</b></span>
+    <div><span>费用花费（元）<b class="deluxe-spend">${mnDecimal(spent)} <em title="费用进度" aria-label="费用进度 ${progress}">${progress}</em></b></span><span>新增可运营用户数（人）<b>5,568</b></span>
     <span>带动新品销售件数（件）<b>9,350</b></span><span>GMV（元）<b>1,260,000.00</b></span></div></header>
-    <p><b>项目概况</b>　活动累计核销 7,000 笔，客单价 180 元，ROI 为 14.00 倍。平均每笔核销带动 1.34 件新品销售，每笔分摊费用 12.86 元。</p>
+    <p><b>项目概况</b>　活动预算 ${dbFmt(budget)} 元，费用进度 ${progress}。累计核销 7,000 笔，客单价 180 元，ROI 为 14.00 倍。平均每笔核销带动 1.34 件新品销售，每笔分摊费用 12.86 元。</p>
     ${focus==='next'?next:'<p><b>项目亮点</b></p>'+(sections[focus]||growth+peak+next)}
     <div class="aia-acts">${['同比和环比','项目亮点','未来建议'].map(q=>`<button class="btn btn-o btn-xs" onclick="aiAskFollow('board','boardAi','${q}')">${q}</button>`).join('')}</div></article>`;
 }
