@@ -47,19 +47,19 @@ var ORG_UNIT = [
 /* ---------- 零售商（渠道）：全国主流商超便利系 ---------- */
 const DAZHANG_STORES=mnStoreScope('大张').map(s=>s.name);
 var ORG_SYS = [
-  { id:'SY01', name:'大张实业',   type:'商超', stores:DAZHANG_STORES.length,  cities:[...new Set(mnStoreScope('大张').map(x=>x.city))] },
+  { id:'SY01', name:'大张',   type:'商超', stores:DAZHANG_STORES.length,  cities:[...new Set(mnStoreScope('大张').map(x=>x.city))] },
   { id:'SY02', name:'丹尼斯',     type:'商超', stores:38,  cities:['郑州','洛阳'] },
   { id:'SY03', name:'华润万家',   type:'商超', stores:126, cities:['广州','深圳','中山','珠海','南宁'] },
   { id:'SY04', name:'永辉超市',   type:'商超', stores:94,  cities:['重庆','成都','福州'] },
   { id:'SY05', name:'物美',       type:'商超', stores:72,  cities:['北京','天津'] },
   { id:'SY06', name:'苏果超市',   type:'商超', stores:58,  cities:['南京','苏州'] },
   { id:'SY07', name:'盒马鲜生',   type:'新零售', stores:41, cities:['杭州','上海'] },
-  { id:'SY08', name:'全家便利',   type:'便利', stores:210, cities:['上海','苏州','杭州'] },
+  { id:'SY08', name:'全家',   type:'便利', stores:210, cities:['上海','苏州','杭州'] },
   { id:'SY09', name:'美宜佳',     type:'便利', stores:186, cities:['东莞','深圳','广州'] },
   { id:'SY10', name:'Today便利',  type:'便利', stores:64,  cities:['武汉'] },
   { id:'SY11', name:'唐久便利',   type:'便利', stores:52,  cities:['太原'] },
   { id:'SY12', name:'传统通路',   type:'传统通路', stores:2400, cities:['全国'] }
-];
+].filter(s=>mnRetailName(s.name));
 
 /* ---------- 演示体量：每个「单元 × 系统」一行 ----------
  *   fee 已用费用 / feeT 费用目标 / gmv GMV / ord 核销订单 / user 可运营用户
@@ -89,7 +89,7 @@ var ORG_ROW = [
   { un:'UN08', sy:'SY09', act:'华南便利尝鲜',    fee:34200,  feeT:180000, gmv:1018200,  ord:5240, user:19400, newM:2180, mem:28600, uv:12400, pv:48600 },
   /* 川渝分公司 · 永辉 */
   { un:'UN09', sy:'SY04', act:'川渝派样拉新',    fee:48600,  feeT:240000, gmv:1354800,  ord:3980, user:21200, newM:3420, mem:52400, uv:16400, pv:66200 }
-];
+].filter(r=>orgSys(r.sy));
 
 /* ---------- 城市 / 门店 / 导购：大屏展示用（不做筛选器） ---------- */
 var ORG_CITY = [
@@ -106,29 +106,21 @@ var ORG_CITY = [
 ];
 
 var ORG_STORE = [
-  { name:DAZHANG_STORES[0],  un:'UN01', sys:'大张实业',   gmv:486200, ord:2480, guides:12 },
-  { name:DAZHANG_STORES[1],  un:'UN01', sys:'大张实业',   gmv:392600, ord:2140, guides:10 },
+  { name:DAZHANG_STORES[0],  un:'UN01', sys:'大张',   gmv:486200, ord:2480, guides:12 },
+  { name:DAZHANG_STORES[1],  un:'UN01', sys:'大张',   gmv:392600, ord:2140, guides:10 },
   { name:mnStoreScope('丹尼斯').find(s=>s.city==='郑州').name, un:'UN01', sys:'丹尼斯',     gmv:428200, ord:2180, guides:11 },
-  { name:DAZHANG_STORES[7],  un:'UN02', sys:'大张实业',   gmv:326400, ord:1840, guides:9 },
+  { name:DAZHANG_STORES[7],  un:'UN02', sys:'大张',   gmv:326400, ord:1840, guides:9 },
   { name:mnStoreScope('华润万家').find(s=>s.city==='济南').name, un:'UN03', sys:'华润万家',   gmv:428600, ord:2140, guides:12 },
-  { name:mnStoreScope('盒马鲜生').find(s=>s.city==='上海').name, un:'UN05', sys:'盒马鲜生',   gmv:684200, ord:3280, guides:18 },
-  { name:mnStoreScope('沃尔玛').find(s=>s.city==='北京').name, un:'UN06', sys:'沃尔玛', sy:'SY05',       gmv:562800, ord:2860, guides:15 },
-  { name:mnStoreScope('盒马鲜生').find(s=>s.city==='武汉').name, un:'UN07', sys:'盒马鲜生',  gmv:284600, ord:2960, guides:8 },
   { name:mnStoreScope('华润万家').find(s=>s.city==='广州').name, un:'UN08', sys:'华润万家',   gmv:524600, ord:2620, guides:14 },
-  { name:mnStoreScope('永辉超市').find(s=>s.city==='重庆').name, un:'UN09', sys:'永辉超市', gmv:486400, ord:2460, guides:13 }
 ];
 
 var ORG_GUIDE = [
-  { name:'刘敏', un:'UN01', store:DAZHANG_STORES[0],  sys:'大张实业',   gmv:186400, ord:682, newM:124 },
-  { name:'张伟', un:'UN01', store:DAZHANG_STORES[1],  sys:'大张实业',   gmv:118400, ord:442, newM:82 },
+  { name:'刘敏', un:'UN01', store:DAZHANG_STORES[0],  sys:'大张',   gmv:186400, ord:682, newM:124 },
+  { name:'张伟', un:'UN01', store:DAZHANG_STORES[1],  sys:'大张',   gmv:118400, ord:442, newM:82 },
   { name:'孙涛', un:'UN01', store:mnStoreScope('丹尼斯').find(s=>s.city==='郑州').name, sys:'丹尼斯',     gmv:96200,  ord:358, newM:66 },
-  { name:'李强', un:'UN02', store:DAZHANG_STORES[7],  sys:'大张实业',   gmv:86400,  ord:326, newM:58 },
+  { name:'李强', un:'UN02', store:DAZHANG_STORES[7],  sys:'大张',   gmv:86400,  ord:326, newM:58 },
   { name:'马丽', un:'UN03', store:mnStoreScope('华润万家').find(s=>s.city==='济南').name, sys:'华润万家',   gmv:124600, ord:452, newM:86 },
-  { name:'王芳', un:'UN05', store:mnStoreScope('盒马鲜生').find(s=>s.city==='上海').name, sys:'盒马鲜生',   gmv:164200, ord:586, newM:112 },
-  { name:'陈强', un:'UN06', store:mnStoreScope('沃尔玛').find(s=>s.city==='北京').name, sys:'沃尔玛', sy:'SY05',       gmv:142800, ord:524, newM:96 },
-  { name:'周琳', un:'UN07', store:mnStoreScope('盒马鲜生').find(s=>s.city==='武汉').name, sys:'盒马鲜生',  gmv:84600,  ord:412, newM:58 },
   { name:'李静', un:'UN08', store:mnStoreScope('华润万家').find(s=>s.city==='广州').name, sys:'华润万家',   gmv:128600, ord:468, newM:88 },
-  { name:'赵雪', un:'UN09', store:mnStoreScope('永辉超市').find(s=>s.city==='重庆').name, sys:'永辉超市', gmv:106200, ord:396, newM:74 }
 ];
 
 /* ---------- 查询辅助 ---------- */
@@ -187,7 +179,7 @@ function orgActs(){
  * 这里把「已接入系统数 / 门店数」摊成一句话，供大屏做数字展示。
  */
 var ORG_COVER = {
-  sysCount: 12,
+  sysCount: ORG_SYS.length,
   storeCount: 3391,
   tradStorePct: 0.20,
   cityCount: 289
@@ -237,15 +229,15 @@ var ANNIVERSARY_STORES=[
 ];
 
 var CDP_SEGMENTS = [
-  { system:'大张实业', product:'蒙牛纯牛奶', days:9, count:11600, aov:124, weekend:0.51 },
-  { system:'大张实业', product:'蒙牛纯牛奶', days:19, count:14500, aov:142, weekend:0.62 },
-  { system:'大张实业', product:'蒙牛纯牛奶', days:27, count:24100, aov:174, weekend:0.66 },
-  { system:'大张实业', product:'蒙牛纯牛奶', days:49, count:18300, aov:138, weekend:0.57 },
-  { system:'大张实业', product:'纯甄酸奶', days:22, count:12600, aov:102, weekend:0.63 },
+  { system:'大张', product:'蒙牛纯牛奶', days:9, count:11600, aov:124, weekend:0.51 },
+  { system:'大张', product:'蒙牛纯牛奶', days:19, count:14500, aov:142, weekend:0.62 },
+  { system:'大张', product:'蒙牛纯牛奶', days:27, count:24100, aov:174, weekend:0.66 },
+  { system:'大张', product:'蒙牛纯牛奶', days:49, count:18300, aov:138, weekend:0.57 },
+  { system:'大张', product:'纯甄酸奶', days:22, count:12600, aov:102, weekend:0.63 },
   { system:'丹尼斯', product:'蒙牛纯牛奶', days:24, count:15200, aov:152, weekend:0.60 },
   { system:'丹尼斯', product:'纯甄酸奶', days:44, count:8900, aov:98, weekend:0.55 },
   { system:'盒马鲜生', product:'蒙牛纯牛奶', days:35, count:9800, aov:147, weekend:0.68 },
-  { system:'大张实业', product:'其他品牌乳品', outsideBrand:true, days:23, count:13100, aov:109, weekend:0.56 },
+  { system:'大张', product:'其他品牌乳品', outsideBrand:true, days:23, count:13100, aov:109, weekend:0.56 },
   { system:'丹尼斯', product:'其他品牌乳品', outsideBrand:true, days:29, count:11300, aov:127, weekend:0.60 },
   { system:'盒马鲜生', product:'其他品牌乳品', outsideBrand:true, days:27, count:7500, aov:121, weekend:0.63 }
-];
+].filter(row=>mnRetailName(row.system));

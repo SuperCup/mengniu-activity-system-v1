@@ -106,11 +106,11 @@ function insightAnswer(q,st,key){
   if(compare&&!/两档/.test(q)&&!(/周年庆/.test(q)&&/新品派样/.test(q)))return fail('请指定需要对比的两个项目。');
   const targets=compare?[festival,launchAct]:[act||festival];
   const rows=targets.map(a=>available.find(r=>r.act===a));
-  if(rows.some(r=>!r)||st.scope.sy&&st.scope.sy!==(key==='board'?'大张':'大张实业')||st.scope.rg&&st.scope.rg!=='河南大区'||st.scope.un&&st.scope.un!=='河南分公司'||st.scope.bu&&st.scope.bu!==orgBu('BU01').name)
+  if(rows.some(r=>!r)||st.scope.sy&&st.scope.sy!=='大张'||st.scope.rg&&st.scope.rg!=='河南大区'||st.scope.un&&st.scope.un!=='河南分公司'||st.scope.bu&&st.scope.bu!==orgBu('BU01').name)
     return fail('当前范围没有对应项目，请确认筛选条件。');
   if(key==='board'&&(DB_DATE.from!==ORG_DAYS[0]||DB_DATE.to!==ORG_DAYS.at(-1)))return fail('当前日期没有完整的项目画像，请选择完整周期或查询区间GMV。');
   if(charts&&targets[0]!==festival)return fail('当前项目暂无门店核销率明细，请指定大张系统周年庆。');
-  const scope={...aiNewScope(),act:compare?'':targets[0],sy:key==='board'?'大张':'大张实业',rg:'河南大区'};
+  const scope={...aiNewScope(),act:compare?'':targets[0],sy:'大张',rg:'河南大区'};
   const data=rows.map(r=>{
     const target=goalOf(r.act)?.items.find(i=>i.type==='fee')?.target||r.feeT;
     return {...r,target,progress:(r.fee/target*100).toFixed(2)+'%',roi:+(r.gmv/r.fee).toFixed(2)};
@@ -296,7 +296,7 @@ function mnSamplingCard(d){
   const ratio=(x,k)=>pct(x[k],x.uv);
   const repeat=x=>pct(x.repurchased,x.samples);
   return `<div class="mnSamples">
-  <small>纯甄（河南大张）与特仑苏（华东盒马鲜生） · 完整项目周期，不随当前筛选变化</small>
+  <small>纯甄新品派样与特仑苏新品派样 · 完整项目周期，不随当前筛选变化</small>
   <p><b>特仑苏的派样和复购表现更好。</b>相比纯甄，多派出 ${dbFmt(b.samples-a.samples)} 份，14 天内多 ${dbFmt(b.repurchased-a.repurchased)} 人复购，复购率从 ${repeat(a)} 升至 ${repeat(b)}。</p>
   <p><b>复购增量从哪里来</b>　复购率提高 ${(b.repeat-a.repeat).toFixed(2)} 个百分点。按纯甄的复购率估算，多发的 ${dbFmt(b.samples-a.samples)} 份约能增加 ${dbFmt((b.samples-a.samples)*a.repeat/100)} 名复购用户，其余约 ${dbFmt(b.repurchased-b.samples*a.repeat/100)} 人来自复购率差异。该拆分假设每人领样一次，不能直接归因于产品。</p>
   <p><b>费用效率</b>　按项目费用除以派样份数，纯甄每份分摊 ${mnAmount(a.fee/a.samples)}，特仑苏为 ${mnAmount(b.fee/b.samples)}。每名复购用户分摊费用从 ${mnAmount(a.fee/a.repurchased)} 降至 ${mnAmount(b.fee/b.repurchased)}。建议先核实两边是否都包含赠品和执行费用，再决定是否追加预算。</p>

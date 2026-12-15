@@ -30,7 +30,7 @@ const MN_BOARD_AREAS = {
 };
 // 河南省_蒙牛券核销_产品与零售商明细_20261214.xlsx，02 产品明细、03 零售商汇总。
 // exclude 为该零售商未覆盖的产品，系统编号仅用于看板演示关联。
-const MN_RETAILERS={
+const MN_RETAILERS=Object.fromEntries(Object.entries({
   "SY03": {
     "name": "华润万家",
     "type": "商超",
@@ -86,8 +86,8 @@ const MN_RETAILERS={
       "妙可蓝多奶酪棒草莓味500g"
     ]
   }
-};
-const MN_DIRECT_RETAILERS=Object.fromEntries(['SY01','SY02','SY03','SY04','SY07','SY09'].map(id=>[id,MN_RETAILERS[id]]));
+}).filter(([,r])=>mnRetailName(r.name)));
+const MN_DIRECT_RETAILERS=Object.fromEntries(['SY01','SY02','SY03','SY04','SY07','SY09'].filter(id=>MN_RETAILERS[id]).map(id=>[id,MN_RETAILERS[id]]));
 const MN_DIRECT_ROWS=[
   // 系统，账号范围单元，活动，费用，预算，GMV，核销订单，用户，UV，PV，首次可运营，核销件数
   ['SY01','UN01','直营常温奶满减',54060,100000,491800,5631,17400,13950,48200,2660,7480],
@@ -97,7 +97,7 @@ const MN_DIRECT_ROWS=[
   ['SY07','UN08','直营便利早餐',30520,63000,365800,4210,12100,10130,31650,1580,5720],
   ['SY09','UN08','直营便利早餐',39360,78000,418700,5960,16100,13440,40220,2160,8260]
 ].map(([sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty])=>
-  ({sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty,boardOrigin:'direct'}));
+  ({sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty,boardOrigin:'direct'})).filter(row=>MN_DIRECT_RETAILERS[row.sy]);
 // 与联合促销共同组成看板的演示分布，不影响工作台和大屏的原始项目数据。
 const MN_BOARD_GMV={
   '大张系统周年庆':380000,'双节常温奶满减':{SY01:170000,SY02:198000},'年货节乳品礼盒':40000,'纯甄新品派样':120000,
@@ -152,7 +152,7 @@ const MN_REGION_RETAIL_ROWS=[
     b[key]=row[key]-a[key];
   }
   return [a,b];
-});
+}).filter(row=>MN_RETAILERS[row.sy]);
 
 
 // 名称与规格保留 Excel 原文。仅使用商品范围，交易数值仍按原型口径分摊。

@@ -146,12 +146,12 @@ function cdpSend(){
 }
 function cdpSamples(){
   const p=projAll().find(x=>x.id==='MN-WX-202612-0041');
-  if(!p||!cdpSystemOptions().includes('大张实业'))return [];
+  if(!p||!cdpSystemOptions().includes('大张'))return [];
   const batches=cdpBatchList(p.id);
   return ['促复购','提客单','拉新','唤醒','新品推广','促复购'].flatMap((scene,i)=>{
     const b=batches[i%3];if(!b)return [];
     const channel=CDP_CHANNELS[(i+Math.floor(i/3))%3];
-    const rules={scene,syst:'大张实业',product:i===4?'纯甄酸奶':'蒙牛纯牛奶',window:i===3?60:30,exclude:i===3?30:i===0?14:0};
+    const rules={scene,syst:'大张',product:i===4?'纯甄酸奶':'蒙牛纯牛奶',window:i===3?60:30,exclude:i===3?30:i===0?14:0};
     return [{id:'CDP-HN-0'+i,name:b.name+' · '+scene,code:p.code,projId:p.id,projName:p.name,
       time:b.bs+' '+(10+i)+':00',status:'已提交',batch:b.bat,plans:cdpSnapshot([b]),scene,rules,channel,count:cdpCalc(rules).count,
       message:cdpMessage(channel,[b]),pack:'包'+b.bat+i}];

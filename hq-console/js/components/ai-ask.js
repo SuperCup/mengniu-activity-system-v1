@@ -357,7 +357,7 @@ function aiScopeText(s){
 }
 function aiAskAnswer(q,st,key,hostId){
   q=q.replace(/带动销售额|销售额|gmv/gi,'GMV').replace(/活动/g,'项目').replace(/零售商/g,'系统');
-  if(key==='board')q=q.replace(/大张实业/g,'大张');
+  q=q.replace(/大张实业/g,'大张');
   const special=insightAnswer(q,st,key);
   if(special)return special;
   const fail=msg=>({html:'<div class="aia-t">'+pnEsc(msg)+'</div><div class="aia-note">请确认项目、大区、零售商或日期，再试一次。可查询 '+AI_DATE_RANGE.label+'。</div>'});
@@ -370,7 +370,7 @@ function aiAskAnswer(q,st,key,hostId){
   let rest=q;
   const board=key==='board';
   const retailers=board?mnRetailPriority(Object.keys(MN_RETAILERS)).map(mnSys):ORG_SYS;
-  const acts=board?[...new Set([...orgActs(),...mnRows({}).map(r=>r.act)])]:orgActs();
+  const acts=board?[...new Set(mnRows({}).map(r=>r.act))]:orgActs();
   for(const [k,list] of [['act',acts.map(name=>({name}))],['rg',ORG_REGION],['sy',retailers],['bu',ORG_BU],['un',ORG_UNIT]]){
     const hits=list.filter(x=>rest.includes(x.name));
     if(hits.length>1)return fail('请一次选择一个范围，或按维度查看排名。');

@@ -174,7 +174,7 @@ function renderDbTrend(){
 function dbRows(){return orgPeriod(mnRows(DB_ORG),DB_DATE)}
 function projectBoard(id){
   const p=projAll().find(x=>x.id===id);
-  if(!p||!orgActs().includes(p.name))return MT.toast('当前项目暂无核销数据');
+  if(!p||!mnRows({act:p.name}).length)return MT.toast('当前项目暂无核销数据');
   DB_ORG={bu:'',rg:'',un:'',sy:'',act:p.name};
   go('v-board');
 }
@@ -1020,7 +1020,7 @@ function mnRows(filter){
     return (!bound.un||r.un===bound.un)&&(!bound.rg||rg===bound.rg)&&(!bound.sy||r.sy===bound.sy)&&
       Object.entries({un:r.un,rg,bu,sy:r.sy,act:r.act}).every(([k,v])=>!filter[k]||filter[k]===v);
   });
-  return direct?extra:orgRowsOf(filter).map(mnMakeBoardRow).concat(extra);
+  return direct?extra:orgRowsOf(filter).filter(r=>mnSys(r.sy)).map(mnMakeBoardRow).concat(extra);
 }
 function mnSys(id){
   const retailer=MN_RETAILERS[id];
@@ -1045,7 +1045,7 @@ function mnViewInit(){
   root.dataset.view=mnView;
   if(mnView==='field')DB_ORG.sy='SY01';
   root.querySelector('.st .sub').textContent=mnView==='field'?'大张 · 门店与导购表现':mnView==='direct'?'直营 RBU':'流量、用户与核销表现';
-  const regions=ORG_REGION.filter(g=>orgRowsOf({rg:g.id}).length);
+  const regions=ORG_REGION.filter(g=>mnRows({rg:g.id}).length);
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';
   document.getElementById('mnViews').innerHTML=Object.entries(mnViews).map(([id,label])=>`<button aria-pressed="${id===mnView}" onclick="mnSwitchView('${id}')">${label}</button>`).join('');
   document.getElementById('mnArea').innerHTML=mnView==='region'?`<select class="inp" aria-label="选择大区" onchange="dbOrgChange('rg',this.value)">${regions.map(g=>`<option value="${g.id}" ${g.id===DB_ORG.rg?'selected':''}>${g.name}</option>`).join('')}</select>`:'';

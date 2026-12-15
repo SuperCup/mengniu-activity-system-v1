@@ -1,5 +1,10 @@
 // 蒙牛券核销_全量门店明细_不限大区省份_20261215.xlsx · 01_全量门店明细
 // 按原表顺序保留门店身份和属地，名称去掉零售商外层括号。经营指标沿用看板筛选周期。
+const MN_ALLOWED_RETAILERS=new Set('物美 中百 人人乐 利群 卜蜂莲花 联合超市 欧亚超市 华润万家 银座 家家悦 步步高 京客隆 永盛成 一团货 大张 丹尼斯 美宜佳 全家 罗森 7-11 邻几 悦来悦喜 久久便利 街友 十足 红旗连锁'.split(' '));
+function mnRetailName(name){
+  const canonical=({'中百仓储':'中百','利群集团':'利群','银座超市':'银座','大张实业':'大张','全家便利':'全家'})[name]||name;
+  return MN_ALLOWED_RETAILERS.has(canonical)?canonical:null;
+}
 const MN_STORE_DIRECTORY=[
 ["沃尔玛", "静安区旗舰社区店", "上海", "上海", "静安区", 6],
 ["沃尔玛", "长宁区旗舰分店", "上海", "上海", "长宁区", 6],
@@ -945,9 +950,11 @@ const MN_STORE_DIRECTORY=[
 ["爱家超市", "伊宁县社区店", "新疆", "伊犁", "伊宁县", 0],
 ["爱家超市", "伊宁县中心分店", "新疆", "伊犁", "伊宁县", 0],
 ["爱家超市", "霍尔果斯市旗舰旗舰店", "新疆", "伊犁", "霍尔果斯市", 0]
-].map(([retailer,branch,province,city,district,regionCode])=>({
-  retailer,branch,province,city,district,regionCode,name:retailer+'·'+branch
-}));
+].flatMap(([source,branch,province,city,district,regionCode])=>{
+  const retailer=mnRetailName(source);
+  if(!retailer)return [];
+  return [{retailer,branch,province,city,district,regionCode,name:retailer+'·'+branch}];
+});
 const MN_STORE_INDEX=new Map();
 for(const store of MN_STORE_DIRECTORY){
   if(!MN_STORE_INDEX.has(store.retailer))MN_STORE_INDEX.set(store.retailer,[]);
