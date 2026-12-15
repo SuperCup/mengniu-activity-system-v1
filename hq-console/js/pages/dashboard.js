@@ -974,6 +974,9 @@ function mnLinkRanks(rows){
   mnRankRender();
 }
 
+function mnCostPace(pct,planned){
+  return pct>planned+5?['过快','fast']:pct<planned-5?['过慢','slow']:['正常','normal'];
+}
 function mnProjectBudgets(){
   // 当前范围的全期预算固定，费用进度按起点到筛选截止日的累计费用计算。
   const base=mnRows(DB_ORG),from=ORG_DAYS[0],to=DB_DATE.to;
@@ -982,7 +985,7 @@ function mnProjectBudgets(){
   return new Map(orgGroups(base,'act','fee').map(r=>{
     const target=r.feeT;if(!target)return [r.name,null];
     const fee=through.get(r.name)||0,pct=100*fee/target,planned=100*expected*mnTargetPace(r.name);
-    const [state,tone]=pct>planned+5?['过快','fast']:pct<planned-5?['过慢','slow']:['正常','normal'];
+    const [state,tone]=mnCostPace(pct,planned);
     return [r.name,{fee,target,pct,planned,state,tone}];
   }));
 }

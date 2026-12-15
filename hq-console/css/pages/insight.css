@@ -158,4 +158,4 @@
  #boardAi .deluxe header b{font-size:14px}
 }
 #boardAi .deluxe .deluxe-spend{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
-#boardAi .deluxe-spend em{font-size:max(11px,.7em);line-height:1.55;font-style:normal;font-weight:650;background:#c9f7df;color:#05543d;border-radius:5px;padding:0 5px;white-space:nowrap}
+#boardAi .deluxe-spend em{font-size:max(11px,.7em);line-height:1.55;font-style:normal;font-weight:650;background:var(--tint);color:var(--progress);border-radius:5px;padding:0 5px;white-space:nowrap}
