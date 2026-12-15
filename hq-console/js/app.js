@@ -9,7 +9,7 @@
   function safe(fn, name){
     if(typeof fn !== 'function') return;
     try{ fn(); }
-    catch(e){ console.warn('[蒙牛活动管理平台] 模块初始化失败：' + name, e); }
+    catch(e){ console.warn('[蒙牛券飞轮营销工具] 模块初始化失败：' + name, e); }
   }
 
   /* 原型演示容错：脚本异常不再静默，直接显示在页面顶部，便于回归时定位 */

@@ -686,7 +686,7 @@ function rptChartPng(d, mName, unit, cb){
 
     /* 脚注口径 */
     ctx.fillStyle = '#727886'; ctx.font = F(22);
-    ctx.fillText('数据源：微信支付 T+1 回传明细 · 蒙牛活动管理平台（总部端）AI 自定义报表', 60, H - 28);
+    ctx.fillText('数据源：微信支付 T+1 回传明细 · 蒙牛券飞轮营销工具 · AI 自定义报表', 60, H - 28);
 
     cv.toBlob(function(blob){
       if(!blob){ cb(null); return; }
@@ -1019,11 +1019,11 @@ function mnRows(filter){
   return direct?extra:orgRowsOf(filter).filter(r=>mnSys(r.sy)).map(mnMakeBoardRow).concat(extra);
 }
 function mnSys(id){
-  const retailer=MN_RETAILERS[id];
+  const retailer=(mnView==='direct'?MN_DIRECT_RETAILERS:MN_RETAILERS)[id];
   return retailer?{id,...retailer}:undefined;
 }
 function mnRetailPriority(ids){
-  const primary=Object.keys(MN_DIRECT_RETAILERS),all=new Set(ids);
+  const primary=mnView==='direct'?Object.keys(MN_DIRECT_RETAILERS):['SY01','SY02','SY03'],all=new Set(ids);
   return [...primary.filter(id=>all.has(id)),...ids.filter(id=>!primary.includes(id))];
 }
 function mnGroupRows(rows,dim,metric){
@@ -1040,6 +1040,9 @@ function mnViewInit(){
   const root=document.querySelector('#v-board .db-normal');
   root.dataset.view=mnView;
   if(mnView==='field')DB_ORG.sy='SY01';
+  if(mnView==='direct'&&DB_ORG.sy&&!mnSys(DB_ORG.sy)){
+    DB_ORG.sy='';DB_ORG.act='';
+  }
   root.querySelector('.st .sub').textContent=mnView==='field'?'大张 · 门店与导购表现':mnView==='direct'?'直营 RBU':'流量、用户与核销表现';
   const regions=ORG_REGION.filter(g=>mnRows({rg:g.id}).length);
   if(mnView==='region'&&!regions.some(g=>g.id===DB_ORG.rg))DB_ORG.rg=regions[0]?.id||'';

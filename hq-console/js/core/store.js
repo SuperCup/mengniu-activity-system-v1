@@ -119,7 +119,7 @@ MT.store = (function(){
     if(!data || typeof data !== 'object') return false;
     if(data.v !== SCHEMA){
       migrate(data);
-      console.info('[蒙牛活动管理平台] 本地数据已从 v' + data.v + ' 迁移到 v' + SCHEMA);
+      console.info('[蒙牛券飞轮营销工具] 本地数据已从 v' + data.v + ' 迁移到 v' + SCHEMA);
     }
     if(Array.isArray(data.projects) && data.projects.length){
       window.PROJECTS.length = 0;

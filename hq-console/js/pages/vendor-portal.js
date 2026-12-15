@@ -1,6 +1,6 @@
 /* =============================================================================
  * pages/vendor-portal.js — 服务商操作页
- * 服务商端与总部端分离，此处展示邮件链接进入后的确认 / 提报动作。
+ * 服务商页面展示邮件链接进入后的确认 / 提报动作。
  * ========================================================================== */
 
 /* ---------- 模板：v-vendor ---------- */
@@ -76,7 +76,7 @@ function tplPagevendor(){
           <div class="vsec-act">
             <button class="btn btn-p" type="button" onclick="vendorSubmit()">提交回传</button>
             <button class="btn btn-o" type="button" onclick="vendorFillDemo()">填入示例</button>
-            <span class="mut">批量导入只填充表格；提交后总部端「计划与批次」可见</span>
+            <span class="mut">批量导入仅填充表格，提交后可在「计划与批次」查看</span>
           </div>
         </div>
         <div class="vstep-nav"><span class="mut">步骤 3 / 4</span><div><button class="btn btn-g" type="button" onclick="vendorGoStep(2)">← 上一步</button> <button class="btn btn-p" type="button" onclick="vendorSimulateStep(3)">完成回传，进入下一步 →</button></div></div>
@@ -823,7 +823,7 @@ function tplPageVendorMail(){
           <div class="mailapp-list">
             <div class="mlist-h"><b>收件箱</b><span>1 封未读</span></div>
             <div class="mitem on">
-              <div class="mi-top"><b>蒙牛活动管理平台</b><span>10:02</span></div>
+              <div class="mi-top"><b>蒙牛券飞轮营销工具</b><span>10:02</span></div>
               <div class="mi-sub">【项目执行通知】双节常温奶满减 · 项目编号 2026101810000005 待您确认</div>
               <div class="mi-pre">您好，有一项项目待确认执行。项目名称：双节常温奶满减…</div>
               <span class="mi-dot"></span>
@@ -844,7 +844,7 @@ function tplPageVendorMail(){
             <div class="mread-subject">【项目执行通知】双节常温奶满减 · 项目编号 2026101810000005 待您确认</div>
             <div class="mread-meta">
               <div class="mavatar">蒙</div>
-              <div><b>蒙牛活动管理平台</b> <span>&lt;no-reply@mengniu.com.cn&gt;</span><small>收件人：huwz@zhishi.com　·　2026-10-19 10:02</small></div>
+              <div><b>蒙牛券飞轮营销工具</b> <span>&lt;no-reply@mengniu.com.cn&gt;</span><small>收件人：huwz@zhishi.com　·　2026-10-19 10:02</small></div>
             </div>
             <div class="mread-body">
               <p>您好，有一项项目待确认执行：</p>

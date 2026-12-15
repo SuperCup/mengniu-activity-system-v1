@@ -48,19 +48,23 @@ function mnRetailSample(un,sy,act,gmv,ord,fee,boardOrigin='region-sample'){
   return {un,sy,act,gmv,ord,fee,feeT:fee*4,added,qty:Math.round(ord*(1.21+seed%3*.08)),
     pv:ord*(5+seed%5),uv:ord*3,user:ord*4,newM:Math.round(added*.6),mem:ord*5,boardOrigin};
 }
+// 直营单独配置，百姓和华联仅在此视角可选。
+const MN_DIRECT_RETAILERS={
+  SY02:MN_RETAILERS.SY02,SY01:MN_RETAILERS.SY01,
+  SY26:{...MN_RETAILERS.SY26,name:'711'},SY09:MN_RETAILERS.SY09,
+  SY33:{name:'百姓',type:'商超',exclude:[]},
+  SY34:{name:'华联',type:'商超',exclude:[]}
+};
 const MN_DIRECT_ROWS=[
   ['SY01','UN01','直营常温奶满减',54060,100000,491800,5631,17400,13950,48200,2660,7480],
-  ['SY02','UN01','直营常温奶满减',42300,90000,451300,4620,14280,11680,39040,1980,5890],
-  ['SY03','UN01','直营新品尝鲜',31750,68000,442900,2330,9010,7810,27450,1360,3150]
+  ['SY02','UN01','直营常温奶满减',42300,90000,451300,4620,14280,11680,39040,1980,5890]
 ].map(([sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty])=>
   ({sy,un,act,fee,feeT,gmv,ord,user,uv,pv,added,qty,boardOrigin:'direct'})).concat([
-  ['UN08','SY16','直营新品尝鲜',412300,3690,34200],
+  ['UN01','SY26','直营便利早餐',442900,5260,38700],
   ['UN08','SY09','直营便利早餐',393600,4280,33800],
-  ['UN05','SY08','直营便利早餐',435200,5260,38700],
-  ['UN05','SY25','直营便利早餐',379200,4390,31700],
-  ['UN06','SY05','直营常温奶满减',426800,4820,41800]
-].map(row=>mnRetailSample(...row,'direct'))).filter(row=>MN_RETAILERS[row.sy]);
-const MN_DIRECT_RETAILERS=Object.fromEntries(MN_DIRECT_ROWS.map(r=>[r.sy,MN_RETAILERS[r.sy]]));
+  ['UN01','SY33','直营新品尝鲜',412300,3690,34200],
+  ['UN06','SY34','直营新品尝鲜',426800,4820,41800]
+].map(row=>mnRetailSample(...row,'direct')));
 // 与联合促销共同组成看板的演示分布，不影响工作台和大屏的原始项目数据。
 const MN_BOARD_GMV={
   '大张系统周年庆':380000,'双节常温奶满减':{SY01:170000,SY02:198000},'年货节乳品礼盒':40000,'纯甄新品派样':120000,
@@ -138,7 +142,7 @@ const MN_SAMPLE_BRANCHES={
   UN09:'春熙路 天府广场 玉林路 人民南路 科华路 建设路 金融城 桐梓林 东大街 宽窄巷子 红星路 高新南区'
 };
 function mnBoardStores(row){
-  const unit=orgUnit(row.un),retailer=MN_RETAILERS[row.sy].name;
+  const unit=orgUnit(row.un),retailer=(row.boardOrigin==='direct'?MN_DIRECT_RETAILERS:MN_RETAILERS)[row.sy].name;
   const matched=mnStoreScope(retailer,unit.rg);
   if(matched.length)return matched;
   const branches=MN_SAMPLE_BRANCHES[unit.id]||'中心广场 人民路 建设路';
