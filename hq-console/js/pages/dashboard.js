@@ -199,7 +199,7 @@ function dbBreakdown(){
   for(const [dim,kind] of [['channel','ring'],['sy','bar'],['rg','bar']]){
     if(dim==='rg'&&mnView==='direct')continue;
     const data=dim==='rg'&&mnView==='region'?mnRbuDistribution(rows):mnGroupRows(rows,dim,'gmv');
-    document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(data,kind,true);
+    document.getElementById('dist-'+dim).innerHTML=dim==='channel'&&data.length?channelSummary(data):reportGraphic(dim==='sy'?data.slice(0,MN_RANK_PAGE_SIZE):data,kind,true);
   }
   mnLinkRanks(rows);
   mnProjectRankPage=1;
