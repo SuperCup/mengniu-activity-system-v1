@@ -116,7 +116,7 @@ function saTerminal(rows){
     list=ANNIVERSARY_STORES.map(([name,,ord,gmv,newM])=>({name,ord,gmv,sub:'本期拉新 '+saInt(newM)+' 人'}));
   }else if(!sc.act&&!(mode==='city'&&sc.sy)){
     const source={city:ORG_CITY,store:ORG_STORE,guide:ORG_GUIDE}[mode];
-    list=source.filter(x=>units.has(x.un)&&(!sys||x.sys===sys)).map(x=>({...x,sub:mode==='city'?'可运营用户 '+saInt(x.user)+' 人':mode==='store'?x.sys:'本期拉新 '+saInt(x.newM)+' 人'}));
+    list=source.filter(x=>units.has(x.un)&&(!sys||(x.sy?x.sy===sc.sy:x.sys===sys))).map(x=>({...x,sub:mode==='city'?'可运营用户 '+saInt(x.user)+' 人':mode==='store'?x.sys:'本期拉新 '+saInt(x.newM)+' 人'}));
   }
   list.sort((a,b)=>b.gmv-a.gmv);
   const item=(x,i)=>`<li><span class="sa-rank-index">${String(i+1).padStart(2,'0')}</span><div><div class="sa-line-label"><b>${pnEsc(x.name)}</b><strong>${saWan(x.gmv)} 万元</strong></div><div class="sa-line-label sa-sub"><span>${pnEsc(x.sub)}</span><span>${saInt(x.ord)} 笔</span></div>${saBar(x.gmv/(list[0]?.gmv||1))}</div></li>`;
