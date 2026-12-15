@@ -896,7 +896,7 @@ function mnTerminal(rows,type,shift=0){
       cols[k]=dbSplit(v,w);
     }
     places.forEach((store,i)=>{
-      const branch=mnView==='field'?store:sy+' · '+store;
+      const branch=sy+' · '+store;
       const name=type===2?names[(seed+i)%names.length]+' · '+branch:branch;
       const item=grouped.get(name)||{name};
       for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
