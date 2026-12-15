@@ -884,8 +884,15 @@ function mnTerminal(rows,type,shift=0){
   const names=['刘敏','王芳','陈强','李静','马丽','张伟','孙楠','郑欣','吴倩','徐杰','周芸','杨洋'];
   rows.forEach(r=>{
     const sy=mnSys(r.sy).name,city=orgUnit(r.un).city,seed=Number(r.sy.slice(2))+Number(r.un.slice(2));
-    const places=r.boardStores||stores.map(name=>city+name);
+    const isDazhang=r.sy==='SY01';
+    const places=r.boardStores||(isDazhang?DAZHANG_STORES:stores.map(name=>city+name));
     const w=places.map((_,i)=>{
+      if(isDazhang){
+        // 每六家一组做基期名次交换，尾组保持顺序，避免重复套用六档权重导致大量并列。
+        const base=i-i%6;
+        const pos=base+6>places.length?i:base+[[0,1,2,3,4,5],[2,1,0,3,5,4],[1,0,3,2,4,5]][shift][i%6];
+        return 2*places.length-pos;
+      }
       const slot=(i+seed)%6;
       // 上期部分门店互换位置，保留稳定名次。按项目总量拆分，不改变汇总。
       return [[22,20,18,16,13,11],[18,20,22,13,16,11],[20,18,16,22,11,13]][shift][slot];
@@ -896,8 +903,8 @@ function mnTerminal(rows,type,shift=0){
       cols[k]=dbSplit(v,w);
     }
     places.forEach((store,i)=>{
-      const branch=sy+' · '+store;
-      const name=type===2?names[(seed+i)%names.length]+' · '+branch:branch;
+      const branch=isDazhang?store:sy+' · '+store;
+      const name=type===2?names[((isDazhang?2:seed)+i)%names.length]+' · '+branch:branch;
       const item=grouped.get(name)||{name};
       for(const k in cols)item[k]=(item[k]||0)+cols[k][i];
       grouped.set(name,item);

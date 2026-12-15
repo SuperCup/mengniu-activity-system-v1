@@ -155,8 +155,8 @@ function insightAdvice(d){
     return `<p><b>投放取舍</b>　${a.roi>=b.roi?a.act:b.act}的单位费用产出较高。按全部费用分摊，每名新会员对应费用分别为 ${cost(a)} 和 ${cost(b)}。若目标是拉新，建议结合 14 天复购再评价，避免把已有会员的消费计作拉新增量。</p>`;
   }
   if(a.act!==festival)return '<p><b>跟踪建议</b>　将领样人群按门店和首购日期分组，比较首周转化与第 14 天复购，优先复核高流量、低转化的门店。</p>';
-  return `<p><b>门店差距</b>　五家门店领券量均为 5,000 张，洛宁店核销率为 57.70%，低于整体 76.40%。若追到整体水平，可多核销 935 笔。建议先查缺货时段、可用商品和收银失败记录，再决定是否加大发券量。</p>
-  <p><b>会员与费用</b>　新会员占 ${(100*a.newM/a.mem).toFixed(2)}%，每笔核销分摊 ${mnAmount(a.fee/a.ord)}。下一轮可在洛宁店测试领券后提醒，以同周期未提醒人群为对照，同时跟踪核销率和新增核销成本。</p>`;
+  return `<p><b>门店差距</b>　五家门店领券量均为 5,000 张，${ANNIVERSARY_STORES.at(-1)[0]}核销率为 57.70%，低于整体 76.40%。若追到整体水平，可多核销 935 笔。建议先查缺货时段、可用商品和收银失败记录，再决定是否加大发券量。</p>
+  <p><b>会员与费用</b>　新会员占 ${(100*a.newM/a.mem).toFixed(2)}%，每笔核销分摊 ${mnAmount(a.fee/a.ord)}。下一轮可在${ANNIVERSARY_STORES.at(-1)[0]}测试领券后提醒，以同周期未提醒人群为对照，同时跟踪核销率和新增核销成本。</p>`;
 }
 function insightCard(id){
   if(AI_REPORTS[id].kind==='deluxe')return deluxeCard(AI_REPORTS[id].focus);
@@ -164,10 +164,10 @@ function insightCard(id){
   const compare=d.kind==='compare',plots=insightPlots(d);
   const rate=r.act===festival?(100*r.ord/ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0)).toFixed(2)+'%':'';
   const metrics=compare?d.rows.map(x=>[x.act+' ROI',x.roi]):[['GMV',n(r.gmv)+' 元'],rate?['核销率',rate]:['会员拉新',n(r.newM)+' 人'],['费用进度',r.progress]];
-  const copy=d.kind==='charts'?`${r.act}共领券 ${n(ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0))} 张，核销 ${n(r.ord)} 笔。盛德美店与洛宁店的核销率相差 ${(plots[0].rows[0].v-plots[0].rows.at(-1).v).toFixed(1)} 个百分点。参与会员 ${n(r.mem)} 人，其中新会员占 ${(r.newM/r.mem*100).toFixed(1)}%。`:compare?d.rows.map(x=>`${x.act}费用目标 ${x.target/10000} 万元，已用 ${x.progress}，GMV ${n(x.gmv)} 元，拉新 ${n(x.newM)} 人。`).join('<br>'):
-    `领券页 PV ${n(r.pv)}，UV ${n(r.uv)}，核销订单 ${n(r.ord)} 笔。已用费用 ${n(r.fee)} 元，剩余 ${n(r.target-r.fee)} 元，ROI ${r.roi}。${rate?'盛德美店核销率最高，建议优先核对洛宁店领券后的使用情况。':''}`;
+  const copy=d.kind==='charts'?`${r.act}共领券 ${n(ANNIVERSARY_STORES.reduce((n,x)=>n+x[1],0))} 张，核销 ${n(r.ord)} 笔。${ANNIVERSARY_STORES[0][0]}与${ANNIVERSARY_STORES.at(-1)[0]}的核销率相差 ${(plots[0].rows[0].v-plots[0].rows.at(-1).v).toFixed(1)} 个百分点。参与会员 ${n(r.mem)} 人，其中新会员占 ${(r.newM/r.mem*100).toFixed(1)}%。`:compare?d.rows.map(x=>`${x.act}费用目标 ${x.target/10000} 万元，已用 ${x.progress}，GMV ${n(x.gmv)} 元，拉新 ${n(x.newM)} 人。`).join('<br>'):
+    `领券页 PV ${n(r.pv)}，UV ${n(r.uv)}，核销订单 ${n(r.ord)} 笔。已用费用 ${n(r.fee)} 元，剩余 ${n(r.target-r.fee)} 元，ROI ${r.roi}。${rate?`${ANNIVERSARY_STORES[0][0]}核销率最高，建议优先核对${ANNIVERSARY_STORES.at(-1)[0]}领券后的使用情况。`:''}`;
   return `<article class="insight-card" id="insight${id}"><header><strong>${d.title}</strong><small>${d.date}</small><div>${d.kind==='sampling'?'':metrics.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div></header>
-  ${d.kind==='sampling'?mnSamplingCard(d):`<p>${copy}</p>${insightAdvice(d)}${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):p.rows[0].v>2*p.rows.at(-1).v?p.rows.map(row=>`<p>${pnEsc(row.name)}　<b>${dbFmt(row.v)}${p.title==='会员拉新'?' 人':''}</b></p>`).join(''):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i>${x.name}</span>`).join('')}</div>`}</section>`).join('')}</div>
+  ${d.kind==='sampling'?mnSamplingCard(d):`<p>${copy}</p>${insightAdvice(d)}${d.kind==='overview'?`<div class="ai-budget">费用进度　${n(r.fee)} / ${n(r.target)} 元<progress max="${r.target}" value="${r.fee}"></progress></div>`:'' }<div class="insight-charts">${plots.map((p,i)=>`<section><b>${p.title}</b><button onclick="insightPng(${id},${i})">下载 PNG</button>${p.chart==='pie'?reportGraphic(p.rows,'ring'):p.rows[0].v>2*p.rows.at(-1).v?p.rows.map(row=>`<p>${pnEsc(row.name)}　<b>${dbFmt(row.v)}${p.title==='会员拉新'?' 人':''}</b></p>`).join(''):`<div class="ai-bars">${p.rows.map(x=>`<span><b>${x.v}${p.dim==='store'?'%':''}</b><i style="height:${80*x.v/p.rows[0].v}px"></i><em>${pnEsc(x.name)}</em></span>`).join('')}</div>`}</section>`).join('')}</div>
   `}<details><summary>汇总数据 · 自定义表头</summary>${Object.entries(insightFields).map(([k,v])=>`<label><input type="checkbox" ${k==='act'?'disabled':''} ${!d.fields||d.fields.includes(k)?'checked':''} onchange="insightColumns(${id})" value="${k}">${v}</label>`).join('')}<div class="tw"><table class="bt">${insightRows(d)}</table></div></details>
   <div class="aia-acts"><button class="btn btn-p" onclick="insightExcel(${id})">导出分析报告</button><button class="btn btn-o" onclick="reportDing(AI_REPORTS[${id}])">推送钉钉</button></div></article>`;
 }

@@ -48,7 +48,10 @@
 .insight-charts button{float:right;color:#096c52;background:transparent;border:none;cursor:pointer}
 .insight-charts .report-graphic{margin-top:20px}
 .ai-bars{display:flex;align-items:end;gap:3px;height:138px;text-align:center;font-size:12px}
-.ai-bars span{flex:1}
+.ai-bars:has(em){height:auto;align-items:stretch;margin-top:10px}
+.ai-bars span{flex:1;min-width:0;display:flex;flex-direction:column}
+.ai-bars span b{margin-top:auto}
+.ai-bars span em{font-style:normal;line-height:1.35;overflow-wrap:anywhere;height:4.05em}
 .ai-bars i{display:block;margin:5px auto;width:54%;background:linear-gradient(#3a8975,#096c52);border-radius:5px 5px 0 0;animation:rise-bar .45s;transform-origin:bottom}
 @keyframes rise-bar{from{transform:scaleY(.1)}}
 .insight-card details{margin-top:12px}

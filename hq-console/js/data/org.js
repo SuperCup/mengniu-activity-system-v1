@@ -45,8 +45,17 @@ var ORG_UNIT = [
 ];
 
 /* ---------- 零售商（渠道）：全国主流商超便利系 ---------- */
+// 大张统一门店名录，保留业务提供的名称及分隔符。
+const DAZHANG_STORES=Object.freeze(`盛德美景华路店 景华店 康华店 南华店 联盟店 谷水店 长安店 建华店 嵩北店 兴隆店
+周川店 丽新店 长申国际店 行署店 唐宫店 纱西店 纱厂店 九七店 613店 华山店
+凯旋店 长申广场金纱店 老集店 西关店 青年宫店 道北店 建安店 城根店 君河店 正明店
+勤政苑店 关林店 盛唐店 龙祥店 伊滨店 瀛洲店 开元东店 创新店 152店 苗湾店
+孟津店 嵩县店 嵩县盛德美店 汝阳店 大安店 伊川店 伊川长申广场店 栾川店 栾川二店 宜阳店
+宜阳香贺店 洛宁盛德美店 洛宁信尧店 长申洛宁新都汇店 新安盛德美店 地质广场盛德美店 磁涧店 偃师店 吉利店 三门峡店
+渑池店 济源店 长申玉店 漯河体东店 焦作马村店 万科店 星辰店 长申超市正弘城店 幸福城店 永平路店
+宏图店 体育公园店 商都路店 徐庄街店 龙堂店`.split(/\s+/).map(name=>'大张·'+name));
 var ORG_SYS = [
-  { id:'SY01', name:'大张实业',   type:'商超', stores:46,  cities:['郑州','洛阳','新乡'] },
+  { id:'SY01', name:'大张实业',   type:'商超', stores:DAZHANG_STORES.length,  cities:['郑州','洛阳','新乡'] },
   { id:'SY02', name:'丹尼斯',     type:'商超', stores:38,  cities:['郑州','洛阳'] },
   { id:'SY03', name:'华润万家',   type:'商超', stores:126, cities:['广州','深圳','中山','珠海','南宁'] },
   { id:'SY04', name:'永辉超市',   type:'商超', stores:94,  cities:['重庆','成都','福州'] },
@@ -105,10 +114,10 @@ var ORG_CITY = [
 ];
 
 var ORG_STORE = [
-  { name:'大张（郑州农业路店）',  un:'UN01', sys:'大张实业',   gmv:486200, ord:2480, guides:12 },
-  { name:'大张（洛阳王府井店）',  un:'UN01', sys:'大张实业',   gmv:392600, ord:2140, guides:10 },
+  { name:DAZHANG_STORES[0],  un:'UN01', sys:'大张实业',   gmv:486200, ord:2480, guides:12 },
+  { name:DAZHANG_STORES[1],  un:'UN01', sys:'大张实业',   gmv:392600, ord:2140, guides:10 },
   { name:'丹尼斯（郑州花园路店）', un:'UN01', sys:'丹尼斯',     gmv:428200, ord:2180, guides:11 },
-  { name:'大张（新乡平原路店）',  un:'UN02', sys:'大张实业',   gmv:326400, ord:1840, guides:9 },
+  { name:DAZHANG_STORES[2],  un:'UN02', sys:'大张实业',   gmv:326400, ord:1840, guides:9 },
   { name:'华润万家（济南泉城店）', un:'UN03', sys:'华润万家',   gmv:428600, ord:2140, guides:12 },
   { name:'全家便利（青岛五四店）', un:'UN04', sys:'全家便利',   gmv:284600, ord:2680, guides:8 },
   { name:'盒马鲜生（上海静安店）', un:'UN05', sys:'盒马鲜生',   gmv:684200, ord:3280, guides:18 },
@@ -120,10 +129,10 @@ var ORG_STORE = [
 ];
 
 var ORG_GUIDE = [
-  { name:'刘敏', un:'UN01', store:'大张（郑州农业路店）',  sys:'大张实业',   gmv:186400, ord:682, newM:124 },
-  { name:'张伟', un:'UN01', store:'大张（洛阳王府井店）',  sys:'大张实业',   gmv:118400, ord:442, newM:82 },
+  { name:'刘敏', un:'UN01', store:DAZHANG_STORES[0],  sys:'大张实业',   gmv:186400, ord:682, newM:124 },
+  { name:'张伟', un:'UN01', store:DAZHANG_STORES[1],  sys:'大张实业',   gmv:118400, ord:442, newM:82 },
   { name:'孙涛', un:'UN01', store:'丹尼斯（郑州花园路店）', sys:'丹尼斯',     gmv:96200,  ord:358, newM:66 },
-  { name:'李强', un:'UN02', store:'大张（新乡平原路店）',  sys:'大张实业',   gmv:86400,  ord:326, newM:58 },
+  { name:'李强', un:'UN02', store:DAZHANG_STORES[2],  sys:'大张实业',   gmv:86400,  ord:326, newM:58 },
   { name:'马丽', un:'UN03', store:'华润万家（济南泉城店）', sys:'华润万家',   gmv:124600, ord:452, newM:86 },
   { name:'王芳', un:'UN05', store:'盒马鲜生（上海静安店）', sys:'盒马鲜生',   gmv:164200, ord:586, newM:112 },
   { name:'陈强', un:'UN06', store:'物美超市（北京朝阳店）', sys:'物美',       gmv:142800, ord:524, newM:96 },
@@ -233,8 +242,8 @@ function orgGroups(rows,dim,metric){
 
 // 各门店的领券、核销及新会员数据与周年庆项目汇总逐项对应。
 var ANNIVERSARY_STORES=[
- ['盛德美店',5000,4430,810000,2910],['政和路店',5000,4120,843000,2810],
- ['王府井店',5000,3940,798000,2620],['伊川店',5000,3725,739000,2390],['洛宁店',5000,2885,670000,2130]
+ [DAZHANG_STORES[0],5000,4430,810000,2910],[DAZHANG_STORES[1],5000,4120,843000,2810],
+ [DAZHANG_STORES[2],5000,3940,798000,2620],[DAZHANG_STORES[45],5000,3725,739000,2390],[DAZHANG_STORES[51],5000,2885,670000,2130]
 ];
 
 var CDP_SEGMENTS = [
