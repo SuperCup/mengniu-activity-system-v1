@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>人群圈选 → 触达配置</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    color:#16211D; -webkit-font-smoothing:antialiased;
+    height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#E9F2ED; overflow:hidden;
+  }
+  #viewport { width:1600px; height:900px; position:relative; flex:0 0 auto;
+              box-shadow:0 24px 60px rgba(10,60,45,.18); border-radius:6px; overflow:hidden; }
+  .page { position:absolute; inset:0; opacity:0; pointer-events:none;
+          transition:opacity .34s ease, transform .34s ease; transform:translateX(26px); }
+  .page.active { opacity:1; pointer-events:auto; transform:none; }
+  .page.leaving { transform:translateX(-26px); }
+
+  /* 兜底：脚本被拦截时，靠锚点 :target 也能切页 */
+  #p2:target { opacity:1; pointer-events:auto; transform:none; }
+  #p1:target { opacity:1; pointer-events:auto; transform:none; }
+  #viewport:has(#p2:target) #p1 { opacity:0; pointer-events:none; transform:translateX(-26px); }
+  #viewport:has(#p1:target) #p2 { opacity:0; pointer-events:none; transform:translateX(26px); }
+  a.btn, a.step { text-decoration:none; color:inherit; }
+
+  /* 每个页面的画布背景 */
+  #p1, #p2 { background:
+      radial-gradient(1100px 520px at 12% -12%, #E9F5EF 0%, rgba(233,245,239,0) 68%),
+      radial-gradient(900px 520px at 88% 108%, #EAF4F0 0%, rgba(234,244,240,0) 70%),
+      linear-gradient(180deg,#FBFDFC 0%,#F4FAF7 100%); }
+
+  /* ===== 页面 1 ===== */
+#p1 * {margin:0; padding:0; box-sizing:border-box;}
+#p1 .stage {width:1600px; height:900px; display:flex; flex-direction:column;}
+#p1 header {height:84px; flex:0 0 84px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 40px;
+    border-bottom:1px solid rgba(14,76,60,.10);}
+#p1 .h-left {display:flex; align-items:center; gap:14px;}
+#p1 .h-mark {width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(155deg,#1C8E68 0%,#0A4B39 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 4px 10px rgba(10,75,57,.26);
+    position:relative;}
+#p1 .h-mark::after {content:""; position:absolute; left:9px; top:8px; width:16px; height:18px;
+    border:2.4px solid rgba(255,255,255,.92); border-radius:50% 50% 42% 42%;
+    border-bottom-width:3.6px;}
+#p1 h1 {font-size:30px; font-weight:700; letter-spacing:1px;}
+#p1 .h-sub {font-size:15px; color:#7C8F88; letter-spacing:.5px; margin-left:2px;}
+#p1 .steps {display:flex; align-items:center; gap:10px;}
+#p1 .step {height:42px; padding:0 18px; border-radius:999px;
+    display:flex; align-items:center; gap:9px;
+    font-size:14.5px; color:#7C8F88; letter-spacing:.3px;
+    background:linear-gradient(180deg,#FFFFFF,#F3F8F5);
+    border:1px solid #E2ECE7;
+    box-shadow:0 1px 0 #fff inset, 0 1px 3px rgba(16,60,48,.05);}
+#p1 .step i {font-style:normal; width:21px; height:21px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; background:#E7F1EC; color:#5D6F68;}
+#p1 .step.cur {color:#fff; font-weight:700; border-color:#0A4B39;
+    background:linear-gradient(180deg,#1B8F69,#0A4B39);
+    box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 3px 8px rgba(10,75,57,.24);}
+#p1 .step.cur i {background:rgba(255,255,255,.24); color:#fff;}
+#p1 .step-arrow {color:#C3D8CE; font-size:17px;}
+#p1 main {flex:1 1 auto; display:flex; min-height:0;}
+#p1 aside {width:212px; flex:0 0 212px; padding:22px 0;
+    display:flex; flex-direction:column;
+    background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(240,248,244,.72));
+    border-right:1px solid rgba(14,76,60,.09);}
+#p1 .nav-cap {font-size:12px; color:#9BAAA5; letter-spacing:2.4px; padding:0 24px 12px;}
+#p1 .nav-item {height:56px; display:flex; align-items:center; gap:10px;
+    margin:3px 12px; padding:0 12px; border-radius:12px;}
+#p1 .nav-item .nm {font-size:17px; color:#5D6F68; flex:1;}
+#p1 .nav-item .qty {font-size:13px; color:#A9B7B1;}
+#p1 .nav-item.active {background:linear-gradient(180deg,#FFFFFF,#EDF7F2);
+    box-shadow:0 1px 0 #fff inset, 0 2px 8px rgba(10,75,57,.10), 0 0 0 1px rgba(14,76,60,.10);}
+#p1 .nav-item.active .nm {color:#0A4B39; font-weight:700; font-size:18px;}
+#p1 .nav-item.active .qty {color:#11805E; font-weight:700;}
+#p1 .bar {width:4px; height:16px; border-radius:999px; background:#D3DFDA;}
+#p1 .nav-item.active .bar {height:20px; background:linear-gradient(180deg,#2AA97C,#0A4B39);
+    box-shadow:0 1px 3px rgba(10,75,57,.35);}
+#p1 .aside-tip {margin:auto 16px 6px; padding:14px; border-radius:12px;
+    background:rgba(255,255,255,.62); border:1px dashed #CBDCD5;
+    font-size:13px; color:#6E7F79; line-height:1.8;}
+#p1 .aside-tip b {color:#0A4B39;}
+#p1 section {flex:1 1 auto; padding:14px 20px 14px 26px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-height:0;}
+#p1 .block {display:flex; flex-direction:column; justify-content:center;
+    border-radius:16px; padding:14px 24px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FDFEFE 100%);
+    border:1px solid rgba(14,76,60,.09);
+    box-shadow:0 1px 0 #fff inset, 0 2px 4px rgba(16,60,48,.04), 0 12px 28px rgba(16,60,48,.05);}
+#p1 .block.b1,
+#p1 .block.b2,
+#p1 .block.b3,
+#p1 .block.b4 {flex:0 0 auto;}
+#p1 .block-head {display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+#p1 .block-head .no {font-size:13px; font-weight:700; color:#fff;
+    width:30px; height:30px; border-radius:10px; display:inline-flex;
+    align-items:center; justify-content:center;
+    background:linear-gradient(155deg,#1C8E68,#0A4B39);
+    box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 3px 8px rgba(10,75,57,.24);}
+#p1 .block-head h2 {font-size:25px; font-weight:700; letter-spacing:1.5px;}
+#p1 .seg {margin-left:auto; display:flex; align-items:center;
+    height:36px; border-radius:999px; padding:3px;
+    background:linear-gradient(180deg,#F2F8F5,#E9F2ED);
+    border:1px solid #DEE9E3;}
+#p1 .seg span {height:100%; padding:0 17px; border-radius:999px;
+    display:flex; align-items:center; font-size:14.5px; color:#7C8F88;}
+#p1 .seg span.cur {background:linear-gradient(180deg,#1B8F69,#0A4B39); color:#fff; font-weight:700;
+    box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 2px 5px rgba(10,75,57,.24);}
+#p1 .time-row {display:flex; align-items:center; gap:14px; margin-bottom:12px;}
+#p1 .time-lb {font-size:14.5px; color:#7C8F88; letter-spacing:.3px;}
+#p1 .time-seg {display:flex; gap:6px; padding:3px; border-radius:999px;
+    background:linear-gradient(180deg,#F6FAF8,#EDF4F1); border:1px solid #E2ECE7;}
+#p1 .time-seg span {height:32px; padding:0 16px; border-radius:999px; display:flex; align-items:center;
+    font-size:14.5px; color:#5D6F68;}
+#p1 .time-seg span.cur {background:linear-gradient(180deg,#FFFFFF,#F0F7F4); color:#0A4B39; font-weight:700;
+    box-shadow:0 1px 0 #fff inset, 0 2px 6px rgba(10,75,57,.14), 0 0 0 1px rgba(14,76,60,.14);}
+#p1 .sub-lb {font-size:13px; color:#A3B2AC; letter-spacing:.4px; margin:0 0 7px 2px;}
+#p1 .tags {display:flex; flex-wrap:wrap; gap:9px;}
+#p1 .tag {height:38px; padding:0 16px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:15.5px; color:#33443E; white-space:nowrap;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F2F7F4 100%);
+    border:1px solid #DEE9E3;
+    box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 1.5px 2px rgba(16,60,48,.10), 0 4px 10px rgba(16,60,48,.05);}
+#p1 .tag::before {content:""; width:7px; height:7px; border-radius:50%; flex:0 0 7px;
+    background:radial-gradient(circle at 32% 30%, #FFFFFF 0%, #C6D5CF 55%, #AFC2BB 100%);}
+#p1 .tag.on {color:#FFFFFF; font-weight:700; border-color:#0A4B39;
+    background:linear-gradient(180deg,#1B8F69 0%,#0E6449 48%,#093F30 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.34) inset, 0 -2px 4px rgba(0,0,0,.16) inset,
+               0 3px 6px rgba(10,75,57,.26), 0 8px 18px rgba(10,75,57,.15);
+    text-shadow:0 1px 1px rgba(0,0,0,.18);}
+#p1 .tag.on::before {background:radial-gradient(circle at 32% 30%, #EAFFF5 0%, #8FE6C2 55%, #4FC090 100%);}
+#p1 .tag.fixed {color:#0A4B39; font-weight:700; border-color:#0A4B39;
+    background:linear-gradient(180deg,#FFFFFF,#EAF5F0);
+    box-shadow:0 1px 0 #fff inset, 0 2px 5px rgba(10,75,57,.14);}
+#p1 .tag.fixed::before {background:radial-gradient(circle at 32% 30%,#FFFFFF,#2AA97C 70%);}
+#p1 .tag.add {border-style:dashed; border-color:#D3E1DB; color:#96A6A0; background:#FBFDFC; box-shadow:none;}
+#p1 .tag.add::before {background:#DDE9E4;}
+#p1 .rail {flex:0 0 432px; padding:22px 34px 22px 0; display:flex; flex-direction:column;}
+#p1 .rail-card {flex:1 1 auto; display:flex; flex-direction:column; border-radius:18px; padding:28px 30px;
+    background:linear-gradient(180deg,#0F5B44 0%,#0A3F30 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.16) inset, 0 14px 30px rgba(10,63,48,.28);
+    color:#fff;}
+#p1 .rail-cap {font-size:13px; letter-spacing:2.6px; color:rgba(255,255,255,.55); margin-bottom:18px;}
+#p1 .cond-list {font-size:17px; line-height:1.95; color:rgba(255,255,255,.92);}
+#p1 .cond-list div {margin-bottom:18px; display:flex; gap:12px;}
+#p1 .cond-list em {font-style:normal; color:#8FE6C2; font-weight:700; flex:0 0 52px;}
+#p1 .cond-list span {flex:1;}
+#p1 .rail-div {border-top:1px solid rgba(255,255,255,.16); margin:42px 0 36px;}
+#p1 .num-cap {font-size:14px; color:rgba(255,255,255,.6); letter-spacing:1.4px; margin-bottom:6px;}
+#p1 .num-big {font-size:62px; font-weight:700; letter-spacing:1px; line-height:1.1;}
+#p1 .num-big small {font-size:20px; font-weight:400; color:rgba(255,255,255,.7); margin-left:8px; letter-spacing:0;}
+#p1 .num-note {font-size:13px; color:rgba(255,255,255,.5); margin-top:8px; letter-spacing:.3px;}
+#p1 .next-box {margin-top:auto; padding:16px 18px; border-radius:14px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+    font-size:14px; color:rgba(255,255,255,.72); line-height:1.7;}
+#p1 .next-box b {color:#fff; font-size:15px; display:block; margin-bottom:4px; letter-spacing:.5px;}
+#p1 .btn {margin-top:16px; height:58px; border-radius:999px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:18px; font-weight:700; letter-spacing:2px; color:#0A4B39;
+    background:linear-gradient(180deg,#FFFFFF,#E4F2EC);
+    box-shadow:0 1px 0 #fff inset, 0 6px 14px rgba(0,0,0,.18);}
+#p1 footer {height:52px; flex:0 0 52px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 40px;
+    border-top:1px solid rgba(14,76,60,.09);
+    font-size:12.5px; color:#9BAAA5; letter-spacing:.3px;}
+#p1 .legend {display:flex; align-items:center; gap:22px;}
+#p1 .lg {display:flex; align-items:center; gap:8px;}
+#p1 .lg i {width:24px; height:14px; border-radius:999px; display:inline-block;}
+#p1 .lg .a {background:linear-gradient(180deg,#1B8F69,#093F30); box-shadow:0 2px 5px rgba(10,75,57,.28);}
+#p1 .lg .b {background:linear-gradient(180deg,#FFFFFF,#F2F7F4); border:1px solid #DEE9E3;}
+
+  /* ===== 页面 2 ===== */
+#p2 * {margin:0; padding:0; box-sizing:border-box;}
+#p2 .stage {width:1600px; height:900px; display:flex; flex-direction:column;}
+#p2 header {height:84px; flex:0 0 84px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 40px;
+    border-bottom:1px solid rgba(14,76,60,.10);}
+#p2 .h-left {display:flex; align-items:center; gap:14px;}
+#p2 .h-mark {width:36px; height:36px; border-radius:11px;
+    background:linear-gradient(155deg,#1C8E68 0%,#0A4B39 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 4px 10px rgba(10,75,57,.26);
+    position:relative;}
+#p2 .h-mark::after {content:""; position:absolute; left:9px; top:8px; width:16px; height:18px;
+    border:2.4px solid rgba(255,255,255,.92); border-radius:50% 50% 42% 42%;
+    border-bottom-width:3.6px;}
+#p2 h1 {font-size:30px; font-weight:700; letter-spacing:1px;}
+#p2 .h-sub {font-size:15px; color:#7C8F88; letter-spacing:.4px; margin-left:2px;}
+#p2 .steps {display:flex; align-items:center; gap:10px;}
+#p2 .step {height:42px; padding:0 18px; border-radius:999px;
+    display:flex; align-items:center; gap:9px;
+    font-size:14.5px; color:#7C8F88; letter-spacing:.3px;
+    background:linear-gradient(180deg,#FFFFFF,#F3F8F5);
+    border:1px solid #E2ECE7;
+    box-shadow:0 1px 0 #fff inset, 0 1px 3px rgba(16,60,48,.05);}
+#p2 .step i {font-style:normal; width:21px; height:21px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; background:#E7F1EC; color:#5D6F68;}
+#p2 .step.cur {color:#fff; font-weight:700; border-color:#0A4B39;
+    background:linear-gradient(180deg,#1B8F69,#0A4B39);
+    box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 3px 8px rgba(10,75,57,.24);}
+#p2 .step.cur i {background:rgba(255,255,255,.24); color:#fff;}
+#p2 .step.done i {background:#DFF0E8; color:#0A4B39;}
+#p2 .step-arrow {color:#C3D8CE; font-size:17px;}
+#p2 main {flex:1 1 auto; display:flex; min-height:0; padding:22px 40px 20px; gap:26px;}
+#p2 .card {flex:1 1 0; min-width:0; display:flex; flex-direction:column;
+    border-radius:20px; padding:24px 26px 22px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#FCFEFD 100%);
+    border:1px solid rgba(14,76,60,.09);
+    box-shadow:0 1px 0 #fff inset, 0 2px 4px rgba(16,60,48,.04), 0 12px 28px rgba(16,60,48,.05);}
+#p2 .c-head {display:flex; align-items:center; gap:13px; padding-bottom:15px;
+            border-bottom:1px solid rgba(14,76,60,.08); margin-bottom:18px;}
+#p2 .c-no {width:38px; height:38px; border-radius:12px; flex:0 0 38px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; font-weight:700; color:#fff;
+    background:linear-gradient(155deg,#1C8E68,#0A4B39);
+    box-shadow:0 1px 0 rgba(255,255,255,.3) inset, 0 3px 8px rgba(10,75,57,.24);}
+#p2 .c-head h2 {font-size:29px; font-weight:700; letter-spacing:1.2px;}
+#p2 .c-head .meta {margin-left:auto; font-size:13.5px; color:#9BAAA5;}
+#p2 .ch-list {display:flex; flex-direction:column; gap:8px;}
+#p2 .ch {display:flex; align-items:center; gap:12px;
+    height:68px; padding:0 20px; border-radius:14px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F7FBF9 100%);
+    border:1px solid #E2ECE7;
+    box-shadow:0 1px 0 #fff inset, 0 1px 3px rgba(16,60,48,.05);}
+#p2 .ch .nm {font-size:19px; font-weight:700; letter-spacing:.6px; color:#16211D;}
+#p2 .ch .ds {font-size:12.5px; color:#9BAAA5; letter-spacing:.3px; margin-left:2px;}
+#p2 .ch .dot {margin-left:auto; width:26px; height:26px; border-radius:50%;
+    border:1.5px solid #D9E5DF; background:#FFF;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:transparent;}
+#p2 .ch.on {border-color:#0A4B39;
+    background:linear-gradient(180deg,#1B8F69 0%,#0E6449 55%,#093F30 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.30) inset, 0 8px 20px rgba(10,75,57,.26);}
+#p2 .ch.on .nm {color:#fff;}
+#p2 .ch.on .ds {color:rgba(255,255,255,.66);}
+#p2 .ch.on .dot {border-color:rgba(255,255,255,.42); background:rgba(255,255,255,.20); color:#fff;}
+#p2 .sub-row {display:flex; align-items:center; gap:10px; padding:1px 0 3px 22px;}
+#p2 .sub-row .sl {font-size:13px; color:#8B9C96; letter-spacing:.3px; margin-right:2px;}
+#p2 .sub-row .pill {height:34px; padding:0 15px; font-size:13.5px;}
+#p2 .cap-tip {margin-top:auto; padding:14px 16px; border-radius:14px;
+    background:rgba(233,245,239,.72); border:1px dashed #BFD9CD;
+    font-size:14.5px; color:#5D6F68; line-height:1.75;}
+#p2 .cap-tip b {color:#0A4B39;}
+#p2 .pills {display:flex; gap:9px;}
+#p2 .pill {height:36px; padding:0 16px; border-radius:999px;
+    display:inline-flex; align-items:center; font-size:14.5px; color:#5D6F68;
+    background:linear-gradient(180deg,#FFFFFF,#F2F7F4); border:1px solid #DEE9E3;}
+#p2 .pill.on {color:#fff; font-weight:700; border-color:#0A4B39;
+    background:linear-gradient(180deg,#1B8F69,#0A4B39);
+    box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 2px 5px rgba(10,75,57,.22);}
+#p2 .stack {flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; gap:11px;}
+#p2 .lb {font-size:13.5px; color:#8B9C96; letter-spacing:.4px; margin-bottom:7px;}
+#p2 .editor {border-radius:14px; padding:16px 18px 10px;
+    background:linear-gradient(180deg,#F8FBFA,#F2F8F5);
+    border:1px solid #DFEBE5;
+    box-shadow:0 1px 0 #fff inset;}
+#p2 .editor .txt {font-size:16px; line-height:1.68; color:#33443E;}
+#p2 .editor .num {text-align:right; font-size:12px; color:#A9B7B1; padding:4px 2px 0;}
+#p2 .media {display:flex; gap:12px;}
+#p2 .media .m {flex:1 1 0; height:82px; border-radius:12px;
+    background:linear-gradient(160deg,#EAF4EF,#DCEDE5);
+    border:1px solid #DCEAE3;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; color:#8FA69E; letter-spacing:1px;}
+#p2 .media .m.add {background:#FBFDFC; border:1px dashed #CFDFD8;}
+#p2 .link-box {display:flex; align-items:center; gap:10px;
+    margin-top:9px; height:54px; padding:0 18px; border-radius:12px;
+    background:linear-gradient(180deg,#F8FBFA,#F2F8F5);
+    border:1px solid #DFEBE5;
+    box-shadow:0 1px 0 #fff inset;}
+#p2 .link-box .lk {font-size:12.5px; color:#9BAAA5; flex:0 0 auto; letter-spacing:.3px;}
+#p2 .link-box .url {font-size:14px; color:#33443E; letter-spacing:.2px;}
+#p2 .link-box .ok {margin-left:auto; font-size:12.5px; color:#11805E; font-weight:700;
+    display:flex; align-items:center; gap:6px;}
+#p2 .link-box .ok::before {content:""; width:6px; height:6px; border-radius:50%; background:#2AA97C;
+    box-shadow:0 0 0 3px rgba(42,169,124,.14);}
+#p2 .mats {display:flex; gap:11px;}
+#p2 .mat {flex:1 1 0; height:68px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; color:#8FA69E; letter-spacing:.5px;
+    background:linear-gradient(160deg,#EAF4EF,#DCEDE5);
+    border:1px solid #DCEAE3;}
+#p2 .mat.add {flex:0 0 68px; background:#FBFDFC; border:1px dashed #CFDFD8; color:#A9B7B1; font-size:18px;}
+#p2 .coupon-row {display:flex; gap:12px; align-items:center;}
+#p2 .coupon {height:56px; padding:0 18px; border-radius:12px;
+    display:flex; align-items:center; gap:12px;
+    background:linear-gradient(180deg,#FFFBF0,#FDF2DC);
+    border:1px solid #EFDBAE;
+    box-shadow:0 1px 0 #fff inset, 0 2px 6px rgba(150,110,20,.08);}
+#p2 .coupon .cp-val {font-size:17px; font-weight:700; color:#8A6516; letter-spacing:.3px;}
+#p2 .coupon .cp-ds {font-size:13px; color:#B08B3E;}
+#p2 .coupon.add {flex:1 1 auto; justify-content:center;
+    font-size:14.5px; color:#96A6A0; background:#FBFDFC;
+    border:1px dashed #D3E1DB; box-shadow:none;}
+#p2 .btn {flex:0 0 58px; margin-top:auto; height:58px; border-radius:999px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:19px; font-weight:700; letter-spacing:2px; color:#083A2B;
+    background:linear-gradient(180deg,#FFFFFF,#E4F2EC);
+    box-shadow:0 1px 0 #fff inset, 0 6px 14px rgba(0,0,0,.16);}
+#p2 footer {height:52px; flex:0 0 52px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 40px;
+    border-top:1px solid rgba(14,76,60,.09);
+    font-size:12.5px; color:#9BAAA5; letter-spacing:.3px;}
+#p2 .legend {display:flex; align-items:center; gap:22px;}
+#p2 .lg {display:flex; align-items:center; gap:8px;}
+#p2 .lg i {width:24px; height:14px; border-radius:999px; display:inline-block;}
+#p2 .lg .a {background:linear-gradient(180deg,#1B8F69,#093F30); box-shadow:0 2px 5px rgba(10,75,57,.28);}
+#p2 .lg .b {background:linear-gradient(180deg,#FFFFFF,#F2F7F4); border:1px solid #DEE9E3;}
+
+  /* ===== 交互态 ===== */
+  #btn-next, #btn-send, #step-back { cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+  #btn-next:hover, #btn-send:hover { transform:translateY(-2px); filter:brightness(1.02); }
+  #btn-next:active, #btn-send:active { transform:translateY(0); }
+  #step-back:hover { filter:brightness(.98); }
+  #step-back:hover .nm, #step-back:hover { color:#0A4B39; }
+
+  #toast {
+    position:fixed; left:50%; bottom:46px; transform:translate(-50%,20px);
+    padding:14px 24px; border-radius:999px; font-size:15px; font-weight:700; color:#fff;
+    background:linear-gradient(180deg,#1B8F69,#0A4B39);
+    box-shadow:0 12px 30px rgba(10,75,57,.32);
+    opacity:0; pointer-events:none; transition:opacity .24s ease, transform .24s ease; z-index:99;
+  }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+
+  #hint { position:fixed; left:50%; bottom:14px; transform:translateX(-50%);
+          font-size:12.5px; color:#8FA69E; letter-spacing:.4px; }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div class="page active" id="p1">
+    <div class="stage">
+
+  <header>
+    <div class="h-left">
+      <div class="h-mark"></div>
+      <h1>圈人</h1>
+      <span class="h-sub">第 1 步 / 共 2 步</span>
+    </div>
+    <div class="steps">
+      <div class="step cur"><i>1</i>圈人</div>
+      <span class="step-arrow">→</span>
+      <div class="step"><i>2</i>触达配置</div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="nav-cap">条件来源</div>
+      <div class="nav-item" data-src="会员属性"><span class="bar"></span><span class="nm">会员属性</span><span class="qty">12</span></div>
+      <div class="nav-item active" data-src="行为"><span class="bar"></span><span class="nm">行为</span><span class="qty">13</span></div>
+      <div class="nav-item active" data-src="零售渠道"><span class="bar"></span><span class="nm">零售渠道</span><span class="qty">4</span></div>
+      <div class="nav-item active" data-src="偏好"><span class="bar"></span><span class="nm">偏好</span><span class="qty">8</span></div>
+      <div class="nav-item" data-src="价值"><span class="bar"></span><span class="nm">价值</span><span class="qty">6</span></div>
+      <div class="nav-item" data-src="自定义"><span class="bar"></span><span class="nm">自定义</span><span class="qty">8</span></div>
+
+      <div class="aside-tip">
+        全部条件用 <b>且</b> 叠加，<br>人数逐条收窄
+      </div>
+    </aside>
+
+    <section>
+
+      <!-- 行为 1：近30天领券购买 -->
+      <div class="block b1">
+        <div class="block-head">
+          <span class="no">01</span>
+          <h2>行为</h2>
+          <div class="seg"><span class="cur">且</span><span>或</span></div>
+        </div>
+
+        <div class="time-row">
+          <span class="time-lb">时间区间</span>
+          <div class="time-seg">
+            <span>近 7 天</span>
+            <span class="cur">近 30 天</span>
+            <span>近 90 天</span>
+          </div>
+        </div>
+
+        <div class="tags">
+          <div class="tag on">领券购买 ≥ 1 次</div>
+          <div class="tag">购买 ≥ 1 次</div>
+          <div class="tag">领券未购</div>
+          <div class="tag">浏览未购</div>
+          <div class="tag add">+ 展开其他标签</div>
+        </div>
+      </div>
+
+      <!-- 行为 2：近14天未购买 -->
+      <div class="block b2">
+        <div class="block-head">
+          <span class="no">02</span>
+          <h2>行为</h2>
+          <div class="seg"><span class="cur">且</span><span>或</span></div>
+        </div>
+
+        <div class="time-row">
+          <span class="time-lb">时间区间</span>
+          <div class="time-seg">
+            <span>近 7 天</span>
+            <span class="cur">近 14 天</span>
+            <span>近 30 天</span>
+          </div>
+        </div>
+
+        <div class="tags">
+          <div class="tag on">未购买</div>
+          <div class="tag">未领券</div>
+          <div class="tag">未核销</div>
+          <div class="tag add">+ 展开其他标签</div>
+        </div>
+      </div>
+
+      <!-- 零售渠道 -->
+      <div class="block b3">
+        <div class="block-head">
+          <span class="no">03</span>
+          <h2>零售渠道</h2>
+          <div class="seg"><span class="cur">且</span><span>或</span></div>
+        </div>
+        <div class="tags">
+          <div class="tag on">丹尼斯</div>
+          <div class="tag">永辉</div>
+          <div class="tag">大润发</div>
+          <div class="tag add">+ 展开其他标签</div>
+        </div>
+      </div>
+
+      <!-- 偏好 -->
+      <div class="block b4">
+        <div class="block-head">
+          <span class="no">04</span>
+          <h2>偏好</h2>
+          <div class="seg"><span class="cur">且</span><span>或</span></div>
+        </div>
+
+        <div class="sub-lb">品类</div>
+        <div class="tags" style="margin-bottom:11px">
+          <div class="tag fixed">常温</div>
+        </div>
+
+        <div class="sub-lb">品牌</div>
+        <div class="tags">
+          <div class="tag">特仑苏</div>
+          <div class="tag">真果粒</div>
+          <div class="tag">蒙牛</div>
+          <div class="tag">酸酸乳</div>
+          <div class="tag on">纯甄</div>
+          <div class="tag add">+ 展开其他标签</div>
+        </div>
+      </div>
+
+    </section>
+
+    <div class="rail">
+      <div class="rail-card">
+        <div class="rail-cap">当前条件</div>
+        <div class="cond-list">
+          <div><em>行为</em><span>近 30 天领券购买 ≥ 1 次<br>且 近 14 天未购买</span></div>
+          <div><em>零售</em><span>丹尼斯</span></div>
+          <div><em>偏好</em><span>常温 · 纯甄</span></div>
+        </div>
+
+        <div class="rail-div"></div>
+
+        <div class="num-cap">预计覆盖</div>
+        <div class="num-big">128.6<small>万人</small></div>
+        <div class="num-note">已去重 · 按手机号匹配</div>
+
+        <div class="next-box">
+          <b>下一步 · 触达配置</b>
+          企微 1v1 推送 + 内容 + 卡券
+        </div>
+
+        <a class="btn" id="btn-next" href="#p2">存为人群包，去配触达</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="legend">
+      <span class="lg"><i class="a"></i>已选条件</span>
+      <span class="lg"><i class="b"></i>可选条件</span>
+    </div>
+    <div class="r">圈人 → 触达 → 内容 · 2026.12</div>
+  </footer>
+
+</div>
+  </div>
+  <div class="page" id="p2">
+    <div class="stage">
+
+  <header>
+    <div class="h-left">
+      <div class="h-mark"></div>
+      <h1>触达配置</h1>
+      <span class="h-sub">第 2 步 / 共 2 步 · 人群包 128.6 万人</span>
+    </div>
+    <div class="steps">
+      <a class="step done" id="step-back" href="#p1"><i>1</i>圈人</a>
+      <span class="step-arrow">→</span>
+      <div class="step cur"><i>2</i>触达配置</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 左：选触达方式 -->
+    <div class="card">
+      <div class="c-head">
+        <span class="c-no">01</span>
+        <h2>选触达方式</h2>
+        <span class="meta">已选 1 个</span>
+      </div>
+
+      <div class="ch-list">
+        <div class="ch">
+          <span class="nm">短信</span>
+          <span class="ds">含视频短信</span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="ch on">
+          <span class="nm">企微</span>
+          <span class="ds">1v1 或 社群</span>
+          <span class="dot">✓</span>
+        </div>
+
+        <div class="sub-row">
+          <span class="sl">触达形式</span>
+          <span class="pill on">1v1 私聊</span>
+          <span class="pill">群聊</span>
+          <span class="pill">朋友圈</span>
+        </div>
+
+        <div class="ch">
+          <span class="nm">AI 外呼</span>
+          <span class="ds">语音触达</span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="ch">
+          <span class="nm">公众号</span>
+          <span class="ds">模板消息</span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="ch">
+          <span class="nm">小程序</span>
+          <span class="ds">订阅通知</span>
+          <span class="dot"></span>
+        </div>
+      </div>
+
+      <div class="cap-tip" style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px">
+        <div>
+          <div style="font-size:12.5px; color:#8B9C96; letter-spacing:1.6px; margin-bottom:2px">预计触达</div>
+          <div style="font-size:31px; font-weight:700; color:#0A4B39; line-height:1.08; letter-spacing:.5px">
+            128.6<span style="font-size:15px; font-weight:400; color:#5D6F68; margin-left:6px">万人</span>
+          </div>
+          <div style="font-size:12px; color:#9BAAA5; margin-top:4px">手机号已去重 · 按企微好友口径过滤</div>
+        </div>
+        <div style="font-size:13px; color:#5D6F68; line-height:1.75; text-align:right">
+          每人每天 <b>≤ 1 次</b><br>全周期 <b>≤ 3 次</b> · 核销即退出
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：配内容 -->
+    <div class="card">
+      <div class="c-head">
+        <span class="c-no">02</span>
+        <h2>配内容</h2>
+        <span class="meta">企微 1v1</span>
+      </div>
+
+      <div class="stack">
+
+        <div>
+          <div class="lb">文案</div>
+          <div class="editor">
+            <div class="txt">🎉蒙牛会员 | 年终福利<br>满 79 减 15，会员折上折专享券<br>12.11-12.13 仅 3 天，河南大张指定门店可用<br>👉 点击领券，就近核销</div>
+            <div class="num">86 / 200 字</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="lb">随件卡券</div>
+          <div class="coupon-row">
+            <div class="coupon">
+              <span class="cp-val">满 79 减 15</span>
+              <span class="cp-ds">河南大张</span>
+            </div>
+            <div class="coupon add">+ 添加卡券</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="lb">跳转落点</div>
+          <div class="pills">
+            <span class="pill on">券活动链接</span>
+            <span class="pill">短链</span>
+            <span class="pill">二维码</span>
+          </div>
+          <div class="link-box">
+            <span class="url" id="link-url">https://mkt.mengniu.com.cn/coupon/2026-79-15</span>
+            <span class="ok">链接可用</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="lb">配图素材</div>
+          <div class="mats">
+            <div class="mat">素材 1</div>
+            <div class="mat">素材 2</div>
+            <div class="mat">素材 3</div>
+            <div class="mat add">+</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="btn" id="btn-send">确认发送 · 128.6 万人</div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="legend">
+      <span class="lg"><i class="a"></i>已选</span>
+      <span class="lg"><i class="b"></i>未选</span>
+    </div>
+    <div class="r">圈人 → 触达 → 内容 · 2026.12</div>
+  </footer>
+
+</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="hint">点击「存为人群包，去配触达」进入第 2 步 · 点击步骤条「圈人」返回 · 也可用 ← → 切换</div>
+
+<script>
+  var stage = 1;
+  function go(n) {
+    var from = document.getElementById('p' + stage);
+    var to = document.getElementById('p' + n);
+    if (!to || n === stage) return;
+    from.classList.remove('active');
+    from.classList.add('leaving');
+    setTimeout(function () { from.classList.remove('leaving'); }, 340);
+    to.classList.add('active');
+    stage = n;
+    try { history.replaceState(null, '', '#p' + n); } catch (err) {}
+    var h = document.getElementById('hint');
+    if (h) {
+      h.textContent = n === 1
+        ? '第 1 步：圈人 · 点右侧按钮进入触达配置'
+        : '第 2 步：触达配置 · 点步骤条「圈人」可返回上一步';
+    }
+  }
+  function fire() {
+    var t = document.getElementById('toast');
+    t.textContent = '已提交触达任务 · 企微 1v1 · 128.6 万人（演示，不会真实发送）';
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') go(2);
+    if (e.key === 'ArrowLeft') go(1);
+  });
+
+  function bind(id, fn) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('click', fn); el.style.cursor = 'pointer'; }
+  }
+  /* 按钮本身是 <a href="#p2">，默认跳转即为兜底；这里只做动画增强，不拦截默认行为 */
+  bind('btn-next', function () { go(2); });
+  bind('btn-send', fire);
+  bind('step-back', function () { go(1); });
+
+  /* 浏览器前进后退也跟随 hash */
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#p2') go(2); else if (location.hash === '#p1') go(1);
+  });
+
+  /* 第一页：左侧条件来源可点，多选高亮 */
+  var srcMap = { '会员属性': 1, '行为': 1, '零售渠道': 1, '偏好': 1, '价值': 1, '自定义': 1 };
+  Array.prototype.forEach.call(document.querySelectorAll('#p1 .nav-item'), function (item) {
+    item.style.cursor = 'pointer';
+    item.addEventListener('click', function () {
+      item.classList.toggle('active');
+    });
+  });
+
+  /* 第一页：标签可点选 / 取消 */
+  Array.prototype.forEach.call(document.querySelectorAll('#p1 .tag'), function (t) {
+    if (t.classList.contains('add') || t.classList.contains('fixed')) { return; }
+    t.style.cursor = 'pointer';
+    t.addEventListener('click', function () { t.classList.toggle('on'); });
+  });
+
+  /* 第一页：且 / 或 切换 */
+  Array.prototype.forEach.call(document.querySelectorAll('#p1 .seg'), function (seg) {
+    Array.prototype.forEach.call(seg.querySelectorAll('span'), function (s) {
+      s.style.cursor = 'pointer';
+      s.addEventListener('click', function () {
+        Array.prototype.forEach.call(seg.querySelectorAll('span'), function (x) { x.classList.remove('cur'); });
+        s.classList.add('cur');
+      });
+    });
+  });
+
+  /* 第一页：时间区间切换 */
+  Array.prototype.forEach.call(document.querySelectorAll('#p1 .time-seg'), function (seg) {
+    Array.prototype.forEach.call(seg.querySelectorAll('span'), function (s) {
+      s.style.cursor = 'pointer';
+      s.addEventListener('click', function () {
+        Array.prototype.forEach.call(seg.querySelectorAll('span'), function (x) { x.classList.remove('cur'); });
+        s.classList.add('cur');
+      });
+    });
+  });
+
+  /* 第二页：渠道卡可点选（多选），企微展开触达形式 */
+  var metaCount = document.querySelector('#p2 .c-head .meta');
+  var metaRight = document.querySelectorAll('#p2 .c-head .meta')[1];
+  var subRow = document.querySelector('#p2 .sub-row');
+
+  function subForm() {
+    var on = document.querySelector('#p2 .sub-row .pill.on');
+    return on ? on.textContent.trim() : '';
+  }
+  function refreshCh() {
+    var names = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#p2 .ch'), function (c) {
+      var on = c.classList.contains('on');
+      if (on) { names.push(c.querySelector('.nm').textContent.trim()); }
+      var dot = c.querySelector('.dot');
+      if (dot) { dot.textContent = on ? '✓' : ''; }
+    });
+    if (metaCount) { metaCount.textContent = '已选 ' + names.length + ' 个'; }
+    var hasWx = names.indexOf('企微') >= 0;
+    if (subRow) { subRow.style.display = hasWx ? 'flex' : 'none'; }
+    if (metaRight) {
+      metaRight.textContent = hasWx
+        ? ('企微 · ' + (subForm() || '未选形式'))
+        : (names.length ? names.join(' / ') : '未选渠道');
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#p2 .ch'), function (c) {
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', function () { c.classList.toggle('on'); refreshCh(); });
+  });
+
+  /* 企微触达形式：单选 */
+  Array.prototype.forEach.call(document.querySelectorAll('#p2 .sub-row .pill'), function (p) {
+    p.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#p2 .sub-row .pill'), function (x) { x.classList.remove('on'); });
+      p.classList.add('on');
+      refreshCh();
+    });
+  });
+
+  /* 跳转落点：单选 + 输入框内容跟随 */
+  var linkUrl = document.getElementById('link-url');
+  var urlMap = {
+    '券活动链接': 'https://mkt.mengniu.com.cn/coupon/2026-79-15',
+    '短链': 'https://mn.cn/s/79-15',
+    '二维码': '券二维码已上传 · qr_2026_79_15.png'
+  };
+  var destPills = document.querySelectorAll('#p2 .link-box') && document.querySelectorAll('#p2 .pills');
+  Array.prototype.forEach.call(destPills, function (group) {
+    var inside = group.querySelectorAll('.pill');
+    Array.prototype.forEach.call(inside, function (p) {
+      p.addEventListener('click', function () {
+        Array.prototype.forEach.call(inside, function (x) { x.classList.remove('on'); });
+        p.classList.add('on');
+        var key = p.textContent.trim();
+        if (linkUrl && urlMap[key]) { linkUrl.textContent = urlMap[key]; }
+      });
+    });
+  });
+
+  /* 卡片 hover */
+  Array.prototype.forEach.call(document.querySelectorAll('#p2 .ch'), function (c) {
+    c.addEventListener('mouseenter', function () { c.style.transform = 'translateY(-1px)'; c.style.transition = 'transform .16s ease'; });
+    c.addEventListener('mouseleave', function () { c.style.transform = 'none'; });
+  });
+
+  function fit() {
+    var vp = document.getElementById('viewport');
+    var s = Math.min(window.innerWidth / 1640, window.innerHeight / 960, 1);
+    vp.style.transform = 'scale(' + s + ')';
+    vp.style.transformOrigin = 'center center';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  refreshCh();
+
+  if (location.hash === '#p2') go(2);
+  else if (location.hash === '#p1') go(1);
+</script>
+</body>
+</html>

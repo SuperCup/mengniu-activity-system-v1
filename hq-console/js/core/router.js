@@ -81,6 +81,14 @@ function setCrumb(crumb){
 
 /** 视图切换（keepEdit：从「编辑」进入创建页时保留回填数据） */
 function go(id, el, keepEdit){
+  // 菜单及项目入口使用独立流程，原有 #v-cdp 深链接仍可访问旧版。
+  if(id==='v-cdp' && (el || CDP_ENTRY_PROJECT)){
+    CDP_ENTRY_PROJECT='';
+    window.cdpEntryBatch='';
+    window.reachOrigin='';
+    window.open('reach-flow.html','_blank','noopener');
+    return;
+  }
   if(id==='v-retail-detail' && !mnRetailAvailable())id='v-board';
   const returning=MT.currentView==='v-retail-detail' && id==='v-board' && mnRetailScroll!==null;
   const scrollY=returning?mnRetailScroll:0;
