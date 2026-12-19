@@ -384,7 +384,7 @@
         </div>
 
         <div class="tags">
-          <div class="tag on">领券购买 ≥ 1 次</div>
+          <div class="tag">领券购买 ≥ 1 次</div>
           <div class="tag">购买 ≥ 1 次</div>
           <div class="tag">领券未购</div>
           <div class="tag">浏览未购</div>
@@ -410,7 +410,7 @@
         </div>
 
         <div class="tags">
-          <div class="tag on">未购买</div>
+          <div class="tag">未购买</div>
           <div class="tag">未领券</div>
           <div class="tag">未核销</div>
           <div class="tag add">+ 展开其他标签</div>
@@ -425,7 +425,7 @@
           <div class="seg"><span class="cur">且</span><span>或</span></div>
         </div>
         <div class="tags">
-          <div class="tag on">丹尼斯</div>
+          <div class="tag">丹尼斯</div>
           <div class="tag">永辉</div>
           <div class="tag">大润发</div>
           <div class="tag add">+ 展开其他标签</div>
@@ -451,7 +451,7 @@
           <div class="tag">真果粒</div>
           <div class="tag">蒙牛</div>
           <div class="tag">酸酸乳</div>
-          <div class="tag on">纯甄</div>
+          <div class="tag">纯甄</div>
           <div class="tag add">+ 展开其他标签</div>
         </div>
       </div>
@@ -461,21 +461,17 @@
     <div class="rail">
       <div class="rail-card">
         <div class="rail-cap">当前条件</div>
-        <div class="cond-list">
-          <div><em>行为</em><span>近 30 天领券购买 ≥ 1 次<br>且 近 14 天未购买</span></div>
-          <div><em>零售</em><span>丹尼斯</span></div>
-          <div><em>偏好</em><span>常温 · 纯甄</span></div>
-        </div>
+        <div class="cond-list">暂未选择条件</div>
 
         <div class="rail-div"></div>
 
         <div class="num-cap">预计覆盖</div>
-        <div class="num-big">128.6<small>万人</small></div>
+        <div class="num-big"><span id="coverage">0.0</span><small>万人</small></div>
         <div class="num-note">已去重 · 按手机号匹配</div>
 
         <div class="next-box">
           <b>下一步 · 触达配置</b>
-          企微 1v1 推送 + 内容 + 卡券
+          选择触达方式 + 内容 + 卡券
         </div>
 
         <a class="btn" id="btn-next" href="#p2">存为人群包，去配触达</a>
@@ -500,7 +496,7 @@
     <div class="h-left">
       <div class="h-mark"></div>
       <h1>触达配置</h1>
-      <span class="h-sub">第 2 步 / 共 2 步 · 人群包 128.6 万人</span>
+      <span class="h-sub">第 2 步 / 共 2 步 · 人群包 <span id="package-size">0.0</span> 万人</span>
     </div>
     <div class="steps">
       <a class="step done" id="step-back" href="#p1"><i>1</i>圈人</a>
@@ -516,7 +512,7 @@
       <div class="c-head">
         <span class="c-no">01</span>
         <h2>选触达方式</h2>
-        <span class="meta">已选 1 个</span>
+        <span class="meta">已选 0 个</span>
       </div>
 
       <div class="ch-list">
@@ -526,15 +522,15 @@
           <span class="dot"></span>
         </div>
 
-        <div class="ch on">
+        <div class="ch">
           <span class="nm">企微</span>
           <span class="ds">1v1 或 社群</span>
-          <span class="dot">✓</span>
+          <span class="dot"></span>
         </div>
 
-        <div class="sub-row">
+        <div class="sub-row" style="display:none">
           <span class="sl">触达形式</span>
-          <span class="pill on">1v1 私聊</span>
+          <span class="pill">1v1 私聊</span>
           <span class="pill">群聊</span>
           <span class="pill">朋友圈</span>
         </div>
@@ -562,9 +558,9 @@
         <div>
           <div style="font-size:12.5px; color:#8B9C96; letter-spacing:1.6px; margin-bottom:2px">预计触达</div>
           <div style="font-size:31px; font-weight:700; color:#0A4B39; line-height:1.08; letter-spacing:.5px">
-            128.6<span style="font-size:15px; font-weight:400; color:#5D6F68; margin-left:6px">万人</span>
+            <span id="reach-size">0.0</span><span style="font-size:15px; font-weight:400; color:#5D6F68; margin-left:6px">万人</span>
           </div>
-          <div style="font-size:12px; color:#9BAAA5; margin-top:4px">手机号已去重 · 按企微好友口径过滤</div>
+          <div style="font-size:12px; color:#9BAAA5; margin-top:4px" id="reach-note">请选择触达方式</div>
         </div>
         <div style="font-size:13px; color:#5D6F68; line-height:1.75; text-align:right">
           每人每天 <b>≤ 1 次</b><br>全周期 <b>≤ 3 次</b> · 核销即退出
@@ -577,7 +573,7 @@
       <div class="c-head">
         <span class="c-no">02</span>
         <h2>配内容</h2>
-        <span class="meta">企微 1v1</span>
+        <span class="meta">未选渠道</span>
       </div>
 
       <div class="stack">
@@ -626,7 +622,7 @@
 
       </div>
 
-      <div class="btn" id="btn-send">确认发送 · 128.6 万人</div>
+      <div class="btn" id="btn-send">确认发送 · 0.0 万人</div>
     </div>
 
   </main>
@@ -667,7 +663,10 @@
   }
   function fire() {
     var t = document.getElementById('toast');
-    t.textContent = '已提交触达任务 · 企微 1v1 · 128.6 万人（演示，不会真实发送）';
+    t.textContent = !hasAudience ? '请先选择圈人条件'
+      : !document.querySelector('#p2 .ch.on') ? '请选择触达方式'
+      : subRow.style.display === 'flex' && !subForm() ? '请选择企微触达形式'
+      : '已提交触达任务 · ' + metaRight.textContent + ' · ' + reachSize.textContent + ' 万人';
     t.classList.add('show');
     setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
@@ -699,11 +698,38 @@
     });
   });
 
+  var hasAudience = false;
+  var reachSize = document.getElementById('reach-size');
+  function refreshAudience() {
+    var list = document.querySelector('#p1 .cond-list');
+    list.replaceChildren();
+    document.querySelectorAll('#p1 .block').forEach(function (block) {
+      var tags = Array.from(block.querySelectorAll('.tag.on'), function (tag) { return tag.textContent.trim(); });
+      if (!tags.length) return;
+      var row = document.createElement('div');
+      var label = document.createElement('em');
+      var value = document.createElement('span');
+      var time = block.querySelector('.time-seg .cur');
+      var category = block.querySelector('.tag.fixed');
+      label.textContent = block.querySelector('h2').textContent.replace('零售渠道', '零售');
+      value.textContent = (time ? time.textContent : '') + (category ? category.textContent + ' · ' : '')
+        + tags.join(' ' + block.querySelector('.seg .cur').textContent + ' ');
+      row.append(label, value);
+      list.append(row);
+    });
+    hasAudience = list.childElementCount > 0;
+    if (!hasAudience) list.textContent = '暂未选择条件';
+    var size = hasAudience ? '128.6' : '0.0';
+    document.getElementById('coverage').textContent = size;
+    document.getElementById('package-size').textContent = size;
+    refreshCh();
+  }
+
   /* 第一页：标签可点选 / 取消 */
   Array.prototype.forEach.call(document.querySelectorAll('#p1 .tag'), function (t) {
     if (t.classList.contains('add') || t.classList.contains('fixed')) { return; }
     t.style.cursor = 'pointer';
-    t.addEventListener('click', function () { t.classList.toggle('on'); });
+    t.addEventListener('click', function () { t.classList.toggle('on'); refreshAudience(); });
   });
 
   /* 第一页：且 / 或 切换 */
@@ -713,6 +739,7 @@
       s.addEventListener('click', function () {
         Array.prototype.forEach.call(seg.querySelectorAll('span'), function (x) { x.classList.remove('cur'); });
         s.classList.add('cur');
+        refreshAudience();
       });
     });
   });
@@ -724,6 +751,7 @@
       s.addEventListener('click', function () {
         Array.prototype.forEach.call(seg.querySelectorAll('span'), function (x) { x.classList.remove('cur'); });
         s.classList.add('cur');
+        refreshAudience();
       });
     });
   });
@@ -748,11 +776,15 @@
     if (metaCount) { metaCount.textContent = '已选 ' + names.length + ' 个'; }
     var hasWx = names.indexOf('企微') >= 0;
     if (subRow) { subRow.style.display = hasWx ? 'flex' : 'none'; }
-    if (metaRight) {
-      metaRight.textContent = hasWx
-        ? ('企微 · ' + (subForm() || '未选形式'))
-        : (names.length ? names.join(' / ') : '未选渠道');
-    }
+    if (!hasWx) subRow.querySelectorAll('.pill.on').forEach(function (p) { p.classList.remove('on'); });
+    var needsForm = hasWx && !subForm();
+    if (hasWx) names[names.indexOf('企微')] += ' · ' + (subForm() || '未选形式');
+    metaRight.textContent = names.join(' / ') || '未选渠道';
+    var hint = !names.length ? '请选择触达方式' : needsForm ? '请选择企微触达形式'
+      : !hasAudience ? '请先选择圈人条件' : '';
+    document.getElementById('reach-note').textContent = hint || '手机号已去重';
+    reachSize.textContent = hint ? '0.0' : document.getElementById('package-size').textContent;
+    document.getElementById('btn-send').textContent = '确认发送 · ' + reachSize.textContent + ' 万人';
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('#p2 .ch'), function (c) {
@@ -803,7 +835,7 @@
   }
   window.addEventListener('resize', fit);
   fit();
-  refreshCh();
+  refreshAudience();
 
   if (location.hash === '#p2') go(2);
   else if (location.hash === '#p1') go(1);
